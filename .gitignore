@@ -1,0 +1,7 @@
+node_modules
+dist
+out
+.render
+.DS_Store
+*.tsbuildinfo
+.agent

@@ -1,0 +1,10 @@
+{
+  "name": "@react-trmnl/example-hello-world",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@react-trmnl/core": "workspace:*",
+    "@react-trmnl/primitives": "workspace:*",
+    "react": "19.0.0"
+  }
+}

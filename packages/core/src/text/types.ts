@@ -15,7 +15,9 @@ export interface TextStyle {
   overflow?: TextOverflow;
 }
 
-export interface TextProps extends LayoutProps, TextStyle {}
+export interface TextProps extends LayoutProps, TextStyle {
+  color?: string;
+}
 
 export interface TextLine {
   text: string;

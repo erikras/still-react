@@ -152,4 +152,16 @@ describe("Milestone 1 host tree", () => {
       "Raw text must be wrapped in <Text>.",
     );
   });
+
+  it("rejects children inside Divider", () => {
+    expect(() =>
+      renderToTree(
+        createElement(
+          "screen",
+          null,
+          createElement("divider", null, createElement("text", null, "No")),
+        ),
+      ),
+    ).toThrow("A <Divider> cannot contain children.");
+  });
 });

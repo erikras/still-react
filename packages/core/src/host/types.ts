@@ -1,4 +1,10 @@
-export type HostType = "screen" | "box" | "row" | "column" | "text";
+export type HostType =
+  | "screen"
+  | "box"
+  | "row"
+  | "column"
+  | "text"
+  | "divider";
 
 export type HostProps = Record<string, unknown>;
 
@@ -7,16 +13,17 @@ export type RootContainer = {
   children: HostInstance[];
 };
 
-type ContainerInstance<Kind extends Exclude<HostType, "text">> = {
+type ChildBearingInstance<Kind extends Exclude<HostType, "text">> = {
   kind: Kind;
   props: HostProps;
   children: HostChild[];
 };
 
-export type ScreenInstance = ContainerInstance<"screen">;
-export type BoxInstance = ContainerInstance<"box">;
-export type RowInstance = ContainerInstance<"row">;
-export type ColumnInstance = ContainerInstance<"column">;
+export type ScreenInstance = ChildBearingInstance<"screen">;
+export type BoxInstance = ChildBearingInstance<"box">;
+export type RowInstance = ChildBearingInstance<"row">;
+export type ColumnInstance = ChildBearingInstance<"column">;
+export type DividerInstance = ChildBearingInstance<"divider">;
 
 export type TextInstance = {
   kind: "text";
@@ -34,7 +41,8 @@ export type HostInstance =
   | BoxInstance
   | RowInstance
   | ColumnInstance
-  | TextInstance;
+  | TextInstance
+  | DividerInstance;
 export type HostChild = HostInstance | RawTextInstance;
 
 type SerializedProps = {
@@ -66,6 +74,15 @@ export type TextNode = SerializedProps & {
   text: string;
 };
 
+export type DividerNode = SerializedProps & {
+  kind: "divider";
+};
+
 export type ContainerNode = ScreenNode | BoxNode | RowNode | ColumnNode;
-export type ContainerChildNode = BoxNode | RowNode | ColumnNode | TextNode;
-export type HostNode = ContainerNode | TextNode;
+export type ContainerChildNode =
+  | BoxNode
+  | RowNode
+  | ColumnNode
+  | TextNode
+  | DividerNode;
+export type HostNode = ContainerNode | TextNode | DividerNode;

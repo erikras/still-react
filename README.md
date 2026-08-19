@@ -2,7 +2,7 @@
 
 Browserless React renderer for TRMNL e-paper. Turns JSX into a host tree, SVG, and an 800x480 PNG **without** `react-dom`, HTML/CSS, or a browser.
 
-**Milestone 2 is implemented.** React produces a structured host tree and Yoga calculates deterministic layout for `<Screen>`, `<Box>`, `<Row>`, and `<Column>`. SVG/PNG output intentionally retains the Milestone 0 fixed-position behavior; text measurement and layout-driven SVG output belong to later milestones.
+**Milestone 4 is implemented.** React produces a structured host tree, Yoga calculates deterministic layout, Fontkit measures and wraps text, and the laid-out tree is serialized to standalone SVG. The SVG backend supports container backgrounds and borders, text, `<Divider>`, deterministic clipping, and optional debug bounds.
 
 See [roadmap.md](./roadmap.md) for the full engineering spec.
 
@@ -27,11 +27,11 @@ The render script runs `examples/hello-world`, a Screen/Text "Hello TRMNL" app. 
 ./out/hello-trmnl.png
 ```
 
-The SVG is self-contained with an embedded Inter font. The PNG renderer also loads only that pinned font and does not load system fonts.
+The SVG embeds each registered font family/weight used by the scene. The PNG renderer loads only those explicit font sources and does not load system fonts.
 
 ## Packages
 
 - `@react-trmnl/core` — custom react-reconciler host, SVG serialize, rasterize
-- `@react-trmnl/primitives` — Screen, Box, Row, Column, and Text host components
+- `@react-trmnl/primitives` — Screen, Box, Row, Column, Text, and Divider host components
 
 No react-dom and no browser.

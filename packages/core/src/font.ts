@@ -5,9 +5,9 @@ import type { FontWeight } from "./text/types.js";
 
 export const BUNDLED_FONT_FAMILY = "Inter";
 
-export interface BundledFont {
+export interface RegisteredFontAsset {
   dataUri: string;
-  filePath: string;
+  filePath?: string;
 }
 
 export interface FontRegistration {
@@ -45,9 +45,8 @@ const bundledFontPaths: Readonly<Record<FontWeight, string>> = Object.freeze({
   ),
   900: require.resolve("@expo-google-fonts/inter/900Black/Inter_900Black.ttf"),
 });
-const fontFilePath = bundledFontPaths[400];
 const registry = new Map<string, RegisteredFont>();
-let bundledFont: Promise<BundledFont> | undefined;
+const assetCache = new Map<string, Promise<RegisteredFontAsset>>();
 
 for (const weight of FONT_WEIGHTS) {
   setRegistration({
@@ -89,27 +88,69 @@ export function registerFont({
 }
 
 export function getRegisteredFont(family: string, weight: FontWeight): Font {
+  const registration = getRegistration(family, weight);
+
+  registration.font ??= loadFont(registration);
+  return registration.font;
+}
+
+/** Loads the exact registered source so the SVG backend can embed it. */
+export function loadRegisteredFontAsset(
+  family: string,
+  weight: FontWeight,
+): Promise<RegisteredFontAsset> {
+  // Resolve through the same lookup as measurement so missing faces have one
+  // consistent, renderer-specific error.
+  const registration = getRegistration(family, weight);
+  registration.font ??= loadFont(registration);
+  const key = fontKey(family, weight);
+  let asset = assetCache.get(key);
+  if (asset === undefined) {
+    asset = loadFontAsset(registration);
+    assetCache.set(key, asset);
+  }
+  return asset;
+}
+
+function getRegistration(family: string, weight: FontWeight): RegisteredFont {
   const registration = registry.get(fontKey(family, weight));
   if (registration === undefined) {
     throw new Error(
       `<Text> could not be laid out because font "${family}" weight ${weight} has not been registered.`,
     );
   }
-
-  registration.font ??= loadFont(registration);
-  return registration.font;
-}
-
-export function loadBundledFont(): Promise<BundledFont> {
-  bundledFont ??= readFile(fontFilePath).then((font) => ({
-    dataUri: `data:font/ttf;base64,${font.toString("base64")}`,
-    filePath: fontFilePath,
-  }));
-  return bundledFont;
+  return registration;
 }
 
 function setRegistration(registration: RegisteredFont): void {
-  registry.set(fontKey(registration.family, registration.weight), registration);
+  const key = fontKey(registration.family, registration.weight);
+  registry.set(key, registration);
+  assetCache.delete(key);
+}
+
+async function loadFontAsset(
+  registration: RegisteredFont,
+): Promise<RegisteredFontAsset> {
+  const bytes =
+    typeof registration.src === "string"
+      ? await readFile(registration.src)
+      : Buffer.from(
+          registration.src.buffer,
+          registration.src.byteOffset,
+          registration.src.byteLength,
+        );
+  const mimeType =
+    typeof registration.src === "string" &&
+    registration.src.toLowerCase().endsWith(".otf")
+      ? "font/otf"
+      : "font/ttf";
+
+  return {
+    dataUri: `data:${mimeType};base64,${bytes.toString("base64")}`,
+    ...(typeof registration.src === "string"
+      ? { filePath: registration.src }
+      : {}),
+  };
 }
 
 function loadFont(registration: RegisteredFont): Font {

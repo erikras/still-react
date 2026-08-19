@@ -1,37 +1,457 @@
 import { BUNDLED_FONT_FAMILY } from "../font.js";
-import type { ScreenNode } from "../host/types.js";
+import type { HostProps } from "../host/types.js";
+import type {
+  LaidOutContainerNode,
+  LaidOutDividerNode,
+  LaidOutHostNode,
+  LaidOutScreenNode,
+  LaidOutTextNode,
+  LayoutRect,
+} from "../layout/types.js";
+import type { FontWeight, TextAlign } from "../text/types.js";
+import type { SvgFontFace, SvgRenderOptions } from "./types.js";
 
-export const FRAME_WIDTH = 800;
-export const FRAME_HEIGHT = 480;
+type SerializationContext = {
+  clipDefinitions: string[];
+  nextClipId: number;
+};
 
-export function serializeSvg(root: ScreenNode, fontDataUri: string): string {
-  // Layout and multi-node SVG output begin in later milestones. Preserve the
-  // Milestone 0 fixed-position path for a direct Text child in the meantime.
-  const text = root.children.find((child) => child.kind === "text")?.text;
-  const textElement =
-    text === undefined
-      ? ""
-      : `\n  <text x="400" y="240" text-anchor="middle" dominant-baseline="middle" font-family="${BUNDLED_FONT_FAMILY}" font-size="48" font-weight="400" fill="#000000">${escapeXml(text)}</text>`;
+type ResolvedContainerVisuals = {
+  background?: string;
+  borderColor: string;
+  borderWidth: number;
+  borderRadius: number;
+  overflow: "visible" | "hidden";
+};
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${FRAME_WIDTH}" height="${FRAME_HEIGHT}" viewBox="0 0 ${FRAME_WIDTH} ${FRAME_HEIGHT}">
-  <style>@font-face{font-family:'${BUNDLED_FONT_FAMILY}';src:url('${fontDataUri}') format('truetype');font-style:normal;font-weight:400;}</style>
-  <rect x="0" y="0" width="${FRAME_WIDTH}" height="${FRAME_HEIGHT}" fill="#ffffff"/>${textElement}
-</svg>`;
+const FONT_WEIGHTS: readonly FontWeight[] = [
+  100, 200, 300, 400, 500, 600, 700, 800, 900,
+];
+
+/** Serializes a fully laid-out host tree without performing any layout in SVG. */
+export function serializeSvg(
+  root: LaidOutScreenNode,
+  fontFaces: readonly SvgFontFace[],
+  options: SvgRenderOptions = {},
+): string {
+  assertLayoutRect(root.layout, "screen");
+  const context: SerializationContext = {
+    clipDefinitions: [],
+    nextClipId: 1,
+  };
+  const scene = serializeContainer(root, context, 1);
+  const definitions = serializeDefinitions(fontFaces, context.clipDefinitions);
+  const debug = options.debug ? serializeDebugBounds(root) : [];
+
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${formatNumber(root.layout.width)}" height="${formatNumber(root.layout.height)}" viewBox="0 0 ${formatNumber(root.layout.width)} ${formatNumber(root.layout.height)}">`,
+    ...definitions,
+    ...scene,
+    ...debug,
+    "</svg>",
+  ].join("\n");
 }
 
-function escapeXml(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => {
+function serializeDefinitions(
+  fontFaces: readonly SvgFontFace[],
+  clipDefinitions: readonly string[],
+): string[] {
+  if (fontFaces.length === 0 && clipDefinitions.length === 0) {
+    return [];
+  }
+
+  const definitions = ["  <defs>"];
+  if (fontFaces.length > 0) {
+    const rules = fontFaces.map((face) => {
+      if (!face.dataUri.startsWith("data:")) {
+        throw new Error("SVG font sources must be embedded data URIs.");
+      }
+      const fontFormat = face.dataUri.startsWith("data:font/otf")
+        ? "opentype"
+        : "truetype";
+      return `@font-face{font-family:${cssString(face.family)};src:url(${cssString(face.dataUri)}) format(${cssString(fontFormat)});font-style:normal;font-weight:${formatNumber(face.weight)};}`;
+    });
+    definitions.push(`    <style>${escapeXmlText(rules.join(""))}</style>`);
+  }
+  definitions.push(...clipDefinitions, "  </defs>");
+  return definitions;
+}
+
+function serializeNode(
+  node: Exclude<LaidOutHostNode, LaidOutScreenNode>,
+  context: SerializationContext,
+  indent: number,
+): string[] {
+  assertLayoutRect(node.layout, node.kind);
+  switch (node.kind) {
+    case "box":
+    case "row":
+    case "column":
+      return serializeContainer(node, context, indent);
+    case "text":
+      return serializeText(node, indent);
+    case "divider":
+      return serializeDivider(node, indent);
+  }
+}
+
+function serializeContainer(
+  node: LaidOutContainerNode,
+  context: SerializationContext,
+  indent: number,
+): string[] {
+  assertLayoutRect(node.layout, node.kind);
+  const visuals = resolveContainerVisuals(node.props, node.kind === "screen");
+  const lines = serializeContainerBackground(node.layout, visuals, indent);
+  const clipId =
+    visuals.overflow === "hidden"
+      ? `clip-${context.nextClipId++}`
+      : undefined;
+  if (clipId !== undefined) {
+    context.clipDefinitions.push(
+      `    <clipPath id="${clipId}" clipPathUnits="userSpaceOnUse"><rect ${rectGeometry(node.layout, visuals.borderRadius)}/></clipPath>`,
+    );
+  }
+  const children = node.children.flatMap((child) =>
+    serializeNode(child, context, indent + (clipId === undefined ? 0 : 1)),
+  );
+
+  if (clipId !== undefined) {
+    lines.push(
+      `${spaces(indent)}<g clip-path="url(#${clipId})">`,
+      ...children,
+      `${spaces(indent)}</g>`,
+    );
+  } else {
+    lines.push(...children);
+  }
+
+  lines.push(...serializeContainerBorder(node.layout, visuals, indent));
+
+  return lines;
+}
+
+function serializeContainerBackground(
+  layout: LayoutRect,
+  visuals: ResolvedContainerVisuals,
+  indent: number,
+): string[] {
+  return visuals.background !== undefined &&
+    layout.width > 0 &&
+    layout.height > 0
+    ? [
+        `${spaces(indent)}<rect ${rectGeometry(layout, visuals.borderRadius)} fill="${escapeXmlAttribute(visuals.background)}"/>`,
+      ]
+    : [];
+}
+
+function serializeContainerBorder(
+  layout: LayoutRect,
+  visuals: ResolvedContainerVisuals,
+  indent: number,
+): string[] {
+  if (visuals.borderWidth <= 0 || layout.width <= 0 || layout.height <= 0) {
+    return [];
+  }
+
+  const strokeWidth = Math.min(
+    visuals.borderWidth,
+    layout.width,
+    layout.height,
+  );
+  const inset = strokeWidth / 2;
+  const borderRect: LayoutRect = {
+    x: layout.x + inset,
+    y: layout.y + inset,
+    width: Math.max(0, layout.width - strokeWidth),
+    height: Math.max(0, layout.height - strokeWidth),
+  };
+  const borderRadius = Math.max(0, visuals.borderRadius - inset);
+  return [
+    `${spaces(indent)}<rect ${rectGeometry(borderRect, borderRadius)} fill="none" stroke="${escapeXmlAttribute(visuals.borderColor)}" stroke-width="${formatNumber(strokeWidth)}"/>`,
+  ];
+}
+
+function serializeText(node: LaidOutTextNode, indent: number): string[] {
+  if (node.measurement.lines.length === 0) {
+    return [];
+  }
+
+  const props = node.props ?? {};
+  const family = stringProp(props, "family", BUNDLED_FONT_FAMILY, "Text");
+  const size = numberProp(props, "size", 16, "Text", true);
+  const weight = fontWeightProp(props);
+  const letterSpacing = numberProp(
+    props,
+    "letterSpacing",
+    0,
+    "Text",
+    false,
+  );
+  const textAlign = enumProp(
+    props,
+    "textAlign",
+    ["left", "center", "right"] as const,
+    "left",
+    "Text",
+  ) as TextAlign;
+  const color = colorProp(props, "color", "#000000", "Text");
+  const lineHeight = node.measurement.height / node.measurement.lines.length;
+  const x =
+    textAlign === "left"
+      ? node.layout.x
+      : textAlign === "center"
+        ? node.layout.x + node.layout.width / 2
+        : node.layout.x + node.layout.width;
+  const anchor =
+    textAlign === "left" ? "start" : textAlign === "center" ? "middle" : "end";
+
+  return node.measurement.lines.map((line, index) => {
+    const y = node.layout.y + node.measurement.baseline + index * lineHeight;
+    const letterSpacingAttribute =
+      letterSpacing === 0
+        ? ""
+        : ` letter-spacing="${formatNumber(letterSpacing)}"`;
+    return `${spaces(indent)}<text x="${formatNumber(x)}" y="${formatNumber(y)}" text-anchor="${anchor}" font-family="${escapeXmlAttribute(family)}" font-size="${formatNumber(size)}" font-weight="${formatNumber(weight)}" fill="${escapeXmlAttribute(color)}"${letterSpacingAttribute} xml:space="preserve">${escapeXmlText(line.text)}</text>`;
+  });
+}
+
+function serializeDivider(node: LaidOutDividerNode, indent: number): string[] {
+  if (node.layout.width <= 0) {
+    return [];
+  }
+  const props = node.props ?? {};
+  const color = colorProp(props, "color", "#000000", "Divider");
+  const thickness = numberProp(
+    props,
+    "thickness",
+    1,
+    "Divider",
+    true,
+  );
+  const y = node.layout.y + node.layout.height / 2;
+  return [
+    `${spaces(indent)}<line x1="${formatNumber(node.layout.x)}" y1="${formatNumber(y)}" x2="${formatNumber(node.layout.x + node.layout.width)}" y2="${formatNumber(y)}" stroke="${escapeXmlAttribute(color)}" stroke-width="${formatNumber(thickness)}"/>`,
+  ];
+}
+
+function resolveContainerVisuals(
+  props: HostProps | undefined,
+  isScreen: boolean,
+): ResolvedContainerVisuals {
+  const values = props ?? {};
+  const background =
+    values.background === undefined
+      ? isScreen
+        ? "#ffffff"
+        : undefined
+      : colorProp(values, "background", "#ffffff", "Container");
+  const borderWidth = numberProp(
+    values,
+    "borderWidth",
+    values.borderColor === undefined ? 0 : 1,
+    "Container",
+    false,
+  );
+  if (borderWidth < 0) {
+    throw new Error("Container borderWidth must be non-negative.");
+  }
+  const borderRadius = numberProp(
+    values,
+    "borderRadius",
+    0,
+    "Container",
+    false,
+  );
+  if (borderRadius < 0) {
+    throw new Error("Container borderRadius must be non-negative.");
+  }
+
+  return {
+    background,
+    borderColor: colorProp(
+      values,
+      "borderColor",
+      "#000000",
+      "Container",
+    ),
+    borderWidth,
+    borderRadius,
+    overflow: enumProp(
+      values,
+      "overflow",
+      ["visible", "hidden"] as const,
+      "visible",
+      "Container",
+    ),
+  };
+}
+
+function serializeDebugBounds(root: LaidOutScreenNode): string[] {
+  const lines = [
+    '  <g id="debug-bounds" fill="none" stroke="#ff00ff" stroke-width="1" stroke-dasharray="4 2" pointer-events="none">',
+  ];
+  visitDebugNode(root, lines);
+  lines.push("  </g>");
+  return lines;
+}
+
+function visitDebugNode(node: LaidOutHostNode, lines: string[]): void {
+  lines.push(
+    `    <rect data-debug-kind="${node.kind}" ${rectGeometry(node.layout, 0)}/>`,
+  );
+  if (
+    node.kind === "screen" ||
+    node.kind === "box" ||
+    node.kind === "row" ||
+    node.kind === "column"
+  ) {
+    for (const child of node.children) {
+      visitDebugNode(child, lines);
+    }
+  }
+}
+
+function rectGeometry(layout: LayoutRect, radius: number): string {
+  const rounded = radius > 0 ? ` rx="${formatNumber(radius)}"` : "";
+  return `x="${formatNumber(layout.x)}" y="${formatNumber(layout.y)}" width="${formatNumber(layout.width)}" height="${formatNumber(layout.height)}"${rounded}`;
+}
+
+function assertLayoutRect(layout: LayoutRect, kind: string): void {
+  for (const [name, value] of Object.entries(layout)) {
+    if (
+      !Number.isFinite(value) ||
+      ((name === "width" || name === "height") && value < 0)
+    ) {
+      throw new Error(
+        `Cannot serialize ${kind} with invalid layout ${name} ${String(value)}.`,
+      );
+    }
+  }
+}
+
+function colorProp(
+  props: HostProps,
+  name: string,
+  fallback: string,
+  owner: string,
+): string {
+  const value = stringProp(props, name, fallback, owner);
+  if (/url\s*\(/iu.test(value)) {
+    throw new Error(`${owner} ${name} cannot reference an external URL.`);
+  }
+  return value;
+}
+
+function stringProp(
+  props: HostProps,
+  name: string,
+  fallback: string,
+  owner: string,
+): string {
+  const value = props[name] ?? fallback;
+  if (typeof value !== "string" || value.trim().length === 0) {
+    throw new Error(`${owner} ${name} must be a non-empty string.`);
+  }
+  return value;
+}
+
+function numberProp(
+  props: HostProps,
+  name: string,
+  fallback: number,
+  owner: string,
+  positive: boolean,
+): number {
+  const value = props[name] ?? fallback;
+  if (
+    typeof value !== "number" ||
+    !Number.isFinite(value) ||
+    (positive && value <= 0)
+  ) {
+    const requirement = positive
+      ? "a finite number greater than zero"
+      : "a finite number";
+    throw new Error(`${owner} ${name} must be ${requirement}.`);
+  }
+  return value;
+}
+
+function fontWeightProp(props: HostProps): FontWeight {
+  const value = numberProp(props, "weight", 400, "Text", true);
+  if (!FONT_WEIGHTS.includes(value as FontWeight)) {
+    throw new Error(`Text weight must be one of ${FONT_WEIGHTS.join(", ")}.`);
+  }
+  return value as FontWeight;
+}
+
+function enumProp<const Value extends string>(
+  props: HostProps,
+  name: string,
+  allowed: readonly Value[],
+  fallback: Value,
+  owner: string,
+): Value {
+  const value = props[name] ?? fallback;
+  if (typeof value !== "string" || !allowed.includes(value as Value)) {
+    throw new Error(
+      `${owner} ${name} must be one of ${allowed.join(", ")}.`,
+    );
+  }
+  return value as Value;
+}
+
+function formatNumber(value: number): string {
+  if (!Number.isFinite(value)) {
+    throw new Error(`Cannot serialize non-finite SVG number ${String(value)}.`);
+  }
+  const rounded = Math.round(value * 1_000_000) / 1_000_000;
+  return String(Object.is(rounded, -0) ? 0 : rounded);
+}
+
+function cssString(value: string): string {
+  return JSON.stringify(value);
+}
+
+function escapeXmlText(value: string): string {
+  assertXmlCharacters(value);
+  return value.replace(/[&<>]/gu, (character) => {
     switch (character) {
       case "&":
         return "&amp;";
       case "<":
         return "&lt;";
-      case ">":
-        return "&gt;";
-      case '"':
-        return "&quot;";
       default:
-        return "&apos;";
+        return "&gt;";
     }
   });
+}
+
+function assertXmlCharacters(value: string): void {
+  for (const character of value) {
+    const codePoint = character.codePointAt(0) as number;
+    const isInvalidControl =
+      codePoint < 0x20 &&
+      codePoint !== 0x09 &&
+      codePoint !== 0x0a &&
+      codePoint !== 0x0d;
+    const isSurrogate = codePoint >= 0xd800 && codePoint <= 0xdfff;
+    const isNonCharacter =
+      (codePoint & 0xffff) === 0xfffe || (codePoint & 0xffff) === 0xffff;
+    if (isInvalidControl || isSurrogate || isNonCharacter) {
+      throw new Error(
+        `SVG values cannot contain XML-invalid character U+${codePoint.toString(16).toUpperCase().padStart(4, "0")}.`,
+      );
+    }
+  }
+}
+
+function escapeXmlAttribute(value: string): string {
+  return escapeXmlText(value).replace(/["']/gu, (character) =>
+    character === '"' ? "&quot;" : "&apos;",
+  );
+}
+
+function spaces(count: number): string {
+  return "  ".repeat(count);
 }

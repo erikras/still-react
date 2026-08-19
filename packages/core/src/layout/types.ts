@@ -1,6 +1,7 @@
 import type {
   BoxNode,
   ColumnNode,
+  DividerNode,
   HostProps,
   RowNode,
   ScreenNode,
@@ -112,6 +113,9 @@ export type LaidOutTextNode = Omit<TextNode, "props"> &
     measurement: TextMeasurement;
   };
 
+export type LaidOutDividerNode = Omit<DividerNode, "props"> &
+  LaidOut<DividerNode["props"]>;
+
 export type LaidOutContainerNode =
   | LaidOutScreenNode
   | LaidOutBoxNode
@@ -122,6 +126,10 @@ export type LaidOutContainerChildNode =
   | LaidOutBoxNode
   | LaidOutRowNode
   | LaidOutColumnNode
-  | LaidOutTextNode;
+  | LaidOutTextNode
+  | LaidOutDividerNode;
 
-export type LaidOutHostNode = LaidOutContainerNode | LaidOutTextNode;
+export type LaidOutHostNode =
+  | LaidOutContainerNode
+  | LaidOutTextNode
+  | LaidOutDividerNode;

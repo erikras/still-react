@@ -4,6 +4,8 @@ import type {
   ColumnInstance,
   ColumnNode,
   ContainerChildNode,
+  DividerInstance,
+  DividerNode,
   HostChild,
   HostInstance,
   HostProps,
@@ -78,6 +80,8 @@ function serializeContainerChildren(
         return serializeColumn(child);
       case "text":
         return serializeText(child);
+      case "divider":
+        return serializeDivider(child);
       case "screen":
       case "raw-text":
         throw invalidChild(parent, child);
@@ -99,6 +103,14 @@ function serializeText(text: TextInstance): TextNode {
   return withProps({ kind: "text", text: value }, text.props);
 }
 
+function serializeDivider(divider: DividerInstance): DividerNode {
+  if (divider.children.length > 0) {
+    throw invalidChild("<Divider>", divider.children[0] as HostChild);
+  }
+
+  return withProps({ kind: "divider" }, divider.props);
+}
+
 function withProps<Node extends object>(
   node: Node,
   props: HostProps,
@@ -114,6 +126,8 @@ function invalidChild(parent: string, child: HostChild): Error {
     requirement = "Raw text must be wrapped in <Text>.";
   } else if (child.kind === "screen") {
     requirement = "A <Screen> may only appear at the root.";
+  } else if (parent === "<Divider>") {
+    requirement = "A <Divider> cannot contain children.";
   } else {
     requirement = "<Text> may only contain text values.";
   }

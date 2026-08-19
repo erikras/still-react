@@ -1,7 +1,14 @@
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 import { renderToLayout, renderToTree } from "@react-trmnl/core";
-import { Box, Column, Row, Screen, Text } from "@react-trmnl/primitives";
+import {
+  Box,
+  Column,
+  Divider,
+  Row,
+  Screen,
+  Text,
+} from "@react-trmnl/primitives";
 import App from "./App.js";
 
 describe("hello-world example", () => {
@@ -115,6 +122,61 @@ describe("hello-world example", () => {
         maxLines: 2,
         overflow: "ellipsis",
       },
+    });
+  });
+
+  it("renders Divider and forwards SVG visual props", () => {
+    function VisualComposition() {
+      return (
+        <Screen background="#ffffff">
+          <Box
+            width={100}
+            height={40}
+            background="#eeeeee"
+            borderColor="#111111"
+            borderWidth={2}
+            borderRadius={4}
+            overflow="hidden"
+          />
+          <Divider color="#333333" thickness={2} marginY={5} />
+          <Text color="#444444">Label</Text>
+        </Screen>
+      );
+    }
+
+    const element = createElement(VisualComposition);
+
+    expect(renderToTree(element)).toEqual({
+      kind: "screen",
+      props: { background: "#ffffff" },
+      children: [
+        {
+          kind: "box",
+          props: {
+            width: 100,
+            height: 40,
+            background: "#eeeeee",
+            borderColor: "#111111",
+            borderWidth: 2,
+            borderRadius: 4,
+            overflow: "hidden",
+          },
+          children: [],
+        },
+        {
+          kind: "divider",
+          props: { color: "#333333", thickness: 2, marginY: 5 },
+        },
+        {
+          kind: "text",
+          text: "Label",
+          props: { color: "#444444" },
+        },
+      ],
+    });
+    expect(renderToLayout(element).children[1]).toMatchObject({
+      kind: "divider",
+      layout: { x: 0, y: 45, width: 800, height: 2 },
     });
   });
 });

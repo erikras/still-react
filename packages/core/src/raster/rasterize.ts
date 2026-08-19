@@ -1,23 +1,27 @@
 import { Resvg } from "@resvg/resvg-js";
 import { BUNDLED_FONT_FAMILY } from "../font.js";
-import { FRAME_HEIGHT, FRAME_WIDTH } from "../svg/serialize.js";
 
-export async function rasterizeSvgToPng(svg: string, fontFilePath: string): Promise<Buffer> {
+export async function rasterizeSvgToPng(
+  svg: string,
+  fontFilePaths: string[],
+  expectedWidth: number,
+  expectedHeight: number,
+): Promise<Buffer> {
   const renderer = new Resvg(svg, {
     background: "#ffffff",
     fitTo: { mode: "original" },
     font: {
       defaultFontFamily: BUNDLED_FONT_FAMILY,
-      fontFiles: [fontFilePath],
+      fontFiles: fontFilePaths,
       loadSystemFonts: false,
     },
     textRendering: 2,
   });
   const image = renderer.render();
 
-  if (image.width !== FRAME_WIDTH || image.height !== FRAME_HEIGHT) {
+  if (image.width !== expectedWidth || image.height !== expectedHeight) {
     throw new Error(
-      `Rasterizer produced ${image.width}x${image.height}; expected ${FRAME_WIDTH}x${FRAME_HEIGHT}.`,
+      `Rasterizer produced ${image.width}x${image.height}; expected ${expectedWidth}x${expectedHeight}.`,
     );
   }
 

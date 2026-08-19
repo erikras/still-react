@@ -12,6 +12,7 @@ export type {
   LaidOutColumnNode,
   LaidOutContainerChildNode,
   LaidOutContainerNode,
+  LaidOutDividerNode,
   LaidOutHostNode,
   LaidOutRowNode,
   LaidOutScreenNode,
@@ -27,6 +28,7 @@ export type {
   ColumnNode,
   ContainerChildNode,
   ContainerNode,
+  DividerNode,
   HostNode,
   HostProps,
   RowNode,
@@ -43,3 +45,8 @@ export type {
   TextProps,
   TextStyle,
 } from "./text/types.js";
+export type {
+  ContainerVisualProps,
+  DividerVisualProps,
+  SvgRenderOptions,
+} from "./svg/types.js";

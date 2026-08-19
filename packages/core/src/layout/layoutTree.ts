@@ -26,6 +26,8 @@ import type {
 } from "./types.js";
 import { measureText, textStyleFromHostProps } from "../text/measureText.js";
 
+const DEFAULT_DIVIDER_THICKNESS = 1;
+
 export const DEFAULT_SCREEN_SIZE: LayoutSize = Object.freeze({
   width: 800,
   height: 480,
@@ -108,8 +110,15 @@ function createYogaTree(
       });
     }
 
+    if (source.kind === "divider") {
+      const thickness = dividerThickness(source.props);
+      if (source.props?.height === undefined) {
+        node.setHeight(thickness);
+      }
+    }
+
     const children: YogaTree[] = [];
-    if (source.kind !== "text") {
+    if (source.kind !== "text" && source.kind !== "divider") {
       source.children.forEach((child, index) => {
         const yogaChild = createYogaTree(child, config);
         try {
@@ -258,11 +267,23 @@ function copyComputedLayout(
     };
   }
 
+  if (tree.source.kind === "divider") {
+    return { ...tree.source, layout };
+  }
+
   const children = tree.children.map((child) =>
     copyComputedLayout(child, layout.x, layout.y),
   ) as LaidOutContainerChildNode[];
 
   return { ...tree.source, layout, children } as LaidOutHostNode;
+}
+
+function dividerThickness(props: HostProps | undefined): number {
+  const value = props?.thickness ?? DEFAULT_DIVIDER_THICKNESS;
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
+    throw new Error("Divider thickness must be a finite number greater than zero.");
+  }
+  return value;
 }
 
 function constrainMeasuredDimension(

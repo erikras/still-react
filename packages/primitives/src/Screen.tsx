@@ -1,5 +1,8 @@
-import { createElement, type ReactElement, type ReactNode } from "react";
+import { createElement, type ReactElement } from "react";
+import type { ScreenContainerProps } from "./types.js";
 
-export function Screen(props: { children?: ReactNode }): ReactElement {
-  return createElement("screen", null, props.children);
+export type ScreenProps = ScreenContainerProps;
+
+export function Screen({ children, ...layoutProps }: ScreenProps): ReactElement {
+  return createElement("screen", layoutProps, children);
 }

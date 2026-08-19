@@ -1,5 +1,8 @@
-import { createElement, type ReactElement, type ReactNode } from "react";
+import { createElement, type ReactElement } from "react";
+import type { ContainerProps } from "./types.js";
 
-export function Box(props: { children?: ReactNode }): ReactElement {
-  return createElement("box", null, props.children);
+export type BoxProps = ContainerProps;
+
+export function Box({ children, ...layoutProps }: BoxProps): ReactElement {
+  return createElement("box", layoutProps, children);
 }

@@ -1,12 +1,21 @@
 import type { ReactElement } from "react";
 import { loadBundledFont } from "./font.js";
 import type { ScreenNode } from "./host/types.js";
+import { layoutTree } from "./layout/layoutTree.js";
+import type { LaidOutScreenNode, LayoutSize } from "./layout/types.js";
 import { rasterizeSvgToPng } from "./raster/rasterize.js";
 import { renderWithReconciler } from "./reconciler/renderer.js";
 import { serializeSvg } from "./svg/serialize.js";
 
 export function renderToTree(element: ReactElement): ScreenNode {
   return renderWithReconciler(element);
+}
+
+export function renderToLayout(
+  element: ReactElement,
+  screenSize?: LayoutSize,
+): LaidOutScreenNode {
+  return layoutTree(renderToTree(element), screenSize);
 }
 
 export async function renderToSvg(element: ReactElement): Promise<string> {

@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
-import { renderToTree } from "@react-trmnl/core";
+import { renderToLayout, renderToTree } from "@react-trmnl/core";
 import { Box, Column, Row, Screen, Text } from "@react-trmnl/primitives";
 import App from "./App.js";
 
@@ -46,6 +46,38 @@ describe("hello-world example", () => {
                 },
               ],
             },
+          ],
+        },
+      ],
+    });
+  });
+
+  it("forwards layout props from the public container primitives", () => {
+    function LayoutComposition() {
+      return (
+        <Screen padding={10}>
+          <Row width="50%" height={40} gap={5} align="center">
+            <Box width={10} height={10} />
+            <Column width={20} height={20} />
+          </Row>
+        </Screen>
+      );
+    }
+
+    expect(
+      renderToLayout(createElement(LayoutComposition), {
+        width: 100,
+        height: 80,
+      }),
+    ).toMatchObject({
+      layout: { x: 0, y: 0, width: 100, height: 80 },
+      children: [
+        {
+          kind: "row",
+          layout: { x: 10, y: 10, width: 40, height: 40 },
+          children: [
+            { kind: "box", layout: { x: 10, y: 25, width: 10, height: 10 } },
+            { kind: "column", layout: { x: 25, y: 20, width: 20, height: 20 } },
           ],
         },
       ],

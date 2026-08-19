@@ -1,5 +1,5 @@
-export { Box } from "./Box.js";
-export { Column } from "./Column.js";
-export { Row } from "./Row.js";
-export { Screen } from "./Screen.js";
+export { Box, type BoxProps } from "./Box.js";
+export { Column, type ColumnProps } from "./Column.js";
+export { Row, type RowProps } from "./Row.js";
+export { Screen, type ScreenProps } from "./Screen.js";
 export { Text } from "./Text.js";

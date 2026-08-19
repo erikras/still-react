@@ -1,5 +1,8 @@
-import { createElement, type ReactElement, type ReactNode } from "react";
+import { createElement, type ReactElement } from "react";
+import type { ContainerProps } from "./types.js";
 
-export function Row(props: { children?: ReactNode }): ReactElement {
-  return createElement("row", null, props.children);
+export type RowProps = ContainerProps;
+
+export function Row({ children, ...layoutProps }: RowProps): ReactElement {
+  return createElement("row", layoutProps, children);
 }

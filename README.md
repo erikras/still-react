@@ -2,7 +2,7 @@
 
 Browserless React renderer for TRMNL e-paper. Turns JSX into a host tree, SVG, and an 800x480 PNG **without** `react-dom`, HTML/CSS, or a browser.
 
-**Milestone 1 is implemented.** React now produces a structured host tree with `<Screen>`, `<Box>`, `<Row>`, `<Column>`, and `<Text>`, including ordinary React composition and reconciler updates. SVG/PNG output intentionally retains the Milestone 0 fixed-position behavior; Yoga and general layout are not included yet.
+**Milestone 2 is implemented.** React produces a structured host tree and Yoga calculates deterministic layout for `<Screen>`, `<Box>`, `<Row>`, and `<Column>`. SVG/PNG output intentionally retains the Milestone 0 fixed-position behavior; text measurement and layout-driven SVG output belong to later milestones.
 
 See [roadmap.md](./roadmap.md) for the full engineering spec.
 

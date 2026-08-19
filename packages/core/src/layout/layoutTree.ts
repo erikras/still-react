@@ -5,6 +5,7 @@ import Yoga, {
   FlexDirection,
   Gutter,
   Justify,
+  MeasureMode,
   PositionType,
   type Node as YogaNode,
 } from "yoga-layout";
@@ -23,6 +24,7 @@ import type {
   LayoutSize,
   ScreenLayoutProps,
 } from "./types.js";
+import { measureText, textStyleFromHostProps } from "../text/measureText.js";
 
 export const DEFAULT_SCREEN_SIZE: LayoutSize = Object.freeze({
   width: 800,
@@ -83,6 +85,28 @@ function createYogaTree(
     node.setFlexDirection(
       source.kind === "row" ? FlexDirection.Row : FlexDirection.Column,
     );
+
+    if (source.kind === "text") {
+      node.setMeasureFunc((width, widthMode, height, heightMode) => {
+        const measurement = measureText(
+          source.text,
+          textStyleFromHostProps(source.props),
+          widthMode === MeasureMode.Undefined ? undefined : width,
+        );
+        return {
+          width: constrainMeasuredDimension(
+            Math.ceil(measurement.width),
+            width,
+            widthMode,
+          ),
+          height: constrainMeasuredDimension(
+            Math.ceil(measurement.height),
+            height,
+            heightMode,
+          ),
+        };
+      });
+    }
 
     const children: YogaTree[] = [];
     if (source.kind !== "text") {
@@ -223,7 +247,15 @@ function copyComputedLayout(
   };
 
   if (tree.source.kind === "text") {
-    return { ...tree.source, layout };
+    return {
+      ...tree.source,
+      layout,
+      measurement: measureText(
+        tree.source.text,
+        textStyleFromHostProps(tree.source.props),
+        layout.width,
+      ),
+    };
   }
 
   const children = tree.children.map((child) =>
@@ -231,6 +263,21 @@ function copyComputedLayout(
   ) as LaidOutContainerChildNode[];
 
   return { ...tree.source, layout, children } as LaidOutHostNode;
+}
+
+function constrainMeasuredDimension(
+  measured: number,
+  available: number,
+  mode: MeasureMode,
+): number {
+  switch (mode) {
+    case MeasureMode.Exactly:
+      return available;
+    case MeasureMode.AtMost:
+      return Math.min(measured, available);
+    case MeasureMode.Undefined:
+      return measured;
+  }
 }
 
 function normalizeZero(value: number): number {

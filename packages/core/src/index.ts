@@ -5,6 +5,8 @@ export {
   renderToPng,
 } from "./render.js";
 export { DEFAULT_SCREEN_SIZE, layoutTree } from "./layout/layoutTree.js";
+export { BUNDLED_FONT_FAMILY, registerFont } from "./font.js";
+export { measureText } from "./text/measureText.js";
 export type {
   LaidOutBoxNode,
   LaidOutColumnNode,
@@ -31,3 +33,13 @@ export type {
   ScreenNode,
   TextNode,
 } from "./host/types.js";
+export type { FontRegistration } from "./font.js";
+export type {
+  FontWeight,
+  TextAlign,
+  TextLine,
+  TextMeasurement,
+  TextOverflow,
+  TextProps,
+  TextStyle,
+} from "./text/types.js";

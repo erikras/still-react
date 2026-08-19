@@ -6,6 +6,7 @@ import type {
   ScreenNode,
   TextNode,
 } from "../host/types.js";
+import type { TextMeasurement } from "../text/types.js";
 
 export type LayoutDimension = number | `${number}%`;
 
@@ -107,7 +108,9 @@ export type LaidOutColumnNode = Omit<ColumnNode, "children" | "props"> &
   };
 
 export type LaidOutTextNode = Omit<TextNode, "props"> &
-  LaidOut<TextNode["props"]>;
+  LaidOut<TextNode["props"]> & {
+    measurement: TextMeasurement;
+  };
 
 export type LaidOutContainerNode =
   | LaidOutScreenNode

@@ -1,5 +1,10 @@
+import type { TextProps as CoreTextProps } from "@react-trmnl/core";
 import { createElement, type ReactElement, type ReactNode } from "react";
 
-export function Text(props: { children?: ReactNode }): ReactElement {
-  return createElement("text", null, props.children);
+export interface TextProps extends CoreTextProps {
+  children?: ReactNode;
+}
+
+export function Text({ children, ...props }: TextProps): ReactElement {
+  return createElement("text", props, children);
 }

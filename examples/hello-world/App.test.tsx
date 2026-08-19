@@ -83,4 +83,38 @@ describe("hello-world example", () => {
       ],
     });
   });
+
+  it("forwards text layout and typography props", () => {
+    function StyledText() {
+      return (
+        <Screen>
+          <Text
+            width={150}
+            size={20}
+            weight={700}
+            lineHeight={24}
+            letterSpacing={1}
+            maxLines={2}
+            overflow="ellipsis"
+          >
+            A long title
+          </Text>
+        </Screen>
+      );
+    }
+
+    expect(renderToTree(createElement(StyledText)).children[0]).toEqual({
+      kind: "text",
+      text: "A long title",
+      props: {
+        width: 150,
+        size: 20,
+        weight: 700,
+        lineHeight: 24,
+        letterSpacing: 1,
+        maxLines: 2,
+        overflow: "ellipsis",
+      },
+    });
+  });
 });

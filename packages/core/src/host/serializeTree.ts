@@ -1,7 +1,15 @@
 import type {
+  BoxInstance,
+  BoxNode,
+  ColumnInstance,
+  ColumnNode,
+  ContainerChildNode,
   HostChild,
   HostInstance,
+  HostProps,
   RootContainer,
+  RowInstance,
+  RowNode,
   ScreenInstance,
   ScreenNode,
   TextInstance,
@@ -17,19 +25,64 @@ export function serializeTree(root: RootContainer): ScreenNode {
 }
 
 function serializeScreen(screen: ScreenInstance): ScreenNode {
-  const children = screen.children.map((child) => {
-    if (child.kind !== "text") {
-      throw invalidChild("<Screen>", child);
+  return withProps(
+    {
+      kind: "screen",
+      children: serializeContainerChildren(screen.children, "<Screen>"),
+    },
+    screen.props,
+  );
+}
+
+function serializeBox(box: BoxInstance): BoxNode {
+  return withProps(
+    {
+      kind: "box",
+      children: serializeContainerChildren(box.children, "<Box>"),
+    },
+    box.props,
+  );
+}
+
+function serializeRow(row: RowInstance): RowNode {
+  return withProps(
+    {
+      kind: "row",
+      children: serializeContainerChildren(row.children, "<Row>"),
+    },
+    row.props,
+  );
+}
+
+function serializeColumn(column: ColumnInstance): ColumnNode {
+  return withProps(
+    {
+      kind: "column",
+      children: serializeContainerChildren(column.children, "<Column>"),
+    },
+    column.props,
+  );
+}
+
+function serializeContainerChildren(
+  children: HostChild[],
+  parent: string,
+): ContainerChildNode[] {
+  return children.map((child) => {
+    switch (child.kind) {
+      case "box":
+        return serializeBox(child);
+      case "row":
+        return serializeRow(child);
+      case "column":
+        return serializeColumn(child);
+      case "text":
+        return serializeText(child);
+      case "screen":
+      case "raw-text":
+        throw invalidChild(parent, child);
     }
-
-    return serializeText(child);
   });
-
-  if (children.length > 1) {
-    throw new Error("Milestone 0 supports at most one <Text> inside <Screen>.");
-  }
-
-  return { kind: "screen", children };
 }
 
 function serializeText(text: TextInstance): TextNode {
@@ -43,15 +96,34 @@ function serializeText(text: TextInstance): TextNode {
     })
     .join("");
 
-  return { kind: "text", text: value };
+  return withProps({ kind: "text", text: value }, text.props);
+}
+
+function withProps<Node extends object>(
+  node: Node,
+  props: HostProps,
+): Node & { props?: HostProps } {
+  return Object.keys(props).length === 0
+    ? node
+    : { ...node, props: { ...props } };
 }
 
 function invalidChild(parent: string, child: HostChild): Error {
-  return new Error(`${parent} cannot contain a ${describeChild(child)} in Milestone 0.`);
+  let requirement: string;
+  if (child.kind === "raw-text") {
+    requirement = "Raw text must be wrapped in <Text>.";
+  } else if (child.kind === "screen") {
+    requirement = "A <Screen> may only appear at the root.";
+  } else {
+    requirement = "<Text> may only contain text values.";
+  }
+  return new Error(
+    `${parent} cannot contain ${describeChild(child)}. ${requirement}`,
+  );
 }
 
 function describeChild(child: HostChild): string {
-  return child.kind === "raw-text" ? "raw text node" : `<${capitalize(child.kind)}>`;
+  return child.kind === "raw-text" ? "a raw text node" : `<${capitalize(child.kind)}>`;
 }
 
 function capitalize(value: HostInstance["kind"]): string {

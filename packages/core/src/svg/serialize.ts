@@ -5,7 +5,9 @@ export const FRAME_WIDTH = 800;
 export const FRAME_HEIGHT = 480;
 
 export function serializeSvg(root: ScreenNode, fontDataUri: string): string {
-  const text = root.children[0]?.text;
+  // Layout and multi-node SVG output begin in later milestones. Preserve the
+  // Milestone 0 fixed-position path for a direct Text child in the meantime.
+  const text = root.children.find((child) => child.kind === "text")?.text;
   const textElement =
     text === undefined
       ? ""

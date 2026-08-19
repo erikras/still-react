@@ -9,6 +9,16 @@ import { hostConfig } from "./hostConfig.js";
 const reconciler = Reconciler(hostConfig as never) as unknown as SyncReconciler<RootContainer>;
 
 export function renderWithReconciler(element: ReactElement): ScreenNode {
+  return createTreeRenderer().render(element);
+}
+
+/**
+ * Keeps one reconciler root alive so mutation behavior can be exercised across
+ * renders. The public one-frame API uses the same path for its initial render.
+ */
+export function createTreeRenderer(): {
+  render(element: ReactElement): ScreenNode;
+} {
   const rootContainer: RootContainer = { kind: "root", children: [] };
   let renderError: unknown;
   const captureError = (error: unknown) => {
@@ -27,12 +37,17 @@ export function renderWithReconciler(element: ReactElement): ScreenNode {
     null,
   );
 
-  reconciler.updateContainerSync(element, root, null, null);
-  reconciler.flushSyncWork();
+  return {
+    render(element: ReactElement): ScreenNode {
+      renderError = undefined;
+      reconciler.updateContainerSync(element, root, null, null);
+      reconciler.flushSyncWork();
 
-  if (renderError !== undefined) {
-    throw renderError;
-  }
+      if (renderError !== undefined) {
+        throw renderError;
+      }
 
-  return serializeTree(rootContainer);
+      return serializeTree(rootContainer);
+    },
+  };
 }

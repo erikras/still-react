@@ -2,7 +2,7 @@
 
 Browserless React renderer for TRMNL e-paper. Turns JSX into a host tree, SVG, and an 800x480 PNG **without** `react-dom`, HTML/CSS, or a browser.
 
-**Milestone 0 is implemented and awaiting physical-device validation.** The deliberately narrow spike supports only `<Screen>` and a single `<Text>` with fixed positioning. It does not include Yoga or general layout.
+**Milestone 1 is implemented.** React now produces a structured host tree with `<Screen>`, `<Box>`, `<Row>`, `<Column>`, and `<Text>`, including ordinary React composition and reconciler updates. SVG/PNG output intentionally retains the Milestone 0 fixed-position behavior; Yoga and general layout are not included yet.
 
 See [roadmap.md](./roadmap.md) for the full engineering spec.
 
@@ -15,7 +15,7 @@ pnpm install
 ## Scripts
 
 ```bash
-pnpm test        # M0 host tree, SVG, PNG, and dependency assertions
+pnpm test        # host tree/reconciler, SVG, PNG, and dependency assertions
 pnpm typecheck   # tsc -b across workspace packages
 pnpm render      # writes ./out/hello-trmnl.svg and .png
 ```
@@ -32,6 +32,6 @@ The SVG is self-contained with an embedded Inter font. The PNG renderer also loa
 ## Packages
 
 - `@react-trmnl/core` — custom react-reconciler host, SVG serialize, rasterize
-- `@react-trmnl/primitives` — Screen and Text host components
+- `@react-trmnl/primitives` — Screen, Box, Row, Column, and Text host components
 
 No react-dom and no browser.

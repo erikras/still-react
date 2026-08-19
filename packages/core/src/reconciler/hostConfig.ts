@@ -1,6 +1,10 @@
 import { createContext } from "react";
 import { DefaultEventPriority, NoEventPriority } from "react-reconciler/constants.js";
-import { createInstance, createTextInstance } from "../host/createInstance.js";
+import {
+  createInstance,
+  createTextInstance,
+  updateInstanceProps,
+} from "../host/createInstance.js";
 import type {
   HostChild,
   HostInstance,
@@ -9,21 +13,25 @@ import type {
 } from "../host/types.js";
 
 let currentUpdatePriority = NoEventPriority;
+type HostParent = HostInstance | RootContainer;
+const parents = new WeakMap<HostChild, HostParent>();
 
 function appendChild(parent: HostInstance, child: HostChild): void {
-  append(parent.children, child);
+  append(parent, parent.children, child);
 }
 
 function appendChildToContainer(parent: RootContainer, child: HostChild): void {
-  append(parent.children, requireHostInstance(child));
+  append(parent, parent.children, requireHostInstance(child));
 }
 
-function append<T>(children: T[], child: T): void {
-  const currentIndex = children.indexOf(child);
-  if (currentIndex >= 0) {
-    children.splice(currentIndex, 1);
-  }
+function append<T extends HostChild>(
+  parent: HostParent,
+  children: T[],
+  child: T,
+): void {
+  detach(child);
   children.push(child);
+  parents.set(child, parent);
 }
 
 function insertBefore(
@@ -31,7 +39,7 @@ function insertBefore(
   child: HostChild,
   beforeChild: HostChild,
 ): void {
-  insert(parent.children, child, beforeChild);
+  insert(parent, parent.children, child, beforeChild);
 }
 
 function insertInContainerBefore(
@@ -40,39 +48,81 @@ function insertInContainerBefore(
   beforeChild: HostChild,
 ): void {
   insert(
+    parent,
     parent.children,
     requireHostInstance(child),
     requireHostInstance(beforeChild),
   );
 }
 
-function insert<T>(children: T[], child: T, beforeChild: T): void {
-  const currentIndex = children.indexOf(child);
-  if (currentIndex >= 0) {
-    children.splice(currentIndex, 1);
+function insert<T extends HostChild>(
+  parent: HostParent,
+  children: T[],
+  child: T,
+  beforeChild: T,
+): void {
+  if (child === beforeChild) {
+    return;
   }
 
+  if (parents.get(beforeChild) !== parent) {
+    throw new Error("Cannot insert before a child that is not attached to its parent.");
+  }
+
+  detach(child);
   const beforeIndex = children.indexOf(beforeChild);
   if (beforeIndex < 0) {
     throw new Error("Cannot insert before a child that is not attached to its parent.");
   }
   children.splice(beforeIndex, 0, child);
+  parents.set(child, parent);
 }
 
 function removeChild(parent: HostInstance, child: HostChild): void {
-  remove(parent.children, child);
+  remove(parent, parent.children, child);
 }
 
 function removeChildFromContainer(parent: RootContainer, child: HostChild): void {
-  remove(parent.children, requireHostInstance(child));
+  remove(parent, parent.children, requireHostInstance(child));
 }
 
-function remove<T>(children: T[], child: T): void {
+function remove<T extends HostChild>(
+  parent: HostParent,
+  children: T[],
+  child: T,
+): void {
+  if (parents.get(child) !== parent) {
+    throw new Error("Cannot remove a child that is not attached to its parent.");
+  }
+
   const index = children.indexOf(child);
   if (index < 0) {
     throw new Error("Cannot remove a child that is not attached to its parent.");
   }
   children.splice(index, 1);
+  parents.delete(child);
+}
+
+function detach(child: HostChild): void {
+  const parent = parents.get(child);
+  if (parent === undefined) {
+    return;
+  }
+
+  const children: HostChild[] = parent.children;
+  const index = children.indexOf(child);
+  if (index < 0) {
+    throw new Error("Host tree parent and child references are inconsistent.");
+  }
+  children.splice(index, 1);
+  parents.delete(child);
+}
+
+function clearChildren(parent: HostParent): void {
+  for (const child of parent.children) {
+    parents.delete(child);
+  }
+  parent.children = [];
 }
 
 function requireHostInstance(child: HostChild): HostInstance {
@@ -87,8 +137,8 @@ const rootHostContext = {};
 
 /**
  * Mutation-mode host config for the pinned react-reconciler 0.31 runtime.
- * M0 mounts one static frame, but the elementary mutation operations are kept
- * correct so React genuinely owns construction of the in-memory host tree.
+ * The elementary mutation operations keep React in control of construction
+ * and updates to the in-memory host tree.
  */
 export const hostConfig = {
   rendererVersion: "0.0.0",
@@ -115,15 +165,22 @@ export const hostConfig = {
   removeChild,
   removeChildFromContainer,
   clearContainer(container: RootContainer) {
-    container.children = [];
+    clearChildren(container);
   },
   resetTextContent(instance: HostInstance) {
-    instance.children = [];
+    clearChildren(instance);
   },
   commitTextUpdate(instance: RawTextInstance, _oldText: string, newText: string) {
     instance.text = newText;
   },
-  commitUpdate() {},
+  commitUpdate(
+    instance: HostInstance,
+    _type: string,
+    _oldProps: unknown,
+    newProps: unknown,
+  ) {
+    updateInstanceProps(instance, newProps);
+  },
   hideInstance() {},
   hideTextInstance() {},
   unhideInstance() {},

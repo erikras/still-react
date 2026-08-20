@@ -349,4 +349,185 @@ describe("TRMNL Framework markup backend", () => {
   <img class="image image--contain" src="fixtures/a&amp;&quot;b.png">
 </div>`);
   });
+
+  it("maps boolean and 0/1 grow, shrink, and flex onto grow/shrink-0", () => {
+    const numeric = renderToMarkup(
+      createElement(
+        "screen",
+        null,
+        createElement(
+          "column",
+          null,
+          createElement(
+            "row",
+            { grow: 1, shrink: 0 },
+            createElement("text", null, "Numeric"),
+          ),
+        ),
+      ),
+    );
+    const flags = renderToMarkup(
+      createElement(
+        "screen",
+        null,
+        createElement(
+          "column",
+          null,
+          createElement(
+            "row",
+            { grow: true, shrink: false, flex: true },
+            createElement("text", null, "Flags"),
+          ),
+          createElement(
+            "row",
+            { grow: false, shrink: true, flex: 0 },
+            createElement("text", null, "Off"),
+          ),
+        ),
+      ),
+    );
+
+    expect(numeric).toBe(`<div class="layout layout--col">
+  <div class="flex flex--row grow shrink-0">
+    <span class="text--base">Numeric</span>
+  </div>
+</div>`);
+    expect(flags).toBe(`<div class="layout layout--col">
+  <div class="flex flex--row grow shrink-0">
+    <span class="text--base">Flags</span>
+  </div>
+  <div class="flex flex--row">
+    <span class="text--base">Off</span>
+  </div>
+</div>`);
+  });
+
+  it.each([2, -1, 0.5, "yes"])("rejects invalid grow %s", (grow) => {
+    expect(() =>
+      renderToMarkup(
+        createElement(
+          "screen",
+          null,
+          createElement(
+            "column",
+            null,
+            createElement("row", { grow }, createElement("text", null, "x")),
+          ),
+        ),
+      ),
+    ).toThrow("Container grow must be a boolean, 0, or 1.");
+  });
+
+  it("maps named and numeric margin onto Size-scale and exact pixel classes", () => {
+    const html = renderToMarkup(
+      createElement(
+        "screen",
+        null,
+        createElement("text", null, "Keep"),
+        createElement(
+          "column",
+          {
+            margin: "none",
+            marginX: "xsmall",
+            marginY: "small",
+            marginTop: "base",
+            marginRight: "medium",
+            marginBottom: "large",
+            marginLeft: "xlarge",
+          },
+          createElement("box", { margin: "xxlarge", marginTop: 12 }),
+        ),
+      ),
+    );
+
+    expect(html).toBe(`<div class="layout layout--col">
+  <span class="text--base">Keep</span>
+  <div class="flex flex--col m--0 mx--1 my--2 mt--3 mr--4 mb--5 ml--8">
+    <div class="m--10 mt--[12px]"></div>
+  </div>
+</div>`);
+  });
+
+  it.each([-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])(
+    "rejects invalid numeric margin %s",
+    (margin) => {
+      expect(() =>
+        renderToMarkup(
+          createElement("screen", null, createElement("box", { margin })),
+        ),
+      ).toThrow(
+        "Box margin must be a named Framework gap or a finite non-negative integer pixel number.",
+      );
+    },
+  );
+
+  it("maps named and numeric borderRadius onto Framework rounded classes", () => {
+    const html = renderToMarkup(
+      createElement(
+        "screen",
+        null,
+        createElement("box", { borderRadius: "none" }),
+        createElement("box", { borderRadius: "small" }),
+        createElement("box", { borderRadius: "base" }),
+        createElement("box", { borderRadius: "full" }),
+        createElement("box", { borderRadius: 6 }),
+      ),
+    );
+
+    expect(html).toBe(`<div class="layout layout--col">
+  <div class="rounded--none"></div>
+  <div class="rounded--small"></div>
+  <div class="rounded--base"></div>
+  <div class="rounded--full"></div>
+  <div class="rounded--[6px]"></div>
+</div>`);
+  });
+
+  it("rejects an invented borderRadius name", () => {
+    expect(() =>
+      renderToMarkup(
+        createElement("screen", null, createElement("box", { borderRadius: "tiny" })),
+      ),
+    ).toThrow(
+      "Box borderRadius must be one of none, xsmall, small, base, medium, large, xlarge, xxlarge, full, or a finite non-negative integer pixel number.",
+    );
+  });
+
+  it("maps named and numeric font weights onto text--bold only when bold", () => {
+    const html = renderToMarkup(
+      createElement(
+        "screen",
+        null,
+        createElement("text", { weight: "bold" }, "Bold"),
+        createElement("text", { weight: "regular" }, "Regular"),
+        createElement("text", { weight: 400 }, "Book"),
+        createElement("text", { weight: 600 }, "Semibold"),
+      ),
+    );
+
+    expect(html).toBe(`<div class="layout layout--col">
+  <span class="text--base text--bold">Bold</span>
+  <span class="text--base">Regular</span>
+  <span class="text--base">Book</span>
+  <span class="text--base text--bold">Semibold</span>
+</div>`);
+  });
+
+  it.each(["semibold", 550, 1000, true])("rejects invalid text weight %s", (weight) => {
+    expect(() =>
+      renderToMarkup(
+        createElement("screen", null, createElement("text", { weight }, "x")),
+      ),
+    ).toThrow(
+      "Text weight must be one of regular, bold, 100, 200, 300, 400, 500, 600, 700, 800, 900.",
+    );
+  });
+
+  it("rejects a non-positive maxLines without inventing a class", () => {
+    expect(() =>
+      renderToMarkup(
+        createElement("screen", null, createElement("text", { maxLines: 0 }, "x")),
+      ),
+    ).toThrow("Text maxLines must be a finite positive integer.");
+  });
 });

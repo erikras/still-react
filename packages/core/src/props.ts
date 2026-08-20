@@ -4,6 +4,21 @@ import type { Thickness } from "./thickness.js";
 
 export type LayoutDimension = number | `${number}%`;
 
+/** Framework grow/shrink is on/off; 0 | 1 remains a numeric hatch. */
+export type FlexFlag = boolean | 0 | 1;
+
+export type BorderRadius =
+  | "none"
+  | "xsmall"
+  | "small"
+  | "base"
+  | "medium"
+  | "large"
+  | "xlarge"
+  | "xxlarge"
+  | "full"
+  | number;
+
 /** Host layout properties translated to TRMNL Framework utility classes when supported. */
 export interface LayoutProps {
   width?: LayoutDimension;
@@ -22,19 +37,19 @@ export interface LayoutProps {
   paddingBottom?: Gap;
   paddingLeft?: Gap;
 
-  margin?: number;
-  marginX?: number;
-  marginY?: number;
-  marginTop?: number;
-  marginRight?: number;
-  marginBottom?: number;
-  marginLeft?: number;
+  margin?: Gap;
+  marginX?: Gap;
+  marginY?: Gap;
+  marginTop?: Gap;
+  marginRight?: Gap;
+  marginBottom?: Gap;
+  marginLeft?: Gap;
 
   gap?: Gap;
 
-  flex?: number;
-  grow?: number;
-  shrink?: number;
+  flex?: FlexFlag;
+  grow?: FlexFlag;
+  shrink?: FlexFlag;
 
   align?: "start" | "center" | "end" | "stretch";
   justify?:
@@ -69,7 +84,7 @@ export interface ContainerVisualProps {
   background?: Ink;
   borderColor?: Ink;
   borderWidth?: 0 | Thickness;
-  borderRadius?: number;
+  borderRadius?: BorderRadius;
   overflow?: "visible" | "hidden";
 }
 

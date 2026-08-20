@@ -1,7 +1,18 @@
 import type { Ink } from "../ink.js";
 import type { LayoutProps } from "../props.js";
 
-export type FontWeight = 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900;
+export type FontWeight =
+  | "regular"
+  | "bold"
+  | 100
+  | 200
+  | 300
+  | 400
+  | 500
+  | 600
+  | 700
+  | 800
+  | 900;
 export type TextSize =
   | "small"
   | "base"

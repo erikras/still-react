@@ -1,4 +1,12 @@
-export type { Gap, Ink, TextSize, Thickness } from "@react-trmnl/core";
+export type {
+  BorderRadius,
+  FlexFlag,
+  FontWeight,
+  Gap,
+  Ink,
+  TextSize,
+  Thickness,
+} from "@react-trmnl/core";
 export { Box, type BoxProps } from "./Box.js";
 export { Column, type ColumnProps } from "./Column.js";
 export { Divider, type DividerProps } from "./Divider.js";

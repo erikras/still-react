@@ -41,6 +41,42 @@ const NAMED_GAP_SIZE_TOKENS = {
   xxlarge: "10",
 } as const satisfies Record<Exclude<Gap, number>, string>;
 
+const NAMED_ROUNDED_TOKENS = [
+  "none",
+  "xsmall",
+  "small",
+  "base",
+  "medium",
+  "large",
+  "xlarge",
+  "xxlarge",
+  "full",
+] as const;
+
+const NUMERIC_FONT_WEIGHTS = [
+  100, 200, 300, 400, 500, 600, 700, 800, 900,
+] as const;
+
+const PADDING_PROPERTIES = [
+  ["padding", "p"],
+  ["paddingX", "px"],
+  ["paddingY", "py"],
+  ["paddingTop", "pt"],
+  ["paddingRight", "pr"],
+  ["paddingBottom", "pb"],
+  ["paddingLeft", "pl"],
+] as const;
+
+const MARGIN_PROPERTIES = [
+  ["margin", "m"],
+  ["marginX", "mx"],
+  ["marginY", "my"],
+  ["marginTop", "mt"],
+  ["marginRight", "mr"],
+  ["marginBottom", "mb"],
+  ["marginLeft", "ml"],
+] as const;
+
 export function serializeMarkup(tree: ScreenNode): string {
   const unwrapped =
     tree.children.length === 1 &&
@@ -75,6 +111,7 @@ function serializeChild(
     case "row":
     case "column": {
       const direction: Direction = node.kind === "row" ? "row" : "col";
+      const owner = node.kind === "row" ? "Row" : "Column";
       const props = node.props ?? {};
       const classes = [
         "flex",
@@ -82,6 +119,7 @@ function serializeChild(
         ...flexAlignmentClasses(props, direction),
         ...gapClasses(props),
         ...flexItemClasses(props),
+        ...marginClasses(props, owner),
       ];
       return serializeContainer(
         "div",
@@ -95,8 +133,10 @@ function serializeChild(
       const props = node.props ?? {};
       const classes = [
         ...paddingClasses(props, "Box"),
+        ...marginClasses(props, "Box"),
         ...backgroundClasses(props, "Box"),
         ...borderClasses(props),
+        ...borderRadiusClasses(props),
       ];
       return serializeContainer("div", classes, node.children, "col", indent);
     }
@@ -144,11 +184,12 @@ function serializeText(text: string, props: HostProps, indent: number): string {
   if (props.color !== undefined) {
     classes.push(inkClass(props.color, "text", "Text color"));
   }
-  if (props.weight !== undefined) {
-    const weight = numberProp(props, "weight", "Text", false);
-    if (weight >= 600) {
-      classes.push("text--bold");
-    }
+  const weightClass = textWeightClass(props.weight);
+  if (weightClass !== undefined) {
+    classes.push(weightClass);
+  }
+  if (props.maxLines !== undefined) {
+    positiveIntegerProp(props.maxLines, "Text maxLines");
   }
 
   return `${spaces(indent)}<span class="${classes.join(" ")}">${escapeHtml(text)}</span>`;
@@ -240,16 +281,27 @@ function flexAlignmentClasses(
 
 function flexItemClasses(props: HostProps): string[] {
   const classes: string[] = [];
-  if (
-    (typeof props.grow === "number" && props.grow > 0) ||
-    (typeof props.flex === "number" && props.flex > 0)
-  ) {
+  if (flexFlag(props, "grow") === true || flexFlag(props, "flex") === true) {
     classes.push("grow");
   }
-  if (props.shrink === 0) {
+  if (flexFlag(props, "shrink") === false) {
     classes.push("shrink-0");
   }
   return classes;
+}
+
+function flexFlag(props: HostProps, name: "grow" | "flex" | "shrink"): boolean | undefined {
+  const value = props[name];
+  if (value === undefined) {
+    return undefined;
+  }
+  if (value === true || value === 1) {
+    return true;
+  }
+  if (value === false || value === 0) {
+    return false;
+  }
+  throw new Error(`Container ${name} must be a boolean, 0, or 1.`);
 }
 
 function gapClasses(props: HostProps): string[] {
@@ -275,16 +327,18 @@ function gapClasses(props: HostProps): string[] {
 }
 
 function paddingClasses(props: HostProps, owner: string): string[] {
-  const properties = [
-    ["padding", "p"],
-    ["paddingX", "px"],
-    ["paddingY", "py"],
-    ["paddingTop", "pt"],
-    ["paddingRight", "pr"],
-    ["paddingBottom", "pb"],
-    ["paddingLeft", "pl"],
-  ] as const;
+  return spacingClasses(props, owner, PADDING_PROPERTIES);
+}
 
+function marginClasses(props: HostProps, owner: string): string[] {
+  return spacingClasses(props, owner, MARGIN_PROPERTIES);
+}
+
+function spacingClasses(
+  props: HostProps,
+  owner: string,
+  properties: readonly (readonly [string, string])[],
+): string[] {
   return properties.flatMap(([property, prefix]) => {
     if (props[property] === undefined) {
       return [];
@@ -318,12 +372,30 @@ function isNamedTextSize(
   );
 }
 
+function isNamedRounded(
+  value: unknown,
+): value is (typeof NAMED_ROUNDED_TOKENS)[number] {
+  return (
+    typeof value === "string" &&
+    (NAMED_ROUNDED_TOKENS as readonly string[]).includes(value)
+  );
+}
+
 function isNonNegativeInteger(value: unknown): value is number {
   return (
     typeof value === "number" &&
     Number.isFinite(value) &&
     Number.isInteger(value) &&
     value >= 0
+  );
+}
+
+function isNumericFontWeight(
+  value: unknown,
+): value is (typeof NUMERIC_FONT_WEIGHTS)[number] {
+  return (
+    typeof value === "number" &&
+    (NUMERIC_FONT_WEIGHTS as readonly number[]).includes(value)
   );
 }
 
@@ -351,6 +423,22 @@ function borderClasses(props: HostProps): string[] {
   return [`border--h-${token}`, `border--v-${token}`];
 }
 
+function borderRadiusClasses(props: HostProps): string[] {
+  if (props.borderRadius === undefined) {
+    return [];
+  }
+  const value = props.borderRadius;
+  if (isNamedRounded(value)) {
+    return [`rounded--${value}`];
+  }
+  if (isNonNegativeInteger(value)) {
+    return [`rounded--[${value}px]`];
+  }
+  throw new Error(
+    "Box borderRadius must be one of none, xsmall, small, base, medium, large, xlarge, xxlarge, full, or a finite non-negative integer pixel number.",
+  );
+}
+
 function textSizeClass(value: unknown): string {
   if (value === undefined) {
     return "text--base";
@@ -366,6 +454,33 @@ function textSizeClass(value: unknown): string {
   );
 }
 
+function textWeightClass(value: unknown): string | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+  if (value === "bold" || (isNumericFontWeight(value) && value >= 600)) {
+    return "text--bold";
+  }
+  if (value === "regular" || (isNumericFontWeight(value) && value <= 500)) {
+    return undefined;
+  }
+  throw new Error(
+    "Text weight must be one of regular, bold, 100, 200, 300, 400, 500, 600, 700, 800, 900.",
+  );
+}
+
+function positiveIntegerProp(value: unknown, owner: string): number {
+  if (
+    typeof value !== "number" ||
+    !Number.isFinite(value) ||
+    !Number.isInteger(value) ||
+    value < 1
+  ) {
+    throw new Error(`${owner} must be a finite positive integer.`);
+  }
+  return value;
+}
+
 function inkClass(value: unknown, family: InkFamily, owner: string): string {
   const token = inkToken(value, owner);
   const colorToken = token === "30" || token === "70" ? `gray-${token}` : token;
@@ -377,25 +492,6 @@ function inkToken(value: unknown, owner: string): string {
     throw new Error(`${owner} must be one of black, dark, light, white.`);
   }
   return INK_TOKENS[value as Ink];
-}
-
-function numberProp(
-  props: HostProps,
-  name: string,
-  owner: string,
-  nonNegative: boolean,
-): number {
-  const value = props[name];
-  if (
-    typeof value !== "number" ||
-    !Number.isFinite(value) ||
-    (nonNegative && value < 0)
-  ) {
-    throw new Error(
-      `${owner} ${name} must be a finite${nonNegative ? " non-negative" : ""} number.`,
-    );
-  }
-  return value;
 }
 
 function screenInvert(props: HostProps): boolean {

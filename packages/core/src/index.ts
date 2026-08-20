@@ -17,8 +17,10 @@ export type {
 } from "./host/types.js";
 export type { ImageFit, ImageProps } from "./image/types.js";
 export type {
+  BorderRadius,
   ContainerVisualProps,
   DividerVisualProps,
+  FlexFlag,
   LayoutDimension,
   LayoutProps,
   ScreenLayoutProps,

@@ -2,7 +2,7 @@
 
 Browserless React renderer for TRMNL e-paper. Turns JSX into a host tree, SVG, and an 800x480 PNG **without** `react-dom`, HTML/CSS, or a browser.
 
-**Milestone 9 is implemented.** React produces a structured host tree, Yoga calculates deterministic layout, and the result is rendered to standalone SVG and native 1-bit or 2-bit PNG. The `react-trmnl` CLI adds one-shot rendering, local preview, source watching, and a cached hosted endpoint for TRMNL Alias without adding a browser to the render path. A real desk dashboard now dogfoods the primitives with calendar, pull-request, and family panels.
+**Milestone 10 is implemented.** React produces a structured host tree, Yoga calculates deterministic layout, and the result is rendered to standalone SVG and native 1-bit or 2-bit PNG. The `react-trmnl` CLI adds one-shot rendering, local preview, source watching, and a cached hosted endpoint for TRMNL Alias without adding a browser to the render path. A real desk dashboard dogfoods the primitives, and a thin BYOS adapter can expose its rendered PNG to one development device.
 
 See [roadmap.md](./roadmap.md) for the full engineering spec.
 
@@ -88,6 +88,46 @@ pnpm dev:desk        # watch + preview the desk dashboard
 pnpm serve:desk      # expose its cached /screen.png endpoint
 ```
 
+## Thin BYOS adapter
+
+`@react-trmnl/byos` is a framework-free Node request handler for one device. It
+implements only `GET /api/setup`, `GET /api/display`, `POST /api/log`, and the
+latest PNG route. Keep the device ID and access token in runtime environment
+variables, render on your own schedule, and pass the latest result to the
+adapter:
+
+```ts
+import { createServer } from "node:http";
+import { createByosAdapter } from "@react-trmnl/byos";
+
+const deviceId = process.env.TRMNL_DEVICE_ID;
+const accessToken = process.env.TRMNL_ACCESS_TOKEN;
+if (!deviceId || !accessToken) throw new Error("Missing TRMNL credentials");
+
+const byos = createByosAdapter({
+  deviceId,
+  accessToken,
+  publicBaseUrl: "https://your-host.example",
+});
+
+export function publishPng(png: Uint8Array): void {
+  byos.setFrame(png); // accepts the Buffer returned by renderToPng(...)
+}
+
+createServer((request, response) => {
+  if (!byos.handleRequest(request, response)) {
+    response.writeHead(404);
+    response.end();
+  }
+}).listen(3000);
+```
+
+This package does not render on request, persist devices or logs, manage
+firmware, or provide OAuth, marketplace, or hosted-product features.
+The PNG route is intentionally unauthenticated because the device downloads the
+URL returned by `/api/display`; use a private network or configure an unguessable
+runtime `imagePath` when the frame contains sensitive data.
+
 ## Renderer behavior
 
 The SVG embeds each registered font family/weight used by the scene. The PNG renderer loads only those explicit font sources and does not load system fonts.
@@ -114,5 +154,6 @@ Local images are embedded into the standalone SVG and converted to grayscale. Pa
 - `@react-trmnl/primitives` — Screen, Box, Row, Column, Text, Image, and Divider host components
 - `@react-trmnl/device-trmnl` — 2-bit and compatibility 1-bit TRMNL OG profiles
 - `@react-trmnl/cli` — `render`, `dev`, and `serve` commands with diagnostics and local preview
+- `@react-trmnl/byos` — thin one-device BYOS request adapter for a rendered PNG
 
 No react-dom and no browser.

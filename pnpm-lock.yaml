@@ -67,6 +67,8 @@ importers:
         specifier: 19.0.0
         version: 19.0.0
 
+  packages/byos: {}
+
   packages/cli:
     dependencies:
       '@react-trmnl/core':

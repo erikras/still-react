@@ -1,0 +1,281 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { runCommand, type CliIo } from "../commands.js";
+import { CliError } from "../errors.js";
+import type { WatchEntryOptions } from "../watchEntry.js";
+
+const mocks = vi.hoisted(() => ({
+  mkdir: vi.fn(),
+  writeFile: vi.fn(),
+  renderEntry: vi.fn(),
+  watchEntry: vi.fn(),
+}));
+
+vi.mock("node:fs/promises", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("node:fs/promises")>()),
+  mkdir: mocks.mkdir,
+  writeFile: mocks.writeFile,
+}));
+vi.mock("../renderEntry.js", () => ({ renderEntry: mocks.renderEntry }));
+vi.mock("../watchEntry.js", () => ({ watchEntry: mocks.watchEntry }));
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  mocks.mkdir.mockResolvedValue(undefined);
+  mocks.writeFile.mockResolvedValue(undefined);
+});
+
+describe("runCommand", () => {
+  it("writes markup and dashboard logs when render has no output path", async () => {
+    mocks.renderEntry.mockResolvedValue({
+      durationMs: 11,
+      logs: "dashboard log\nsecond line",
+      markup: '<div class="layout layout--col"></div>',
+    });
+    const output = captureOutput();
+
+    await runCommand(
+      { command: "render", entryPath: "/repo/Dashboard.tsx" },
+      "/repo",
+      output.io,
+    );
+
+    expect({
+      renderCalls: mocks.renderEntry.mock.calls,
+      mkdirCalls: mocks.mkdir.mock.calls,
+      writeCalls: mocks.writeFile.mock.calls,
+      stdout: output.stdout,
+      stderr: output.stderr,
+    }).toMatchInlineSnapshot(`
+      {
+        "mkdirCalls": [],
+        "renderCalls": [
+          [
+            "/repo/Dashboard.tsx",
+            "/repo",
+          ],
+        ],
+        "stderr": "[react-trmnl] Dashboard output:
+      dashboard log
+      second line
+      ",
+        "stdout": "<div class=\"layout layout--col\"></div>
+      ",
+        "writeCalls": [],
+      }
+    `);
+  });
+
+  it("creates the output directory and reports a relative output path", async () => {
+    mocks.renderEntry.mockResolvedValue({
+      durationMs: 7,
+      markup: "<div>rendered</div>",
+    });
+    const output = captureOutput();
+
+    await runCommand(
+      {
+        command: "render",
+        entryPath: "/repo/src/Dashboard.tsx",
+        outputPath: "/repo/plugin/src/full.liquid",
+      },
+      "/repo",
+      output.io,
+    );
+
+    expect({
+      mkdirCalls: mocks.mkdir.mock.calls,
+      writeCalls: mocks.writeFile.mock.calls,
+      stdout: output.stdout,
+      stderr: output.stderr,
+    }).toMatchInlineSnapshot(`
+      {
+        "mkdirCalls": [
+          [
+            "/repo/plugin/src",
+            {
+              "recursive": true,
+            },
+          ],
+        ],
+        "stderr": "",
+        "stdout": "[react-trmnl] Rendered Framework HTML in 7 ms
+      [react-trmnl] Output: plugin/src/full.liquid
+      ",
+        "writeCalls": [
+          [
+            "/repo/plugin/src/full.liquid",
+            "<div>rendered</div>
+      ",
+            "utf8",
+          ],
+        ],
+      }
+    `);
+  });
+
+  it("reports dev renders and errors, then closes on SIGINT", async () => {
+    let watchOptions: WatchEntryOptions | undefined;
+    const close = vi.fn(async () => undefined);
+    mocks.watchEntry.mockImplementation(async (options: WatchEntryOptions) => {
+      watchOptions = options;
+      return { close };
+    });
+    const output = captureOutput();
+    const previousListeners = new Set(process.listeners("SIGINT"));
+
+    const running = runCommand(
+      {
+        command: "dev",
+        entryPath: "/repo/src/Dashboard.tsx",
+        outputPath: "/repo/plugin/src/full.liquid",
+      },
+      "/repo",
+      output.io,
+    );
+    await vi.waitFor(() => {
+      expect(output.stdout).toContain("Watching src/Dashboard.tsx");
+    });
+
+    watchOptions?.onRender?.({
+      durationMs: 13,
+      logs: "dev dashboard log",
+      markup: "<div>ignored by command</div>",
+    });
+    watchOptions?.onError?.(
+      new CliError("Could not rerender.", {
+        detail: "SyntaxError: unexpected token",
+        hint: "Fix the dashboard module.",
+      }),
+    );
+    const stop = process
+      .listeners("SIGINT")
+      .find((listener) => !previousListeners.has(listener));
+    expect(stop).toBeDefined();
+    stop?.("SIGINT");
+    await running;
+
+    expect({
+      watchOptions: watchOptions === undefined
+        ? undefined
+        : {
+            entryPath: watchOptions.entryPath,
+            outputPath: watchOptions.outputPath,
+            cwd: watchOptions.cwd,
+            signalAborted: watchOptions.signal?.aborted,
+          },
+      closeCalls: close.mock.calls,
+      stdout: output.stdout,
+      stderr: output.stderr,
+    }).toMatchInlineSnapshot(`
+      {
+        "closeCalls": [
+          [],
+        ],
+        "stderr": "[react-trmnl] Dashboard output:
+      dev dashboard log
+      [react-trmnl] Could not rerender.
+        SyntaxError: unexpected token
+      Hint: Fix the dashboard module.
+      ",
+        "stdout": "[react-trmnl] Watching src/Dashboard.tsx
+      [react-trmnl] In another terminal: cd examples/plugin && trmnlp serve
+      [react-trmnl] Then open http://localhost:4567
+      [react-trmnl] Rendered Framework HTML in 13 ms
+      [react-trmnl] Output: plugin/src/full.liquid
+      ",
+        "watchOptions": {
+          "cwd": "/repo",
+          "entryPath": "/repo/src/Dashboard.tsx",
+          "outputPath": "/repo/plugin/src/full.liquid",
+          "signalAborted": true,
+        },
+      }
+    `);
+  });
+
+  it("removes the signal listener when starting the watcher fails", async () => {
+    mocks.watchEntry.mockRejectedValue(new Error("watch unavailable"));
+    const output = captureOutput();
+    const listenerCount = process.listenerCount("SIGINT");
+
+    await expect(
+      runCommand(
+        {
+          command: "dev",
+          entryPath: "/repo/Dashboard.tsx",
+          outputPath: "/repo/full.liquid",
+        },
+        "/repo",
+        output.io,
+      ),
+    ).rejects.toThrowErrorMatchingInlineSnapshot(`[Error: watch unavailable]`);
+    expect(process.listenerCount("SIGINT")).toBe(listenerCount);
+  });
+
+  it("closes cleanly when SIGINT arrives while the watcher is starting", async () => {
+    const close = vi.fn(async () => undefined);
+    const previousListeners = new Set(process.listeners("SIGINT"));
+    mocks.watchEntry.mockImplementation(async () => {
+      const stop = process
+        .listeners("SIGINT")
+        .find((listener) => !previousListeners.has(listener));
+      stop?.("SIGINT");
+      return { close };
+    });
+    const output = captureOutput();
+
+    await runCommand(
+      {
+        command: "dev",
+        entryPath: "/repo/Dashboard.tsx",
+        outputPath: "/repo/full.liquid",
+      },
+      "/repo",
+      output.io,
+    );
+
+    expect({ closeCalls: close.mock.calls, stdout: output.stdout })
+      .toMatchInlineSnapshot(`
+        {
+          "closeCalls": [
+            [],
+          ],
+          "stdout": "[react-trmnl] Watching Dashboard.tsx
+        [react-trmnl] In another terminal: cd examples/plugin && trmnlp serve
+        [react-trmnl] Then open http://localhost:4567
+        ",
+        }
+      `);
+  });
+});
+
+function captureOutput(): {
+  readonly stdout: string;
+  readonly stderr: string;
+  io: CliIo;
+} {
+  let stdout = "";
+  let stderr = "";
+  return {
+    get stdout() {
+      return stdout;
+    },
+    get stderr() {
+      return stderr;
+    },
+    io: {
+      stdout: {
+        write(chunk: string | Uint8Array) {
+          stdout += chunk.toString();
+          return true;
+        },
+      },
+      stderr: {
+        write(chunk: string | Uint8Array) {
+          stderr += chunk.toString();
+          return true;
+        },
+      },
+    },
+  };
+}

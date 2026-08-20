@@ -47,7 +47,7 @@ Leftover `packages/byos` and `packages/device-trmnl` trees are discarded raster/
 
 ### Host primitives — `@react-trmnl/primitives`
 
-- `Screen`: required root. Maps to the single `.layout`. `invert` maps to the `inverse` class and flipped inks.
+- `Screen`: required root. Maps to the single `.layout`. `invert` maps to the `inverse` class and flipped inks. Optional `title`, `subtitle`, and `titleIcon` props emit host-owned title chrome after the layout.
 - `Box`: generic flex item / visual container.
 - `Row`: horizontal. Top-level unwraps into `layout--row`; nested emits `flex flex--row`.
 - `Column`: vertical. Top-level unwraps into `layout--col`; nested emits `flex flex--col`.
@@ -110,7 +110,7 @@ becomes p--[8px].
 
 ## 4. Framework emit rules
 
-1. One layout. Root is always a single div with class layout plus layout--row or layout--col. Never a second .layout.
+1. One layout. Content is always a single div with class layout plus layout--row or layout--col. Never a second .layout.
 2. Unwrap the first Row/Column. A lone top-level Row or Column under Screen becomes the layout direction. Deeper Row/Column become flex flex--row or flex flex--col.
 3. Inverse. Screen invert={true} adds inverse and flips Ink paints at serialize (bc07920).
 4. Token classes. Named props become Framework utilities (gap--xsmall, text--mega, rounded--full, bg-black, border--h-black).
@@ -118,12 +118,13 @@ becomes p--[8px].
 6. Flex flags. grow/flex true emit grow; shrink false emits shrink-0.
 7. Image is a pass-through img with class image image--contain or image--cover. No loading or transforming files.
 8. ASCII. Output is 7-bit. Tests should catch regressions.
+9. Title bar. Optional Screen title, subtitle, and titleIcon emit one title_bar sibling after the layout, with title, instance, and image image--adaptive children as set. Never emit a view wrapper or a public TitleBar tag.
 
 The compiler throws on illegal trees:
 
 - nested layouts
 - Screen not the root passed to renderToMarkup / renderToTree
-- title bar inside the layout if/when that API exists
+- title bar inside the layout; only a sibling title_bar after the single layout is legal
 - wrong-size mashup views if/when that API exists
 
 ---
@@ -165,8 +166,9 @@ Do not re-implement these. They are the live system.
 - Named tokens + exact-px hatch (b0ff6b5, 87f607e): token names or exact pixels. Never nearest-token snap.
 - Leftover numeric pass (30e6b77): grow/flex/shrink boolean (0/1 hatch); margin = Gap; borderRadius names+px; weight regular or bold plus 100-900. Number-only: maxLines, lineHeight, letterSpacing, top/left/right/bottom.
 - Invert (bc07920): Screen invert flips inks at serialize and emits inverse.
-- Illegal-tree compiler: refuse nested layouts, Screen not at the root, and leaking title_bar / view / mashup wrappers. Nested Row/Column stay flex.
+- Illegal-tree compiler: refuse nested layouts, Screen not at the root, title_bar inside the layout, and leaking view / mashup wrappers. Nested Row/Column stay flex.
 - Mashup sizes (this commit): named half-horizontal, half-vertical, and quadrant React entries generate the extra plugin Liquid templates; dev writes all four sizes while each render still emits one inner `.layout`.
+- Title bar (this commit): optional Screen title, subtitle, and titleIcon props emit legal host-owned title_bar markup as a sibling after the single layout. There is no public TitleBar tag.
 
 Also done in practice: render scripts write starter HTML; CLI render and dev exist; fat HTML tests live under packages/core/src/__tests__/markup.test.ts.
 
@@ -175,8 +177,6 @@ Also done in practice: render scripts write starter HTML; CLI render and dev exi
 Full unit test coverage. Serializer, every token/hatch/boolean path, invert, Image, CLI parse/render. Keep fat HTML snapshots as the source of truth.
 
 ### Later
-
-Title bar. A host concern that still serializes legally. Do not add a Framework TitleBar tag to the public API unless that is the cleanest emit. Once it exists, the compiler refuses a title bar inside the layout.
 
 Liquid {{ vars }}. Only when a plugin actually needs them. Default emit remains static Framework HTML.
 

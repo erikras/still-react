@@ -90,6 +90,9 @@ export interface ContainerVisualProps {
 
 export interface ScreenVisualProps extends ContainerVisualProps {
   invert?: boolean;
+  title?: string;
+  subtitle?: string;
+  titleIcon?: string;
 }
 
 export interface DividerVisualProps {

@@ -100,15 +100,50 @@ export function serializeMarkup(tree: ScreenNode): string {
   }
 
   const children = unwrapped?.children ?? tree.children;
-  const markup = serializeContainer(
+  const layoutMarkup = serializeContainer(
     "div",
     classes,
     children,
     direction,
     0,
   ).join("\n");
+  const titleBarMarkup = serializeTitleBar(props);
+  const markup =
+    titleBarMarkup === undefined
+      ? layoutMarkup
+      : `${layoutMarkup}\n${titleBarMarkup}`;
   validateFrameworkMarkup(markup);
   return markup;
+}
+
+function serializeTitleBar(props: HostProps): string | undefined {
+  const title = screenStringProp(props, "title");
+  const subtitle = screenStringProp(props, "subtitle");
+  const titleIcon = screenStringProp(props, "titleIcon");
+
+  if (
+    title === undefined &&
+    subtitle === undefined &&
+    titleIcon === undefined
+  ) {
+    return undefined;
+  }
+
+  return [
+    '<div class="title_bar">',
+    ...(titleIcon === undefined
+      ? []
+      : [
+          `  <img class="image image--adaptive" src="${escapeHtml(titleIcon)}">`,
+        ]),
+    ...(title === undefined
+      ? []
+      : [`  <span class="title">${escapeHtml(title)}</span>`]),
+    ...(subtitle === undefined
+      ? []
+      : [`  <span class="instance">${escapeHtml(subtitle)}</span>`]),
+    "</div>",
+  ].join("\n");
 }
 
 function serializeChild(
@@ -514,13 +549,31 @@ function screenInvert(props: HostProps): boolean {
   return value;
 }
 
+function screenStringProp(
+  props: HostProps,
+  name: "title" | "subtitle" | "titleIcon",
+): string | undefined {
+  const value = props[name];
+  if (value === undefined) {
+    return undefined;
+  }
+  if (typeof value !== "string") {
+    throw new Error(`Screen ${name} must be a string.`);
+  }
+  return value;
+}
+
 function escapeHtml(value: string): string {
   return value
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
+    .replaceAll("'", "&#39;")
+    .replace(
+      /[^\x00-\x7f]/gu,
+      (character) => `&#${character.codePointAt(0)};`,
+    );
 }
 
 function spaces(indent: number): string {

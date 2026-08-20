@@ -4,7 +4,7 @@ import { renderToMarkup } from "../index.js";
 import { serializeMarkup } from "../markup/serialize.js";
 
 describe("TRMNL Framework markup backend", () => {
-  it("renders inner Private Plugin markup", () => {
+  it("keeps the single-layout emit when Screen has no title props", () => {
     const html = renderToMarkup(
       createElement(
         "screen",
@@ -16,6 +16,101 @@ describe("TRMNL Framework markup backend", () => {
     expect(html).toBe(`<div class="layout layout--col">
   <span class="text--base">Hello TRMNL</span>
 </div>`);
+  });
+
+  it("emits Screen title chrome after the layout while nested containers stay flex", () => {
+    const html = renderToMarkup(
+      createElement(
+        "screen",
+        { title: "System status" },
+        createElement(
+          "column",
+          null,
+          createElement("text", null, "Overview"),
+          createElement(
+            "row",
+            null,
+            createElement("text", null, "Online"),
+            createElement(
+              "column",
+              null,
+              createElement("text", null, "Updated"),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(html).toBe(`<div class="layout layout--col">
+  <span class="text--base">Overview</span>
+  <div class="flex flex--row">
+    <span class="text--base">Online</span>
+    <div class="flex flex--col">
+      <span class="text--base">Updated</span>
+    </div>
+  </div>
+</div>
+<div class="title_bar">
+  <span class="title">System status</span>
+</div>`);
+    expect(html.match(/class="layout\b/gu)).toHaveLength(1);
+    expect(html).not.toMatch(/class="(?:view|mashup|mashup-cell|screen)\b/gu);
+  });
+
+  it("matches Framework title, instance, and adaptive icon markup", () => {
+    const html = renderToMarkup(
+      createElement("screen", {
+        title: "Caf\u00e9 & <Alerts>",
+        subtitle: `M\u00e1laga "North"`,
+        titleIcon: "icons/rocket\ud83d\ude80&.svg",
+      }),
+    );
+
+    expect(html).toBe(`<div class="layout layout--col"></div>
+<div class="title_bar">
+  <img class="image image--adaptive" src="icons/rocket&#128640;&amp;.svg">
+  <span class="title">Caf&#233; &amp; &lt;Alerts&gt;</span>
+  <span class="instance">M&#225;laga &quot;North&quot;</span>
+</div>`);
+    expect(
+      [...html].every((character) => character.charCodeAt(0) <= 0x7f),
+    ).toBe(true);
+  });
+
+  it.each([
+    [
+      "subtitle",
+      "Production",
+      `<div class="layout layout--col"></div>
+<div class="title_bar">
+  <span class="instance">Production</span>
+</div>`,
+    ],
+    [
+      "titleIcon",
+      "icons/plugin.svg",
+      `<div class="layout layout--col"></div>
+<div class="title_bar">
+  <img class="image image--adaptive" src="icons/plugin.svg">
+</div>`,
+    ],
+  ] as const)(
+    "emits title_bar when only Screen %s is set",
+    (name, value, expected) => {
+      expect(
+        renderToMarkup(createElement("screen", { [name]: value })),
+      ).toBe(expected);
+    },
+  );
+
+  it.each([
+    ["title", 42],
+    ["subtitle", false],
+    ["titleIcon", null],
+  ] as const)("rejects a non-string Screen %s", (name, value) => {
+    expect(() =>
+      renderToMarkup(createElement("screen", { [name]: value })),
+    ).toThrow(`Screen ${name} must be a string.`);
   });
 
   it("unwraps a top-level Row into the single layout", () => {

@@ -111,6 +111,8 @@ The public primitives are `Screen`, `Box`, `Row`, `Column`, `Text`, `Image`, and
 
 `Screen`'s `invert` prop maps to the Framework `inverse` class. Visual colors use the named `Ink` values `"black"`, `"dark"`, `"light"`, and `"white"`; border and divider widths use the `Thickness` values `1`, `2`, and `4`. Text size, gap, padding, margin, and `borderRadius` accept Framework token names or a numeric pixel hatch. `grow`, `shrink`, and `flex` are booleans (with a `0` | `1` hatch). Text `weight` is `"regular"` | `"bold"` or `100`–`900`.
 
+Optional `Screen` `title`, `subtitle`, and `titleIcon` props emit a Framework `.title_bar` after the single `.layout` as its sibling, never inside it.
+
 `Image` passes its `src` through to the generated `<img>` element. The renderer does not load, embed, rasterize, or otherwise transform image files.
 
 Use `renderToTree(element)` when you need the serializable reconciler host tree and `renderToMarkup(element)` for the final Framework HTML.

@@ -149,6 +149,17 @@ describe("illegal Framework trees", () => {
 });
 
 describe("legal Framework trees", () => {
+  it("allows a title_bar sibling after the single layout", () => {
+    expect(() =>
+      validateFrameworkMarkup(`<div class="layout layout--col">
+  <div class="flex flex--row"></div>
+</div>
+<div class="title_bar">
+  <span class="title">Legal title</span>
+</div>`),
+    ).not.toThrow();
+  });
+
   it("validates single-quoted class attributes", () => {
     expect(() =>
       validateFrameworkMarkup(

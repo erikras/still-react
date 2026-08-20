@@ -12,6 +12,10 @@ export interface ContainerVisualProps {
   overflow?: "visible" | "hidden";
 }
 
+export interface ScreenVisualProps extends ContainerVisualProps {
+  invert?: boolean;
+}
+
 export interface DividerVisualProps {
   color?: Ink;
   thickness?: Thickness;

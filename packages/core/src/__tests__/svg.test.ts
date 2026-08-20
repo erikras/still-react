@@ -50,6 +50,80 @@ describe("Milestone 4 SVG backend", () => {
     ]);
   });
 
+  it("inverts every Ink paint on an inverted screen", () => {
+    const tree = visualTree();
+    tree.props = { ...tree.props, invert: true };
+    const svg = serializeSvg(tree, []);
+
+    expect(svg).toContain(
+      '<rect x="0" y="0" width="120" height="80" fill="#000000"/>',
+    );
+    expect(svg).toContain(
+      '<rect x="10" y="10" width="50" height="30" rx="4" fill="#555555"/>',
+    );
+    expect(svg).toContain(
+      '<rect x="11" y="11" width="48" height="28" rx="3" fill="none" stroke="#ffffff" stroke-width="2"/>',
+    );
+    expect(svg).toContain(
+      '<rect x="50" y="20" width="20" height="10" fill="#aaaaaa"/>',
+    );
+    expect(svg).toContain(
+      '<line x1="10" y1="51" x2="110" y2="51" stroke="#ffffff" stroke-width="2"/>',
+    );
+
+    const image = new Resvg(svg).render();
+    expect(pixelAt(image.pixels, image.width, 20, 25)).toEqual([
+      85, 85, 85, 255,
+    ]);
+    expect(pixelAt(image.pixels, image.width, 55, 25)).toEqual([
+      170, 170, 170, 255,
+    ]);
+    expect(pixelAt(image.pixels, image.width, 59, 25)).toEqual([
+      255, 255, 255, 255,
+    ]);
+    expect(pixelAt(image.pixels, image.width, 65, 25)).toEqual([
+      0, 0, 0, 255,
+    ]);
+  });
+
+  it("inverts the default screen background and text Ink through JSX", async () => {
+    const text = () => createElement("text", { color: "black" }, "Invert");
+    const [inverted, notInverted, omitted] = await Promise.all([
+      renderToSvg(createElement("screen", { invert: true }, text())),
+      renderToSvg(createElement("screen", { invert: false }, text())),
+      renderToSvg(createElement("screen", null, text())),
+    ]);
+
+    expect(inverted).toContain(
+      '<rect x="0" y="0" width="800" height="480" fill="#000000"/>',
+    );
+    expect(inverted).toMatch(/<text\b[^>]* fill="#ffffff"/u);
+    expect(notInverted).toContain(
+      '<rect x="0" y="0" width="800" height="480" fill="#ffffff"/>',
+    );
+    expect(notInverted).toMatch(/<text\b[^>]* fill="#000000"/u);
+    expect(notInverted).toBe(omitted);
+  });
+
+  it("inverts a black device default background to white", () => {
+    const tree = visualTree();
+    tree.props = { invert: true };
+    const svg = serializeSvg(tree, [], {
+      device: {
+        id: "black-background",
+        width: 120,
+        height: 80,
+        pixelRatio: 1,
+        colorMode: { type: "mono", bits: 1 },
+        background: 0,
+      },
+    });
+
+    expect(svg).toContain(
+      '<rect x="0" y="0" width="120" height="80" fill="#ffffff"/>',
+    );
+  });
+
   it("renders measured text at its laid-out baseline and embeds the exact font face", async () => {
     const svg = await renderToSvg(
       createElement(
@@ -129,6 +203,9 @@ describe("Milestone 4 SVG backend", () => {
   });
 
   it("rejects invalid visual values", async () => {
+    await expect(
+      renderToSvg(createElement("screen", { invert: "yes" })),
+    ).rejects.toThrow("Screen invert must be a boolean.");
     await expect(
       renderToSvg(
         createElement("screen", null, createElement("box", {

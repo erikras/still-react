@@ -144,6 +144,7 @@ runtime `imagePath` when the frame contains sensitive data.
 The SVG embeds each registered font family/weight used by the scene. The PNG renderer loads only those explicit font sources and does not load system fonts.
 
 Host visual colors use the four named e-paper inks: `"black"`, `"dark"`, `"light"`, and `"white"`.
+Screen `invert` flips every Ink paint (`black` ↔ `white`, `dark` ↔ `light`) and the default screen background.
 
 Stroke widths are limited to 1, 2, or 4 pixels. Container `borderWidth` also accepts 0 for no border.
 

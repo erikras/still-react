@@ -62,5 +62,6 @@ export type {
 export type {
   ContainerVisualProps,
   DividerVisualProps,
+  ScreenVisualProps,
   SvgRenderOptions,
 } from "./svg/types.js";

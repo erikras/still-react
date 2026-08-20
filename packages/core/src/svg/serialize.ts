@@ -20,6 +20,7 @@ type SerializationContext = {
   clipDefinitions: string[];
   defaultScreenBackground: string;
   imageAssets: EmbeddedImageAssets;
+  invert: boolean;
   usesImageGrayscaleFilter: boolean;
   nextClipId: number;
 };
@@ -53,10 +54,15 @@ export function serializeSvg(
   imageAssets: EmbeddedImageAssets = new Map(),
 ): string {
   assertLayoutRect(root.layout, "screen");
+  const invert = screenInvertProp(root.props);
+  const deviceBackground = options.device?.background ?? 255;
   const context: SerializationContext = {
     clipDefinitions: [],
-    defaultScreenBackground: grayscaleColor(options.device?.background ?? 255),
+    defaultScreenBackground: grayscaleColor(
+      invert ? 255 - deviceBackground : deviceBackground,
+    ),
     imageAssets,
+    invert,
     usesImageGrayscaleFilter: false,
     nextClipId: 1,
   };
@@ -124,11 +130,11 @@ function serializeNode(
     case "column":
       return serializeContainer(node, context, indent);
     case "text":
-      return serializeText(node, indent);
+      return serializeText(node, context, indent);
     case "image":
       return serializeImage(node, context, indent);
     case "divider":
-      return serializeDivider(node, indent);
+      return serializeDivider(node, context, indent);
   }
 }
 
@@ -175,7 +181,7 @@ function serializeContainer(
   const visuals = resolveContainerVisuals(
     node.props,
     node.kind === "screen",
-    context.defaultScreenBackground,
+    context,
   );
   const lines = serializeContainerBackground(node.layout, visuals, indent);
   const clipId =
@@ -247,9 +253,13 @@ function serializeContainerBorder(
   ];
 }
 
-function serializeText(node: LaidOutTextNode, indent: number): string[] {
+function serializeText(
+  node: LaidOutTextNode,
+  context: SerializationContext,
+  indent: number,
+): string[] {
   const props = node.props ?? {};
-  const color = inkProp(props, "color", "black", "Text");
+  const color = inkProp(props, "color", "black", "Text", context);
   if (node.measurement.lines.length === 0) {
     return [];
   }
@@ -291,9 +301,13 @@ function serializeText(node: LaidOutTextNode, indent: number): string[] {
   });
 }
 
-function serializeDivider(node: LaidOutDividerNode, indent: number): string[] {
+function serializeDivider(
+  node: LaidOutDividerNode,
+  context: SerializationContext,
+  indent: number,
+): string[] {
   const props = node.props ?? {};
-  const color = inkProp(props, "color", "black", "Divider");
+  const color = inkProp(props, "color", "black", "Divider", context);
   const thickness = props.thickness === undefined ? 1 : props.thickness;
   if (!isThickness(thickness)) {
     throw new Error("Divider thickness must be one of 1, 2, 4.");
@@ -310,15 +324,15 @@ function serializeDivider(node: LaidOutDividerNode, indent: number): string[] {
 function resolveContainerVisuals(
   props: HostProps | undefined,
   isScreen: boolean,
-  defaultScreenBackground: string,
+  context: SerializationContext,
 ): ResolvedContainerVisuals {
   const values = props ?? {};
   const background =
     values.background === undefined
       ? isScreen
-        ? defaultScreenBackground
+        ? context.defaultScreenBackground
         : undefined
-      : inkProp(values, "background", "white", "Container");
+      : inkProp(values, "background", "white", "Container", context);
   const borderWidth =
     values.borderWidth === undefined
       ? values.borderColor === undefined
@@ -346,6 +360,7 @@ function resolveContainerVisuals(
       "borderColor",
       "black",
       "Container",
+      context,
     ),
     borderWidth,
     borderRadius,
@@ -412,6 +427,7 @@ function inkProp(
   name: string,
   fallback: Ink,
   owner: string,
+  context: SerializationContext,
 ): string {
   const value = props[name] === undefined ? fallback : props[name];
   if (typeof value !== "string" || !Object.hasOwn(INK_HEX, value)) {
@@ -419,7 +435,32 @@ function inkProp(
       `${owner} ${name} must be one of black, dark, light, white.`,
     );
   }
-  return INK_HEX[value as Ink];
+  const ink = value as Ink;
+  return INK_HEX[context.invert ? invertInk(ink) : ink];
+}
+
+function invertInk(ink: Ink): Ink {
+  switch (ink) {
+    case "black":
+      return "white";
+    case "dark":
+      return "light";
+    case "light":
+      return "dark";
+    case "white":
+      return "black";
+  }
+}
+
+function screenInvertProp(props: HostProps | undefined): boolean {
+  const value = props?.invert;
+  if (value === undefined) {
+    return false;
+  }
+  if (typeof value !== "boolean") {
+    throw new Error("Screen invert must be a boolean.");
+  }
+  return value;
 }
 
 function stringProp(

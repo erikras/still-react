@@ -3,6 +3,7 @@ import type {
   DividerVisualProps,
   LayoutProps,
   ScreenLayoutProps,
+  ScreenVisualProps,
 } from "@react-trmnl/core";
 import type { ReactNode } from "react";
 
@@ -12,7 +13,7 @@ export interface ContainerProps extends LayoutProps, ContainerVisualProps {
 
 export interface ScreenContainerProps
   extends ScreenLayoutProps,
-    ContainerVisualProps {
+    ScreenVisualProps {
   children?: ReactNode;
 }
 

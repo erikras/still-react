@@ -1,0 +1,15 @@
+{
+  "name": "@react-trmnl/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "react-trmnl": "./src/cli.ts"
+  },
+  "dependencies": {
+    "@react-trmnl/core": "workspace:*",
+    "chokidar": "^4.0.3",
+    "react": "19.0.0",
+    "tsx": "^4.19.3"
+  }
+}

@@ -2,30 +2,63 @@
 
 Browserless React renderer for TRMNL e-paper. Turns JSX into a host tree, SVG, and an 800x480 PNG **without** `react-dom`, HTML/CSS, or a browser.
 
-**Milestone 6 is implemented.** React produces a structured host tree, Yoga calculates deterministic layout, Fontkit measures and wraps text, and the laid-out tree is serialized to standalone SVG. The SVG backend supports container backgrounds and borders, text, `<Divider>`, local PNG/JPEG images, deterministic clipping, and optional debug bounds. Final PNG output is converted to 8-bit luminance, then encoded as native 1-bit or 2-bit grayscale with optional ordered Bayer dithering.
+**Milestone 7 is implemented.** React produces a structured host tree, Yoga calculates deterministic layout, and the result is rendered to standalone SVG and native 1-bit or 2-bit PNG. The `react-trmnl` CLI adds one-shot rendering, local preview, source watching, and a non-watching server without adding a browser to the render path.
 
 See [roadmap.md](./roadmap.md) for the full engineering spec.
 
-## Install
+## Start in under five minutes
 
 ```bash
 pnpm install
+pnpm dev
 ```
 
-## Scripts
+Open [http://localhost:4317](http://localhost:4317), then edit `examples/starter-dashboard/Dashboard.tsx`. Saving a TS/TSX/JS file, local image, or font rebuilds the frame. A failed rebuild leaves the preview running and displays the actionable renderer error until the next successful save.
 
-```bash
-pnpm test        # host tree/reconciler, SVG, PNG, and dependency assertions
-pnpm typecheck   # tsc -b across workspace packages
-pnpm render      # writes ./out/hello-trmnl.svg and .png
-```
-
-The render script runs `examples/hello-world`, a Screen/Text "Hello TRMNL" app. Its exact outputs are:
+The preview shows the exact generated image and exposes these raw URLs:
 
 ```text
-./out/hello-trmnl.svg
-./out/hello-trmnl.png
+http://localhost:4317/screen.png
+http://localhost:4317/screen.svg
+http://localhost:4317/debug.svg
 ```
+
+## CLI
+
+The package provides the `react-trmnl` executable. In this workspace, run it through `pnpm exec`:
+
+```bash
+pnpm exec react-trmnl render examples/starter-dashboard/Dashboard.tsx
+pnpm exec react-trmnl render examples/starter-dashboard/Dashboard.tsx --output dashboard.svg
+pnpm exec react-trmnl dev examples/starter-dashboard/Dashboard.tsx
+pnpm exec react-trmnl serve examples/starter-dashboard/Dashboard.tsx
+```
+
+`render` writes a PNG by default and infers SVG from a `.svg` output path. `dev` watches the project and rebuilds the local preview. `serve` renders once, then serves the preview and raw frame URLs without watching; use `--host` and `--port` to change its bind address.
+
+Every successful render also writes inspectable intermediates to `.render/`:
+
+```text
+.render/tree.json
+.render/layout.json
+.render/frame.svg
+.render/frame.debug.svg
+.render/frame.png
+```
+
+Use `--artifacts <directory>` to move them or `--no-artifacts` to disable them. Run `pnpm exec react-trmnl <command> --help` for PNG color, dithering, threshold, debug, host, and port options.
+
+Convenience scripts target the starter dashboard:
+
+```bash
+pnpm render      # writes ./out/starter-dashboard.png
+pnpm dev         # watch + preview
+pnpm serve       # render once + preview server
+pnpm test
+pnpm typecheck
+```
+
+## Renderer behavior
 
 The SVG embeds each registered font family/weight used by the scene. The PNG renderer loads only those explicit font sources and does not load system fonts.
 
@@ -46,5 +79,6 @@ Local images are embedded into the standalone SVG and converted to grayscale. Pa
 
 - `@react-trmnl/core` — custom react-reconciler host, SVG serialize, rasterize
 - `@react-trmnl/primitives` — Screen, Box, Row, Column, Text, Image, and Divider host components
+- `@react-trmnl/cli` — `render`, `dev`, and `serve` commands with diagnostics and local preview
 
 No react-dom and no browser.

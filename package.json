@@ -5,9 +5,12 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc -b",
-    "render": "tsx --tsconfig tsconfig.base.json examples/hello-world/render.ts"
+    "render": "react-trmnl render examples/starter-dashboard/Dashboard.tsx --output out/starter-dashboard.png",
+    "dev": "react-trmnl dev examples/starter-dashboard/Dashboard.tsx",
+    "serve": "react-trmnl serve examples/starter-dashboard/Dashboard.tsx"
   },
   "devDependencies": {
+    "@react-trmnl/cli": "workspace:*",
     "@types/node": "^22.13.10",
     "@types/react": "^19.0.0",
     "@types/react-reconciler": "^0.31.0",

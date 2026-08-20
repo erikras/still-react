@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "../../dist/examples/starter-dashboard"
+  },
+  "include": [
+    "*.tsx"
+  ],
+  "references": [
+    {
+      "path": "../../packages/primitives"
+    }
+  ]
+}

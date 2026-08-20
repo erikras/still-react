@@ -9,7 +9,13 @@
       "path": "packages/primitives"
     },
     {
+      "path": "packages/cli"
+    },
+    {
       "path": "examples/hello-world"
+    },
+    {
+      "path": "examples/starter-dashboard"
     }
   ]
 }

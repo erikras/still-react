@@ -3,6 +3,7 @@ export {
   renderToLayout,
   renderToSvg,
   renderToPng,
+  renderToArtifacts,
 } from "./render.js";
 export { DEFAULT_SCREEN_SIZE, layoutTree } from "./layout/layoutTree.js";
 export { BUNDLED_FONT_FAMILY, registerFont } from "./font.js";
@@ -43,6 +44,7 @@ export type {
   DitherMode,
   PngColorMode,
   PngRenderOptions,
+  RenderArtifacts,
 } from "./render.js";
 export type {
   FontWeight,

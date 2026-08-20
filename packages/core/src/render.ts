@@ -31,6 +31,19 @@ export interface PngRenderOptions extends SvgRenderOptions {
   threshold?: number;
 }
 
+export interface RenderArtifacts {
+  /** The reconciler output before layout. */
+  tree: ScreenNode;
+  /** The serializable, fully laid-out scene. */
+  layout: LaidOutScreenNode;
+  /** The SVG used to produce `png`. */
+  svg: string;
+  /** A diagnostic SVG with every node's layout bounds. */
+  debugSvg: string;
+  /** The final device-ready image. */
+  png: Buffer;
+}
+
 export type { DitherMode, PngColorMode };
 
 export function renderToTree(element: ReactElement): ScreenNode {
@@ -48,16 +61,23 @@ export async function renderToSvg(
   element: ReactElement,
   options: SvgRenderOptions = {},
 ): Promise<string> {
-  return (await renderSvgScene(element, options)).svg;
+  const scene = await prepareRenderScene(element);
+  return serializeSvg(scene.layout, scene.fontFaces, options, scene.imageAssets);
 }
 
 export async function renderToPng(
   element: ReactElement,
   options: PngRenderOptions = {},
 ): Promise<Buffer> {
-  const scene = await renderSvgScene(element, options);
+  const scene = await prepareRenderScene(element);
+  const svg = serializeSvg(
+    scene.layout,
+    scene.fontFaces,
+    options,
+    scene.imageAssets,
+  );
   return rasterizeSvgToPng(
-    scene.svg,
+    svg,
     scene.fontFilePaths,
     scene.layout.layout.width,
     scene.layout.layout.height,
@@ -65,15 +85,55 @@ export async function renderToPng(
   );
 }
 
-async function renderSvgScene(
+/**
+ * Produces the final frame and the serializable intermediates from one React
+ * render. This keeps CLI diagnostics consistent with the image they describe.
+ */
+export async function renderToArtifacts(
   element: ReactElement,
-  options: SvgRenderOptions,
-): Promise<{
-  svg: string;
+  options: PngRenderOptions = {},
+): Promise<RenderArtifacts> {
+  const scene = await prepareRenderScene(element);
+  const svg = serializeSvg(
+    scene.layout,
+    scene.fontFaces,
+    options,
+    scene.imageAssets,
+  );
+  const debugSvg = options.debug
+    ? svg
+    : serializeSvg(
+        scene.layout,
+        scene.fontFaces,
+        { ...options, debug: true },
+        scene.imageAssets,
+      );
+  const png = await rasterizeSvgToPng(
+    svg,
+    scene.fontFilePaths,
+    scene.layout.layout.width,
+    scene.layout.layout.height,
+    options,
+  );
+
+  return {
+    tree: scene.tree,
+    layout: scene.layout,
+    svg,
+    debugSvg,
+    png,
+  };
+}
+
+async function prepareRenderScene(element: ReactElement): Promise<{
+  tree: ScreenNode;
   layout: LaidOutScreenNode;
+  fontFaces: SvgFontFace[];
   fontFilePaths: string[];
+  imageAssets: Awaited<ReturnType<typeof loadLocalImageAssets>>;
 }> {
-  const layout = renderToLayout(element);
+  const tree = renderToTree(element);
+  const layout = layoutTree(tree);
   const requests = collectFontRequests(layout);
   const [fonts, imageAssets] = await Promise.all([
     Promise.all(
@@ -97,9 +157,11 @@ async function renderSvgScene(
   ];
 
   return {
-    svg: serializeSvg(layout, fontFaces, options, imageAssets),
+    tree,
     layout,
+    fontFaces,
     fontFilePaths,
+    imageAssets,
   };
 }
 

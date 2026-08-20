@@ -1,10 +1,21 @@
 # react-trmnl
 
-Browserless React renderer for TRMNL e-paper. Turns JSX into a host tree, SVG, and an 800x480 PNG **without** `react-dom`, HTML/CSS, or a browser.
+A custom React renderer for an 800×480 TRMNL e-ink panel. Same JSX, no DOM: `react-reconciler` builds a host tree, Yoga lays it out, then it becomes SVG and a 1-bit or 2-bit PNG. Built as a talk piece for unusual React render targets, in the same spirit as [react-html-to-markdown](https://github.com/erikras/react-html-to-markdown).
 
-**Milestone 10 is implemented.** React produces a structured host tree, Yoga calculates deterministic layout, and the result is rendered to standalone SVG and native 1-bit or 2-bit PNG. The `react-trmnl` CLI adds one-shot rendering, local preview, source watching, and a cached hosted endpoint for TRMNL Alias without adding a browser to the render path. A real desk dashboard dogfoods the primitives, and a thin BYOS adapter can expose its rendered PNG to one development device.
+```tsx
+import { Screen, Text } from "@react-trmnl/primitives";
+import { renderToPng } from "@react-trmnl/core";
 
-See [roadmap.md](./roadmap.md) for the full engineering spec.
+const png = await renderToPng(
+  <Screen>
+    <Text>Hello TRMNL</Text>
+  </Screen>,
+);
+```
+
+There is also a CLI (`render` / `dev` / `serve`), a desk-dashboard example, and a thin BYOS adapter for one development device. MIT licensed, not necessarily maintained.
+
+See [roadmap.md](./roadmap.md) for the engineering spec.
 
 ## Start in under five minutes
 
@@ -157,3 +168,8 @@ Local images are embedded into the standalone SVG and converted to grayscale. Pa
 - `@react-trmnl/byos` — thin one-device BYOS request adapter for a rendered PNG
 
 No react-dom and no browser.
+
+## License
+
+[MIT](./LICENSE)
+

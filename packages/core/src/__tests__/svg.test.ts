@@ -142,9 +142,21 @@ describe("Milestone 4 SVG backend", () => {
     );
     await expect(
       renderToSvg(
-        createElement("screen", null, createElement("divider", { thickness: 0 })),
+        createElement("screen", null, createElement("divider", { thickness: 3 })),
       ),
-    ).rejects.toThrow("Divider thickness must be a finite number greater than zero.");
+    ).rejects.toThrow("Divider thickness must be one of 1, 2, 4.");
+
+    const invalidDividerTree = visualTree();
+    invalidDividerTree.children[1].props = { thickness: 3 };
+    expect(() => serializeSvg(invalidDividerTree, [])).toThrow(
+      "Divider thickness must be one of 1, 2, 4.",
+    );
+
+    const invalidBorderTree = visualTree();
+    invalidBorderTree.children[0].props = { borderWidth: 3 };
+    expect(() => serializeSvg(invalidBorderTree, [])).toThrow(
+      "Container borderWidth must be one of 0, 1, 2, 4.",
+    );
     await expect(
       renderToSvg(
         createElement("screen", null, createElement("text", null, "bad\u0000text")),

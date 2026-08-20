@@ -13,6 +13,7 @@ import type {
   LayoutRect,
 } from "../layout/types.js";
 import type { FontWeight, TextAlign } from "../text/types.js";
+import { isThickness, type Thickness } from "../thickness.js";
 import type { SvgFontFace, SvgRenderOptions } from "./types.js";
 
 type SerializationContext = {
@@ -28,7 +29,7 @@ const IMAGE_GRAYSCALE_FILTER_ID = "image-grayscale";
 type ResolvedContainerVisuals = {
   background?: string;
   borderColor: string;
-  borderWidth: number;
+  borderWidth: 0 | Thickness;
   borderRadius: number;
   overflow: "visible" | "hidden";
 };
@@ -293,16 +294,13 @@ function serializeText(node: LaidOutTextNode, indent: number): string[] {
 function serializeDivider(node: LaidOutDividerNode, indent: number): string[] {
   const props = node.props ?? {};
   const color = grayProp(props, "color", "black", "Divider");
+  const thickness = props.thickness === undefined ? 1 : props.thickness;
+  if (!isThickness(thickness)) {
+    throw new Error("Divider thickness must be one of 1, 2, 4.");
+  }
   if (node.layout.width <= 0) {
     return [];
   }
-  const thickness = numberProp(
-    props,
-    "thickness",
-    1,
-    "Divider",
-    true,
-  );
   const y = node.layout.y + node.layout.height / 2;
   return [
     `${spaces(indent)}<line x1="${formatNumber(node.layout.x)}" y1="${formatNumber(y)}" x2="${formatNumber(node.layout.x + node.layout.width)}" y2="${formatNumber(y)}" stroke="${escapeXmlAttribute(color)}" stroke-width="${formatNumber(thickness)}"/>`,
@@ -321,15 +319,14 @@ function resolveContainerVisuals(
         ? defaultScreenBackground
         : undefined
       : grayProp(values, "background", "white", "Container");
-  const borderWidth = numberProp(
-    values,
-    "borderWidth",
-    values.borderColor === undefined ? 0 : 1,
-    "Container",
-    false,
-  );
-  if (borderWidth < 0) {
-    throw new Error("Container borderWidth must be non-negative.");
+  const borderWidth =
+    values.borderWidth === undefined
+      ? values.borderColor === undefined
+        ? 0
+        : 1
+      : values.borderWidth;
+  if (borderWidth !== 0 && !isThickness(borderWidth)) {
+    throw new Error("Container borderWidth must be one of 0, 1, 2, 4.");
   }
   const borderRadius = numberProp(
     values,

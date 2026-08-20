@@ -145,6 +145,8 @@ The SVG embeds each registered font family/weight used by the scene. The PNG ren
 
 Host visual colors use the four named e-paper grays: `"black"`, `"dark"`, `"light"`, and `"white"`.
 
+Stroke widths are limited to 1, 2, or 4 pixels. Container `borderWidth` also accepts 0 for no border.
+
 Render APIs without a device profile default to the 1-bit compatibility mode. The TRMNL OG profile selects its native 800×480 2-bit output; an explicit `colorMode` always wins:
 
 ```ts

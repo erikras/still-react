@@ -1,19 +1,20 @@
 import type { DeviceProfile } from "../device.js";
 import type { Gray } from "../gray.js";
 import type { FontWeight } from "../text/types.js";
+import type { Thickness } from "../thickness.js";
 
 /** Visual properties supported by SVG-backed container primitives. */
 export interface ContainerVisualProps {
   background?: Gray;
   borderColor?: Gray;
-  borderWidth?: number;
+  borderWidth?: 0 | Thickness;
   borderRadius?: number;
   overflow?: "visible" | "hidden";
 }
 
 export interface DividerVisualProps {
   color?: Gray;
-  thickness?: number;
+  thickness?: Thickness;
 }
 
 export interface SvgRenderOptions {

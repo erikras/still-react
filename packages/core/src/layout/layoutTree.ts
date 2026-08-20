@@ -25,8 +25,9 @@ import type {
   ScreenLayoutProps,
 } from "./types.js";
 import { measureText, textStyleFromHostProps } from "../text/measureText.js";
+import { isThickness, type Thickness } from "../thickness.js";
 
-const DEFAULT_DIVIDER_THICKNESS = 1;
+const DEFAULT_DIVIDER_THICKNESS: Thickness = 1;
 
 export const DEFAULT_SCREEN_SIZE: LayoutSize = Object.freeze({
   width: 800,
@@ -282,10 +283,13 @@ function copyComputedLayout(
   return { ...tree.source, layout, children } as LaidOutHostNode;
 }
 
-function dividerThickness(props: HostProps | undefined): number {
-  const value = props?.thickness ?? DEFAULT_DIVIDER_THICKNESS;
-  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
-    throw new Error("Divider thickness must be a finite number greater than zero.");
+function dividerThickness(props: HostProps | undefined): Thickness {
+  const value =
+    props?.thickness === undefined
+      ? DEFAULT_DIVIDER_THICKNESS
+      : props.thickness;
+  if (!isThickness(value)) {
+    throw new Error("Divider thickness must be one of 1, 2, 4.");
   }
   return value;
 }

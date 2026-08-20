@@ -6,6 +6,7 @@ import {
   Screen,
   Text,
   type Gray,
+  type Thickness,
 } from "@react-trmnl/primitives";
 import {
   mockDeskDashboardData,
@@ -302,7 +303,7 @@ function pullRequestStatus(state: PullRequestState): {
   label: string;
   background: Gray;
   color: Gray;
-  borderWidth: number;
+  borderWidth: 0 | Thickness;
 } {
   switch (state) {
     case "review":

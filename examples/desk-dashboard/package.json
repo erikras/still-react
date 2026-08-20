@@ -1,0 +1,13 @@
+{
+  "name": "@react-trmnl/example-desk-dashboard",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@react-trmnl/primitives": "workspace:*",
+    "react": "19.0.0"
+  },
+  "devDependencies": {
+    "@react-trmnl/core": "workspace:*",
+    "vitest": "^3.0.9"
+  }
+}

@@ -19,6 +19,9 @@
     },
     {
       "path": "examples/starter-dashboard"
+    },
+    {
+      "path": "examples/desk-dashboard"
     }
   ]
 }

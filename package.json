@@ -6,8 +6,11 @@
     "test": "vitest run",
     "typecheck": "tsc -b",
     "render": "react-trmnl render examples/starter-dashboard/Dashboard.tsx --output out/starter-dashboard.png",
+    "render:desk": "react-trmnl render examples/desk-dashboard/Dashboard.tsx --output out/desk-dashboard.png",
     "dev": "react-trmnl dev examples/starter-dashboard/Dashboard.tsx",
-    "serve": "react-trmnl serve examples/starter-dashboard/Dashboard.tsx"
+    "dev:desk": "react-trmnl dev examples/desk-dashboard/Dashboard.tsx",
+    "serve": "react-trmnl serve examples/starter-dashboard/Dashboard.tsx",
+    "serve:desk": "react-trmnl serve examples/desk-dashboard/Dashboard.tsx"
   },
   "devDependencies": {
     "@react-trmnl/cli": "workspace:*",

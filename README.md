@@ -2,7 +2,7 @@
 
 Browserless React renderer for TRMNL e-paper. Turns JSX into a host tree, SVG, and an 800x480 PNG **without** `react-dom`, HTML/CSS, or a browser.
 
-**Milestone 8 is implemented.** React produces a structured host tree, Yoga calculates deterministic layout, and the result is rendered to standalone SVG and native 1-bit or 2-bit PNG. The `react-trmnl` CLI adds one-shot rendering, local preview, source watching, and a cached hosted endpoint for TRMNL Alias without adding a browser to the render path.
+**Milestone 9 is implemented.** React produces a structured host tree, Yoga calculates deterministic layout, and the result is rendered to standalone SVG and native 1-bit or 2-bit PNG. The `react-trmnl` CLI adds one-shot rendering, local preview, source watching, and a cached hosted endpoint for TRMNL Alias without adding a browser to the render path. A real desk dashboard now dogfoods the primitives with calendar, pull-request, and family panels.
 
 See [roadmap.md](./roadmap.md) for the full engineering spec.
 
@@ -71,6 +71,21 @@ pnpm dev         # watch + preview
 pnpm serve       # render once + preview server
 pnpm test
 pnpm typecheck
+```
+
+## Desk dashboard example
+
+Milestone 9's desk/kitchen dashboard lives in
+[`examples/desk-dashboard`](./examples/desk-dashboard). It uses a
+credential-free data fixture so it renders immediately and never stores API
+tokens. The view accepts typed data at its boundary, making the fixture the only
+part that needs replacing when wiring up a private calendar or source-code
+provider.
+
+```bash
+pnpm render:desk     # writes ./out/desk-dashboard.png
+pnpm dev:desk        # watch + preview the desk dashboard
+pnpm serve:desk      # expose its cached /screen.png endpoint
 ```
 
 ## Renderer behavior

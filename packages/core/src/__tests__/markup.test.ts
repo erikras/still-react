@@ -71,7 +71,7 @@ describe("TRMNL Framework markup backend", () => {
             {
               align: "center",
               justify: "space-between",
-              gap: 5,
+              gap: "xsmall",
               grow: 1,
               shrink: 0,
             },
@@ -111,7 +111,7 @@ describe("TRMNL Framework markup backend", () => {
     );
 
     expect(html).toBe(`<div class="layout layout--col">
-  <div class="p--2 bg--gray-70 border--h-black border--v-black">
+  <div class="p--8 bg--gray-70 border--h-black border--v-black">
     <span class="text--base text--gray-30">Card</span>
   </div>
 </div>`);
@@ -213,7 +213,7 @@ describe("TRMNL Framework markup backend", () => {
         {
           align: "end",
           justify: "center",
-          gap: 7,
+          gap: 12,
           paddingX: 10,
           background: "dark",
         },
@@ -230,10 +230,83 @@ describe("TRMNL Framework markup backend", () => {
       ),
     );
 
-    expect(html).toBe(`<div class="layout layout--col layout--align-end layout--justify-center gap--small px--2.5 bg--gray-30">
+    expect(html).toBe(`<div class="layout layout--col layout--align-end layout--justify-center gap--[12px] px--10 bg--gray-30">
   <span class="text--large text--right text--white text--bold">Status</span>
 </div>`);
   });
+
+  it("emits the explicit base gap class", () => {
+    const html = renderToMarkup(
+      createElement(
+        "screen",
+        { gap: "base" },
+        createElement("text", { size: "mega" }, "Status"),
+      ),
+    );
+
+    expect(html).toBe(`<div class="layout layout--col gap--base">
+  <span class="text--mega">Status</span>
+</div>`);
+  });
+
+  it.each([51, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])(
+    "rejects invalid numeric gap %s",
+    (gap) => {
+      expect(() => renderToMarkup(createElement("screen", { gap }))).toThrow(
+        "Container gap must be one of none, xsmall, small, base, medium, large, xlarge, xxlarge, or an integer from 0 to 50 pixels.",
+      );
+    },
+  );
+
+  it("snaps undocumented numeric padding to documented Size tokens", () => {
+    const html = renderToMarkup(
+      createElement("screen", {
+        padding: 250,
+        paddingX: 22,
+        paddingY: 3.25,
+        paddingTop: 0.5,
+      }),
+    );
+
+    expect(html).toBe(
+      `<div class="layout layout--col p--96 px--20 py--3 pt--0.5"></div>`,
+    );
+  });
+
+  it("maps named padding values onto documented Size tokens", () => {
+    const html = renderToMarkup(
+      createElement(
+        "screen",
+        {
+          padding: "none",
+          paddingX: "xsmall",
+          paddingY: "small",
+          paddingTop: "base",
+          paddingRight: "medium",
+          paddingBottom: "large",
+          paddingLeft: "xlarge",
+        },
+        createElement("box", { padding: "xxlarge" }),
+      ),
+    );
+
+    expect(html).toBe(`<div class="layout layout--col p--0 px--1 py--2 pt--3 pr--4 pb--5 pl--8">
+  <div class="p--10"></div>
+</div>`);
+  });
+
+  it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])(
+    "rejects invalid numeric text size %s",
+    (size) => {
+      expect(() =>
+        renderToMarkup(
+          createElement("screen", null, createElement("text", { size }, "x")),
+        ),
+      ).toThrow(
+        "Text size must be one of small, base, large, xlarge, xxlarge, xxxlarge, mega, giga, tera, peta, or a finite positive pixel number.",
+      );
+    },
+  );
 
   it("escapes text content and Image attribute values", () => {
     const html = renderToMarkup(

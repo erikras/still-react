@@ -102,7 +102,7 @@ pnpm typecheck
 
 The public primitives are `Screen`, `Box`, `Row`, `Column`, `Text`, `Image`, and `Divider`. Container, spacing, alignment, typography, border, and ink props are translated to TRMNL Framework utility classes where supported.
 
-`Screen`'s `invert` prop maps to the Framework `inverse` class. Visual colors use the named `Ink` values `"black"`, `"dark"`, `"light"`, and `"white"`; border and divider widths use the `Thickness` values `1`, `2`, and `4`.
+`Screen`'s `invert` prop maps to the Framework `inverse` class. Visual colors use the named `Ink` values `"black"`, `"dark"`, `"light"`, and `"white"`; border and divider widths use the `Thickness` values `1`, `2`, and `4`. Text size, gap, and padding accept Framework token names or a numeric hatch.
 
 `Image` passes its `src` through to the generated `<img>` element. The renderer does not load, embed, rasterize, or otherwise transform image files.
 

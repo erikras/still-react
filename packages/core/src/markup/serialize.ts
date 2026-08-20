@@ -3,6 +3,7 @@ import type {
   HostProps,
   ScreenNode,
 } from "../host/types.js";
+import type { Gap } from "../gap.js";
 import type { Ink } from "../ink.js";
 import { isThickness } from "../thickness.js";
 
@@ -29,52 +30,53 @@ const TEXT_SIZES = [
   [170, "peta"],
 ] as const;
 
-const SPACING_SIZES = [
+const SIZE_TOKENS = [
   [0, "0"],
-  [2, "0.5"],
-  [4, "1"],
-  [6, "1.5"],
-  [8, "2"],
-  [10, "2.5"],
-  [12, "3"],
-  [14, "3.5"],
-  [16, "4"],
-  [20, "5"],
-  [24, "6"],
-  [28, "7"],
-  [32, "8"],
-  [36, "9"],
-  [40, "10"],
-  [44, "11"],
-  [48, "12"],
-  [56, "14"],
-  [64, "16"],
-  [80, "20"],
-  [96, "24"],
-  [112, "28"],
-  [128, "32"],
-  [144, "36"],
-  [160, "40"],
-  [176, "44"],
-  [192, "48"],
-  [208, "52"],
-  [224, "56"],
-  [240, "60"],
-  [256, "64"],
-  [288, "72"],
-  [320, "80"],
-  [384, "96"],
+  [0.5, "0.5"],
+  [1, "1"],
+  [1.5, "1.5"],
+  [2, "2"],
+  [2.5, "2.5"],
+  [3, "3"],
+  [3.5, "3.5"],
+  [4, "4"],
+  [5, "5"],
+  [6, "6"],
+  [7, "7"],
+  [8, "8"],
+  [9, "9"],
+  [10, "10"],
+  [11, "11"],
+  [12, "12"],
+  [14, "14"],
+  [16, "16"],
+  [20, "20"],
+  [24, "24"],
+  [28, "28"],
+  [32, "32"],
+  [36, "36"],
+  [40, "40"],
+  [44, "44"],
+  [48, "48"],
+  [52, "52"],
+  [56, "56"],
+  [60, "60"],
+  [64, "64"],
+  [72, "72"],
+  [80, "80"],
+  [96, "96"],
 ] as const;
 
-const NAMED_GAPS = [
-  [0, "gap--none"],
-  [5, "gap--xsmall"],
-  [7, "gap--small"],
-  [16, "gap--medium"],
-  [20, "gap--large"],
-  [30, "gap--xlarge"],
-  [40, "gap--xxlarge"],
-] as const;
+const NAMED_GAP_SIZE_TOKENS = {
+  none: "0",
+  xsmall: "1",
+  small: "2",
+  base: "3",
+  medium: "4",
+  large: "5",
+  xlarge: "8",
+  xxlarge: "10",
+} as const satisfies Record<Exclude<Gap, number>, string>;
 
 export function serializeMarkup(tree: ScreenNode): string {
   const unwrapped =
@@ -291,15 +293,22 @@ function gapClasses(props: HostProps): string[] {
   if (props.gap === undefined) {
     return [];
   }
-  const gap = numberProp(props, "gap", "Container", true);
-  const named = NAMED_GAPS.find(([pixels]) => pixels === gap);
-  if (named !== undefined) {
-    return [named[1]];
+  const gap = props.gap;
+  if (isNamedGap(gap)) {
+    return [`gap--${gap}`];
   }
-  if (Number.isInteger(gap) && gap <= 50) {
+  if (
+    typeof gap === "number" &&
+    Number.isFinite(gap) &&
+    Number.isInteger(gap) &&
+    gap >= 0 &&
+    gap <= 50
+  ) {
     return [`gap--[${gap}px]`];
   }
-  return [nearestToken(gap, NAMED_GAPS)];
+  throw new Error(
+    "Container gap must be one of none, xsmall, small, base, medium, large, xlarge, xxlarge, or an integer from 0 to 50 pixels.",
+  );
 }
 
 function paddingClasses(props: HostProps, owner: string): string[] {
@@ -317,9 +326,26 @@ function paddingClasses(props: HostProps, owner: string): string[] {
     if (props[property] === undefined) {
       return [];
     }
-    const value = numberProp(props, property, owner, true);
-    return [`${prefix}--${nearestToken(value, SPACING_SIZES)}`];
+    const value = props[property];
+    let token: string;
+    if (isNamedGap(value)) {
+      token = NAMED_GAP_SIZE_TOKENS[value];
+    } else if (typeof value === "number" && Number.isFinite(value)) {
+      token = nearestToken(value, SIZE_TOKENS);
+    } else {
+      throw new Error(
+        `${owner} ${property} must be a named Framework gap or a finite Size token number.`,
+      );
+    }
+    return [`${prefix}--${token}`];
   });
+}
+
+function isNamedGap(value: unknown): value is Exclude<Gap, number> {
+  return (
+    typeof value === "string" &&
+    Object.hasOwn(NAMED_GAP_SIZE_TOKENS, value)
+  );
 }
 
 function backgroundClasses(props: HostProps, owner: string): string[] {
@@ -350,8 +376,16 @@ function textSizeClass(value: unknown): string {
   if (value === undefined) {
     return "text--base";
   }
+  if (
+    typeof value === "string" &&
+    TEXT_SIZES.some(([, token]) => token === value)
+  ) {
+    return `text--${value}`;
+  }
   if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
-    throw new Error("Text size must be a finite positive number.");
+    throw new Error(
+      "Text size must be one of small, base, large, xlarge, xxlarge, xxxlarge, mega, giga, tera, peta, or a finite positive pixel number.",
+    );
   }
   return `text--${nearestToken(value, TEXT_SIZES)}`;
 }

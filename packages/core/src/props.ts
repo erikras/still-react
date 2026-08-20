@@ -1,3 +1,4 @@
+import type { Gap } from "./gap.js";
 import type { Ink } from "./ink.js";
 import type { Thickness } from "./thickness.js";
 
@@ -13,13 +14,13 @@ export interface LayoutProps {
   minHeight?: number;
   maxHeight?: number;
 
-  padding?: number;
-  paddingX?: number;
-  paddingY?: number;
-  paddingTop?: number;
-  paddingRight?: number;
-  paddingBottom?: number;
-  paddingLeft?: number;
+  padding?: Gap;
+  paddingX?: Gap;
+  paddingY?: Gap;
+  paddingTop?: Gap;
+  paddingRight?: Gap;
+  paddingBottom?: Gap;
+  paddingLeft?: Gap;
 
   margin?: number;
   marginX?: number;
@@ -29,7 +30,7 @@ export interface LayoutProps {
   marginBottom?: number;
   marginLeft?: number;
 
-  gap?: number;
+  gap?: Gap;
 
   flex?: number;
   grow?: number;

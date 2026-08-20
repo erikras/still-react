@@ -1,3 +1,4 @@
+export type { Gap } from "./gap.js";
 export type { Ink } from "./ink.js";
 export type { Thickness } from "./thickness.js";
 export { renderToTree, renderToMarkup } from "./render.js";
@@ -28,5 +29,6 @@ export type {
   TextAlign,
   TextOverflow,
   TextProps,
+  TextSize,
   TextStyle,
 } from "./text/types.js";

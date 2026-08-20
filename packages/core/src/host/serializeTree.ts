@@ -9,6 +9,8 @@ import type {
   HostChild,
   HostInstance,
   HostProps,
+  ImageInstance,
+  ImageNode,
   RootContainer,
   RowInstance,
   RowNode,
@@ -80,6 +82,8 @@ function serializeContainerChildren(
         return serializeColumn(child);
       case "text":
         return serializeText(child);
+      case "image":
+        return serializeImage(child);
       case "divider":
         return serializeDivider(child);
       case "screen":
@@ -87,6 +91,14 @@ function serializeContainerChildren(
         throw invalidChild(parent, child);
     }
   });
+}
+
+function serializeImage(image: ImageInstance): ImageNode {
+  if (image.children.length > 0) {
+    throw invalidChild("<Image>", image.children[0] as HostChild);
+  }
+
+  return withProps({ kind: "image" }, image.props);
 }
 
 function serializeText(text: TextInstance): TextNode {
@@ -128,6 +140,8 @@ function invalidChild(parent: string, child: HostChild): Error {
     requirement = "A <Screen> may only appear at the root.";
   } else if (parent === "<Divider>") {
     requirement = "A <Divider> cannot contain children.";
+  } else if (parent === "<Image>") {
+    requirement = "An <Image> cannot contain children.";
   } else {
     requirement = "<Text> may only contain text values.";
   }

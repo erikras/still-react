@@ -5,6 +5,7 @@ import {
   Box,
   Column,
   Divider,
+  Image,
   Row,
   Screen,
   Text,
@@ -177,6 +178,37 @@ describe("hello-world example", () => {
     expect(renderToLayout(element).children[1]).toMatchObject({
       kind: "divider",
       layout: { x: 0, y: 45, width: 800, height: 2 },
+    });
+  });
+
+  it("renders Image and forwards local source, fit, and layout props", () => {
+    function ImageComposition() {
+      return (
+        <Screen>
+          <Image src="./avatar.png" width={96} height={96} fit="cover" />
+        </Screen>
+      );
+    }
+
+    const element = createElement(ImageComposition);
+
+    expect(renderToTree(element)).toEqual({
+      kind: "screen",
+      children: [
+        {
+          kind: "image",
+          props: {
+            src: "./avatar.png",
+            width: 96,
+            height: 96,
+            fit: "cover",
+          },
+        },
+      ],
+    });
+    expect(renderToLayout(element).children[0]).toMatchObject({
+      kind: "image",
+      layout: { x: 0, y: 0, width: 96, height: 96 },
     });
   });
 });

@@ -14,6 +14,7 @@ export type {
   LaidOutContainerNode,
   LaidOutDividerNode,
   LaidOutHostNode,
+  LaidOutImageNode,
   LaidOutRowNode,
   LaidOutScreenNode,
   LaidOutTextNode,
@@ -31,10 +32,12 @@ export type {
   DividerNode,
   HostNode,
   HostProps,
+  ImageNode,
   RowNode,
   ScreenNode,
   TextNode,
 } from "./host/types.js";
+export type { ImageFit, ImageProps } from "./image/types.js";
 export type { FontRegistration } from "./font.js";
 export type {
   FontWeight,

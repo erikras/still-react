@@ -164,4 +164,20 @@ describe("Milestone 1 host tree", () => {
       ),
     ).toThrow("A <Divider> cannot contain children.");
   });
+
+  it("rejects children inside Image", () => {
+    expect(() =>
+      renderToTree(
+        createElement(
+          "screen",
+          null,
+          createElement(
+            "image",
+            { src: "avatar.png" },
+            createElement("text", null, "No"),
+          ),
+        ),
+      ),
+    ).toThrow("An <Image> cannot contain children.");
+  });
 });

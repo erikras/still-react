@@ -534,7 +534,11 @@ function rect(
 
 function flattenLayout(root: LaidOutHostNode): ExpectedBox[] {
   const result = [{ kind: root.kind, ...root.layout }];
-  if (root.kind !== "text" && root.kind !== "divider") {
+  if (
+    root.kind !== "text" &&
+    root.kind !== "image" &&
+    root.kind !== "divider"
+  ) {
     for (const child of root.children) {
       result.push(...flattenLayout(child));
     }

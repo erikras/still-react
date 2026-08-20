@@ -118,7 +118,11 @@ function createYogaTree(
     }
 
     const children: YogaTree[] = [];
-    if (source.kind !== "text" && source.kind !== "divider") {
+    if (
+      source.kind !== "text" &&
+      source.kind !== "image" &&
+      source.kind !== "divider"
+    ) {
       source.children.forEach((child, index) => {
         const yogaChild = createYogaTree(child, config);
         try {
@@ -267,7 +271,7 @@ function copyComputedLayout(
     };
   }
 
-  if (tree.source.kind === "divider") {
+  if (tree.source.kind === "image" || tree.source.kind === "divider") {
     return { ...tree.source, layout };
   }
 

@@ -4,6 +4,7 @@ import {
   loadRegisteredFontAsset,
 } from "./font.js";
 import type { ScreenNode } from "./host/types.js";
+import { loadLocalImageAssets } from "./image/loadLocalImages.js";
 import { layoutTree } from "./layout/layoutTree.js";
 import type {
   LaidOutHostNode,
@@ -58,12 +59,15 @@ async function renderSvgScene(
 }> {
   const layout = renderToLayout(element);
   const requests = collectFontRequests(layout);
-  const fonts = await Promise.all(
-    requests.map(async (request) => ({
-      request,
-      asset: await loadRegisteredFontAsset(request.family, request.weight),
-    })),
-  );
+  const [fonts, imageAssets] = await Promise.all([
+    Promise.all(
+      requests.map(async (request) => ({
+        request,
+        asset: await loadRegisteredFontAsset(request.family, request.weight),
+      })),
+    ),
+    loadLocalImageAssets(layout),
+  ]);
   const fontFaces: SvgFontFace[] = fonts.map(({ request, asset }) => ({
     ...request,
     dataUri: asset.dataUri,
@@ -77,7 +81,7 @@ async function renderSvgScene(
   ];
 
   return {
-    svg: serializeSvg(layout, fontFaces, options),
+    svg: serializeSvg(layout, fontFaces, options, imageAssets),
     layout,
     fontFilePaths,
   };
@@ -101,7 +105,7 @@ function collectFontRequests(
       requests.set(`${family}\u0000${weight}`, { family, weight });
       return;
     }
-    if (node.kind === "divider") {
+    if (node.kind === "image" || node.kind === "divider") {
       return;
     }
     for (const child of node.children) {

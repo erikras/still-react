@@ -1,9 +1,12 @@
 import { BUNDLED_FONT_FAMILY } from "../font.js";
 import type { HostProps } from "../host/types.js";
+import { imagePropsFromHostProps } from "../image/props.js";
+import type { EmbeddedImageAssets } from "../image/types.js";
 import type {
   LaidOutContainerNode,
   LaidOutDividerNode,
   LaidOutHostNode,
+  LaidOutImageNode,
   LaidOutScreenNode,
   LaidOutTextNode,
   LayoutRect,
@@ -13,8 +16,12 @@ import type { SvgFontFace, SvgRenderOptions } from "./types.js";
 
 type SerializationContext = {
   clipDefinitions: string[];
+  imageAssets: EmbeddedImageAssets;
+  usesImageGrayscaleFilter: boolean;
   nextClipId: number;
 };
+
+const IMAGE_GRAYSCALE_FILTER_ID = "image-grayscale";
 
 type ResolvedContainerVisuals = {
   background?: string;
@@ -33,14 +40,21 @@ export function serializeSvg(
   root: LaidOutScreenNode,
   fontFaces: readonly SvgFontFace[],
   options: SvgRenderOptions = {},
+  imageAssets: EmbeddedImageAssets = new Map(),
 ): string {
   assertLayoutRect(root.layout, "screen");
   const context: SerializationContext = {
     clipDefinitions: [],
+    imageAssets,
+    usesImageGrayscaleFilter: false,
     nextClipId: 1,
   };
   const scene = serializeContainer(root, context, 1);
-  const definitions = serializeDefinitions(fontFaces, context.clipDefinitions);
+  const definitions = serializeDefinitions(
+    fontFaces,
+    context.clipDefinitions,
+    context.usesImageGrayscaleFilter,
+  );
   const debug = options.debug ? serializeDebugBounds(root) : [];
 
   return [
@@ -55,8 +69,13 @@ export function serializeSvg(
 function serializeDefinitions(
   fontFaces: readonly SvgFontFace[],
   clipDefinitions: readonly string[],
+  includeImageGrayscaleFilter: boolean,
 ): string[] {
-  if (fontFaces.length === 0 && clipDefinitions.length === 0) {
+  if (
+    fontFaces.length === 0 &&
+    clipDefinitions.length === 0 &&
+    !includeImageGrayscaleFilter
+  ) {
     return [];
   }
 
@@ -72,6 +91,11 @@ function serializeDefinitions(
       return `@font-face{font-family:${cssString(face.family)};src:url(${cssString(face.dataUri)}) format(${cssString(fontFormat)});font-style:normal;font-weight:${formatNumber(face.weight)};}`;
     });
     definitions.push(`    <style>${escapeXmlText(rules.join(""))}</style>`);
+  }
+  if (includeImageGrayscaleFilter) {
+    definitions.push(
+      `    <filter id="${IMAGE_GRAYSCALE_FILTER_ID}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0 0.2126 0.7152 0.0722 0 0 0.2126 0.7152 0.0722 0 0 0 0 0 1 0"/></filter>`,
+    );
   }
   definitions.push(...clipDefinitions, "  </defs>");
   return definitions;
@@ -90,9 +114,45 @@ function serializeNode(
       return serializeContainer(node, context, indent);
     case "text":
       return serializeText(node, indent);
+    case "image":
+      return serializeImage(node, context, indent);
     case "divider":
       return serializeDivider(node, indent);
   }
+}
+
+function serializeImage(
+  node: LaidOutImageNode,
+  context: SerializationContext,
+  indent: number,
+): string[] {
+  const { src, fit } = imagePropsFromHostProps(node.props);
+  const asset = context.imageAssets.get(src);
+  if (asset === undefined) {
+    throw new Error(
+      `No embedded image asset was loaded for ${JSON.stringify(src)}.`,
+    );
+  }
+  const expectedPrefix = `data:${asset.mimeType};base64,`;
+  if (!asset.dataUri.startsWith(expectedPrefix)) {
+    throw new Error(
+      `Embedded image asset for ${JSON.stringify(src)} is invalid.`,
+    );
+  }
+  if (node.layout.width === 0 || node.layout.height === 0) {
+    return [];
+  }
+
+  const clipId = `clip-${context.nextClipId++}`;
+  context.clipDefinitions.push(
+    `    <clipPath id="${clipId}" clipPathUnits="userSpaceOnUse"><rect ${rectGeometry(node.layout, 0)}/></clipPath>`,
+  );
+  context.usesImageGrayscaleFilter = true;
+  const preserveAspectRatio =
+    fit === "contain" ? "xMidYMid meet" : "xMidYMid slice";
+  return [
+    `${spaces(indent)}<image ${rectGeometry(node.layout, 0)} href="${escapeXmlAttribute(asset.dataUri)}" preserveAspectRatio="${preserveAspectRatio}" clip-path="url(#${clipId})" filter="url(#${IMAGE_GRAYSCALE_FILTER_ID})"/>`,
+  ];
 }
 
 function serializeContainer(

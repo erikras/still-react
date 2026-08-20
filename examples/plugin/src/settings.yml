@@ -1,7 +1,7 @@
 ---
 name: react-trmnl starter
 framework_version: latest
-strategy: static
+strategy: webhook
 no_screen_padding: 'no'
 dark_mode: 'no'
-refresh_interval: 1440
+refresh_interval: 15

@@ -1,0 +1,7 @@
+---
+name: react-trmnl starter
+framework_version: latest
+strategy: static
+no_screen_padding: 'no'
+dark_mode: 'no'
+refresh_interval: 1440

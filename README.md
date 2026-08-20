@@ -32,9 +32,45 @@ pnpm render
 
 `pnpm render` writes `out/starter-dashboard.html`. Paste the generated markup into a TRMNL Private Plugin `.layout` template.
 
+## Local preview
+
+The included `trmnlp` plugin turns JSX edits into a live Framework HTML preview. Install the preview server with Ruby 3.4 or newer:
+
+```bash
+gem install trmnl_preview
+```
+
+Then run two terminals. In the first, from the repository root:
+
+```bash
+pnpm dev
+```
+
+In the second, start `trmnlp` from the plugin directory:
+
+```bash
+cd examples/plugin
+trmnlp serve
+```
+
+Open <http://localhost:4567>. The `react-trmnl dev` watcher renders changes from `examples/starter-dashboard/Dashboard.tsx` into `examples/plugin/src/full.liquid`; `trmnlp` watches that plugin source and reloads the page.
+
+As a Ruby-free alternative, run the preview server through Docker from `examples/plugin`:
+
+```bash
+docker run \
+  --pull always \
+  --publish 4567:4567 \
+  --volume "$(pwd):/plugin" \
+  trmnl/trmnlp serve \
+  --bind 0.0.0.0
+```
+
+`full.liquid` is generated from `Dashboard.tsx`. The half-horizontal, half-vertical, and quadrant mashup sizes are not generated from React yet.
+
 ## CLI
 
-The package provides one command, `react-trmnl render`:
+The package provides `react-trmnl render` for one-off HTML generation and `react-trmnl dev` for watched output:
 
 ```bash
 # Print Framework HTML to stdout
@@ -43,13 +79,19 @@ pnpm exec react-trmnl render examples/starter-dashboard/Dashboard.tsx
 # Write Framework HTML to a file
 pnpm exec react-trmnl render examples/starter-dashboard/Dashboard.tsx \
   --output dashboard.html
+
+# Watch source changes and keep a Liquid template updated
+pnpm exec react-trmnl dev examples/starter-dashboard/Dashboard.tsx \
+  --output examples/plugin/src/full.liquid
 ```
 
-The entry module must default-export a React component or React element. Output files must use the `.html` extension. Preview tooling through `trmnlp` is intentionally outside this slice.
+The entry module must default-export a React component or React element. Output files may use `.html` or `.liquid`; both contain Framework HTML. The `dev` command requires `--output`, watches the entry file and JavaScript or TypeScript files within its directory, and keeps using a fresh render worker after each change.
 
 Convenience scripts target the included dashboards:
 
 ```bash
+pnpm dev             # watches JSX and writes examples/plugin/src/full.liquid
+pnpm preview         # one-off write to examples/plugin/src/full.liquid
 pnpm render          # writes out/starter-dashboard.html
 pnpm render:desk     # writes out/desk-dashboard.html
 pnpm test
@@ -70,7 +112,7 @@ Use `renderToTree(element)` when you need the serializable reconciler host tree 
 
 - `@react-trmnl/core` — custom reconciler host tree and Framework HTML serializer
 - `@react-trmnl/primitives` — Screen, Box, Row, Column, Text, Image, and Divider components
-- `@react-trmnl/cli` — HTML-only `render` command
+- `@react-trmnl/cli` — HTML-only `render` and `dev` commands
 - `examples/*` — JSX dashboards that compile to Framework HTML
 
 ## License

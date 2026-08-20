@@ -1,7 +1,13 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, relative } from "node:path";
-import type { RenderCommandOptions } from "./parseArgs.js";
+import { formatError } from "./errors.js";
+import type {
+  CommandOptions,
+  DevCommandOptions,
+  RenderCommandOptions,
+} from "./parseArgs.js";
 import { renderEntry } from "./renderEntry.js";
+import { watchEntry, type EntryWatchHandle } from "./watchEntry.js";
 
 export interface CliIo {
   stdout: Pick<NodeJS.WriteStream, "write">;
@@ -9,6 +15,18 @@ export interface CliIo {
 }
 
 export async function runCommand(
+  options: CommandOptions,
+  cwd: string,
+  io: CliIo,
+): Promise<void> {
+  if (options.command === "dev") {
+    await runDevCommand(options, cwd, io);
+    return;
+  }
+  await runRenderCommand(options, cwd, io);
+}
+
+async function runRenderCommand(
   options: RenderCommandOptions,
   cwd: string,
   io: CliIo,
@@ -29,6 +47,60 @@ export async function runCommand(
     `[react-trmnl] Rendered Framework HTML in ${rendered.durationMs} ms\n`,
   );
   io.stdout.write(`[react-trmnl] Output: ${displayPath(options.outputPath, cwd)}\n`);
+}
+
+async function runDevCommand(
+  options: DevCommandOptions,
+  cwd: string,
+  io: CliIo,
+): Promise<void> {
+  const abortController = new AbortController();
+  const stop = (): void => abortController.abort();
+  let watcher: EntryWatchHandle | undefined;
+  process.once("SIGINT", stop);
+
+  try {
+    watcher = await watchEntry({
+      entryPath: options.entryPath,
+      outputPath: options.outputPath,
+      cwd,
+      signal: abortController.signal,
+      onError(error) {
+        io.stderr.write(`${formatError(error)}\n`);
+      },
+      onRender(rendered) {
+        if (rendered.logs !== undefined) {
+          io.stderr.write(`[react-trmnl] Dashboard output:\n${rendered.logs}\n`);
+        }
+        io.stdout.write(
+          `[react-trmnl] Rendered Framework HTML in ${rendered.durationMs} ms\n`,
+        );
+        io.stdout.write(
+          `[react-trmnl] Output: ${displayPath(options.outputPath, cwd)}\n`,
+        );
+      },
+    });
+    io.stdout.write(
+      `[react-trmnl] Watching ${displayPath(options.entryPath, cwd)}\n`,
+    );
+    io.stdout.write(
+      "[react-trmnl] In another terminal: cd examples/plugin && trmnlp serve\n",
+    );
+    io.stdout.write("[react-trmnl] Then open http://localhost:4567\n");
+    await waitForAbort(abortController.signal);
+  } finally {
+    process.off("SIGINT", stop);
+    await watcher?.close();
+  }
+}
+
+function waitForAbort(signal: AbortSignal): Promise<void> {
+  if (signal.aborted) {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    signal.addEventListener("abort", () => resolve(), { once: true });
+  });
 }
 
 function displayPath(path: string, cwd: string): string {

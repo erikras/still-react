@@ -1,6 +1,7 @@
 node_modules
 dist
 out
+_build/
 .render
 .DS_Store
 *.tsbuildinfo

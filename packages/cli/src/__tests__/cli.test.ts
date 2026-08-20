@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { runCli } from "../runCli.js";
+import { watchEntry } from "../watchEntry.js";
 
 const repositoryRoot = fileURLToPath(new URL("../../../../", import.meta.url));
 const dashboardPath = join(
@@ -21,24 +22,27 @@ afterEach(async () => {
 });
 
 describe("react-trmnl CLI", () => {
-  it("loads a TSX entry and writes Framework HTML", async () => {
-    const directory = await temporaryDirectory();
-    const outputPath = join(directory, "dashboard.html");
-    const output = captureOutput();
+  it.each(["html", "liquid"])(
+    "loads a TSX entry and writes Framework HTML to .%s",
+    async (extension) => {
+      const directory = await temporaryDirectory();
+      const outputPath = join(directory, `dashboard.${extension}`);
+      const output = captureOutput();
 
-    const exitCode = await runCli(
-      ["render", dashboardPath, "--output", outputPath],
-      repositoryRoot,
-      output.io,
-    );
+      const exitCode = await runCli(
+        ["render", dashboardPath, "--output", outputPath],
+        repositoryRoot,
+        output.io,
+      );
 
-    expect(exitCode, output.stderr).toBe(0);
-    await expect(readFile(outputPath, "utf8")).resolves.toContain(
-      '<div class="layout layout--col',
-    );
-    expect(output.stdout).toContain("Rendered Framework HTML");
-    expect(output.stderr).toBe("");
-  });
+      expect(exitCode, output.stderr).toBe(0);
+      await expect(readFile(outputPath, "utf8")).resolves.toContain(
+        '<div class="layout layout--col',
+      );
+      expect(output.stdout).toContain("Rendered Framework HTML");
+      expect(output.stderr).toBe("");
+    },
+  );
 
   it("prints only Framework HTML to stdout when output is omitted", async () => {
     const output = captureOutput();
@@ -84,24 +88,64 @@ describe("react-trmnl CLI", () => {
     expect(missing.stderr).toContain("Dashboard entry does not exist");
     expect(missing.stderr).toContain("Pass the path to a .tsx");
 
-    const image = captureOutput();
-    const imageExitCode = await runCli(
-      ["render", dashboardPath, "--output", "dashboard.png"],
-      repositoryRoot,
-      image.io,
-    );
-    expect(imageExitCode).toBe(1);
-    expect(image.stderr).toContain("Output path must end in .html");
+    for (const extension of ["png", "svg"]) {
+      const image = captureOutput();
+      const imageExitCode = await runCli(
+        ["render", dashboardPath, "--output", `dashboard.${extension}`],
+        repositoryRoot,
+        image.io,
+      );
+      expect(imageExitCode).toBe(1);
+      expect(image.stderr).toContain("Output path must end in .html or .liquid");
+    }
   });
 
-  it("does not expose image preview commands", async () => {
+  it("lists dev in help and requires its output path", async () => {
+    const help = captureOutput();
+    const helpExitCode = await runCli(["--help"], repositoryRoot, help.io);
+    expect(helpExitCode).toBe(0);
+    expect(help.stdout).toContain("react-trmnl render <entry>");
+    expect(help.stdout).toContain("react-trmnl dev <entry> --output <path>");
+
     const output = captureOutput();
 
     const exitCode = await runCli(["dev", dashboardPath], repositoryRoot, output.io);
 
     expect(exitCode).toBe(1);
-    expect(output.stderr).toContain('Unknown command "dev"');
+    expect(output.stderr).toContain("The dev command needs --output <path>");
+    expect(output.stderr).toContain("plugin/src/full.liquid");
   });
+
+  it("rerenders when a TSX file in the entry directory changes", async () => {
+    const directory = await temporaryDirectory();
+    const entryPath = join(directory, "Dashboard.tsx");
+    const contentPath = join(directory, "Content.tsx");
+    const outputPath = join(directory, "full.liquid");
+    const primitivesUrl = pathToFileURL(
+      join(repositoryRoot, "packages/primitives/src/index.ts"),
+    ).href;
+    const abortController = new AbortController();
+    await writeFile(entryPath, dashboardSource(primitivesUrl));
+    await writeFile(contentPath, contentSource(primitivesUrl, "First render"));
+
+    const watcher = await watchEntry({
+      entryPath,
+      outputPath,
+      cwd: directory,
+      signal: abortController.signal,
+    });
+
+    try {
+      await expect(readFile(outputPath, "utf8")).resolves.toContain(
+        ">First render</span>",
+      );
+      await writeFile(contentPath, contentSource(primitivesUrl, "Hot reload"));
+      await waitForFileText(outputPath, ">Hot reload</span>");
+    } finally {
+      abortController.abort();
+      await watcher.close();
+    }
+  }, 20_000);
 });
 
 async function temporaryDirectory(): Promise<string> {
@@ -135,4 +179,31 @@ function captureOutput() {
       },
     },
   };
+}
+
+function dashboardSource(primitivesUrl: string): string {
+  return `import { Screen } from ${JSON.stringify(primitivesUrl)};\nimport Content from "./Content.tsx";\nexport default function Dashboard() { return <Screen><Content /></Screen>; }\n`;
+}
+
+function contentSource(primitivesUrl: string, text: string): string {
+  return `import { Text } from ${JSON.stringify(primitivesUrl)};\nexport default function Content() { return <Text>${text}</Text>; }\n`;
+}
+
+async function waitForFileText(
+  path: string,
+  expected: string,
+  timeoutMs = 10_000,
+): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    try {
+      if ((await readFile(path, "utf8")).includes(expected)) {
+        return;
+      }
+    } catch {
+      // The watcher may be between creating and writing the output file.
+    }
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  throw new Error(`Timed out waiting for ${JSON.stringify(expected)} in ${path}.`);
 }

@@ -3,6 +3,8 @@
   "private": true,
   "packageManager": "pnpm@9.15.9",
   "scripts": {
+    "dev": "react-trmnl dev examples/starter-dashboard/Dashboard.tsx --output examples/plugin/src/full.liquid",
+    "preview": "react-trmnl render examples/starter-dashboard/Dashboard.tsx --output examples/plugin/src/full.liquid",
     "test": "vitest run",
     "typecheck": "tsc -b",
     "render": "react-trmnl render examples/starter-dashboard/Dashboard.tsx --output out/starter-dashboard.html",

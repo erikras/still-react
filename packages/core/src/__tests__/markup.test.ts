@@ -92,6 +92,92 @@ describe("TRMNL Framework markup backend", () => {
     expect(html.match(/class="layout\b/gu)).toHaveLength(1);
   });
 
+  it("maps layout and nested flex alignment in both directions", () => {
+    const columnLayout = renderToMarkup(
+      createElement(
+        "screen",
+        { align: "stretch", justify: "start" },
+        createElement("text", null, "Alignment matrix"),
+        createElement(
+          "row",
+          { align: "start", justify: "start" },
+          createElement("text", null, "Row start"),
+        ),
+        createElement(
+          "row",
+          { align: "end", justify: "end" },
+          createElement("text", null, "Row end"),
+        ),
+        createElement(
+          "row",
+          { align: "stretch", justify: "center" },
+          createElement("text", null, "Row stretch"),
+        ),
+        createElement(
+          "column",
+          { align: "start", justify: "start" },
+          createElement("text", null, "Column start"),
+        ),
+        createElement(
+          "column",
+          { align: "center", justify: "center" },
+          createElement("text", null, "Column center"),
+        ),
+        createElement(
+          "column",
+          { align: "end", justify: "end" },
+          createElement("text", null, "Column end"),
+        ),
+        createElement(
+          "column",
+          { align: "stretch", justify: "space-around" },
+          createElement("text", null, "Column stretch"),
+        ),
+      ),
+    );
+    const rowLayout = renderToMarkup(
+      createElement(
+        "screen",
+        { align: "stretch", justify: "end" },
+        createElement(
+          "row",
+          null,
+          createElement("text", null, "Left"),
+          createElement("text", null, "Right"),
+        ),
+      ),
+    );
+
+    expect(columnLayout).toBe(`<div class="layout layout--col layout--stretch-x layout--justify-start">
+  <span class="text--base">Alignment matrix</span>
+  <div class="flex flex--row flex--top flex--left">
+    <span class="text--base">Row start</span>
+  </div>
+  <div class="flex flex--row flex--bottom flex--right">
+    <span class="text--base">Row end</span>
+  </div>
+  <div class="flex flex--row flex--stretch-y flex--center-x">
+    <span class="text--base">Row stretch</span>
+  </div>
+  <div class="flex flex--col flex--left flex--top">
+    <span class="text--base">Column start</span>
+  </div>
+  <div class="flex flex--col flex--center-x flex--center-y">
+    <span class="text--base">Column center</span>
+  </div>
+  <div class="flex flex--col flex--right flex--bottom">
+    <span class="text--base">Column end</span>
+  </div>
+  <div class="flex flex--col flex--stretch-x flex--around">
+    <span class="text--base">Column stretch</span>
+  </div>
+</div>`);
+    expect(rowLayout).toBe(`<div class="layout layout--row layout--stretch-y layout--justify-end">
+  <span class="text--base">Left</span>
+  <span class="text--base">Right</span>
+</div>`);
+  });
+
   it("maps Box paint, spacing, border rails, and child text ink", () => {
     const html = renderToMarkup(
       createElement(
@@ -115,6 +201,87 @@ describe("TRMNL Framework markup backend", () => {
     <span class="text--base text--gray-30">Card</span>
   </div>
 </div>`);
+  });
+
+  it("maps border defaults and every named radius into exact HTML", () => {
+    const html = renderToMarkup(
+      createElement(
+        "screen",
+        null,
+        createElement("box", { borderColor: "dark", borderRadius: "xsmall" }),
+        createElement("box", { borderWidth: 1, borderRadius: "medium" }),
+        createElement("box", {
+          borderColor: "white",
+          borderWidth: 0,
+          borderRadius: "large",
+        }),
+        createElement("box", {
+          borderColor: "light",
+          borderWidth: 4,
+          borderRadius: "xlarge",
+        }),
+        createElement("box", { borderRadius: "xxlarge" }),
+        createElement("image", { src: "fixtures/photo.png", fit: "contain" }),
+      ),
+    );
+
+    expect(html).toBe(`<div class="layout layout--col">
+  <div class="border--h-30 border--v-30 rounded--xsmall"></div>
+  <div class="border--h-black border--v-black rounded--medium"></div>
+  <div class="rounded--large"></div>
+  <div class="border--h-70 border--v-70 rounded--xlarge"></div>
+  <div class="rounded--xxlarge"></div>
+  <img class="image image--contain" src="fixtures/photo.png">
+</div>`);
+  });
+
+  it.each([undefined, "", "   ", 42])("rejects invalid Image src %#", (src) => {
+    expect(() =>
+      renderToMarkup(createElement("screen", null, createElement("image", { src }))),
+    ).toThrow("Image src must be a non-empty string.");
+  });
+
+  it.each(["fill", 1])("rejects invalid Image fit %#", (fit) => {
+    expect(() =>
+      renderToMarkup(
+        createElement(
+          "screen",
+          null,
+          createElement("image", { src: "fixtures/photo.png", fit }),
+        ),
+      ),
+    ).toThrow("Image fit must be one of contain, cover.");
+  });
+
+  it.each([3, -1, "2"])("rejects invalid Box borderWidth %#", (borderWidth) => {
+    expect(() =>
+      renderToMarkup(
+        createElement("screen", null, createElement("box", { borderWidth })),
+      ),
+    ).toThrow("Box borderWidth must be one of 0, 1, 2, 4.");
+  });
+
+  it.each([
+    ["screen", "background", "Screen background"],
+    ["box", "background", "Box background"],
+    ["box", "borderColor", "Box borderColor"],
+    ["text", "color", "Text color"],
+  ] as const)("rejects invalid %s %s", (kind, property, owner) => {
+    expect(() =>
+      renderToMarkup(
+        kind === "screen"
+          ? createElement("screen", { [property]: "gray" })
+          : createElement(
+              "screen",
+              null,
+              createElement(
+                kind,
+                { [property]: "gray" },
+                kind === "text" ? "Invalid ink" : undefined,
+              ),
+            ),
+      ),
+    ).toThrow(`${owner} must be one of black, dark, light, white.`);
   });
 
   it("maps Screen invert only to inverse on the layout", () => {

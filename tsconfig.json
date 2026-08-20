@@ -9,13 +9,7 @@
       "path": "packages/primitives"
     },
     {
-      "path": "packages/device-trmnl"
-    },
-    {
       "path": "packages/cli"
-    },
-    {
-      "path": "packages/byos"
     },
     {
       "path": "examples/hello-world"

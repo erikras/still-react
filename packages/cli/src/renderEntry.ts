@@ -4,12 +4,7 @@ import { createRequire } from "node:module";
 import { dirname, extname, join, parse, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { CliError } from "./errors.js";
-import type {
-  CliRenderOptions,
-  RenderedFrame,
-  WorkerRequest,
-  WorkerResponse,
-} from "./types.js";
+import type { RenderedMarkup, WorkerRequest, WorkerResponse } from "./types.js";
 
 const ENTRY_EXTENSIONS = new Set([
   ".js",
@@ -25,12 +20,11 @@ const RENDER_TIMEOUT_MS = 30_000;
 
 export async function renderEntry(
   entryPath: string,
-  options: CliRenderOptions,
   cwd = process.cwd(),
-): Promise<RenderedFrame> {
+): Promise<RenderedMarkup> {
   await assertEntryFile(entryPath);
   const entryLabel = relative(cwd, entryPath) || entryPath;
-  const request: WorkerRequest = { entryPath, options };
+  const request: WorkerRequest = { entryPath };
   const workerPath = fileURLToPath(new URL("./render-worker.ts", import.meta.url));
   const require = createRequire(import.meta.url);
   const tsxLoader = pathToFileURL(require.resolve("tsx")).href;
@@ -83,15 +77,11 @@ export async function renderEntry(
     child.on("exit", (code, signal) => {
       if (response?.type === "success" && code === 0) {
         finish(undefined, {
-          debugSvg: response.debugSvg,
           durationMs: response.durationMs,
-          layout: response.layout,
           ...(joinLogs(stdout, stderr) === undefined
             ? {}
             : { logs: joinLogs(stdout, stderr) }),
-          png: Buffer.from(response.png, "base64"),
-          svg: response.svg,
-          tree: response.tree,
+          markup: response.markup,
         });
         return;
       }
@@ -112,7 +102,7 @@ export async function renderEntry(
       );
     });
 
-    function finish(error?: Error, frame?: RenderedFrame): void {
+    function finish(error?: Error, frame?: RenderedMarkup): void {
       if (settled) {
         return;
       }

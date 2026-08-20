@@ -1,7 +1,7 @@
 import { pathToFileURL } from "node:url";
+import { renderToMarkup } from "@react-trmnl/core";
 import * as React from "react";
 import type { ElementType } from "react";
-import { renderToArtifacts } from "@react-trmnl/core";
 import type { WorkerRequest, WorkerResponse } from "./types.js";
 
 async function main(): Promise<void> {
@@ -30,17 +30,15 @@ async function main(): Promise<void> {
   }
 
   const startedAt = performance.now();
-  const artifacts = await renderToArtifacts(element, request.options);
-  const response: WorkerResponse = {
-    type: "success",
-    debugSvg: artifacts.debugSvg,
-    durationMs: Math.round(performance.now() - startedAt),
-    layout: artifacts.layout,
-    png: artifacts.png.toString("base64"),
-    svg: artifacts.svg,
-    tree: artifacts.tree,
-  };
-  send(response, 0);
+  const markup = renderToMarkup(element);
+  send(
+    {
+      type: "success",
+      durationMs: Math.round(performance.now() - startedAt),
+      markup,
+    },
+    0,
+  );
 }
 
 function isComponentType(value: unknown): boolean {

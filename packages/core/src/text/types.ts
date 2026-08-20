@@ -1,5 +1,5 @@
 import type { Ink } from "../ink.js";
-import type { LayoutProps } from "../layout/types.js";
+import type { LayoutProps } from "../props.js";
 
 export type FontWeight = 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900;
 export type TextAlign = "left" | "center" | "right";
@@ -18,27 +18,4 @@ export interface TextStyle {
 
 export interface TextProps extends LayoutProps, TextStyle {
   color?: Ink;
-}
-
-export interface TextLine {
-  text: string;
-  width: number;
-}
-
-export interface TextMeasurement {
-  width: number;
-  height: number;
-  lines: TextLine[];
-  baseline: number;
-}
-
-export interface ResolvedTextStyle {
-  family: string;
-  size: number;
-  weight: FontWeight;
-  lineHeight?: number;
-  letterSpacing: number;
-  textAlign: TextAlign;
-  maxLines?: number;
-  overflow: TextOverflow;
 }

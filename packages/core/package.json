@@ -9,13 +9,8 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@expo-google-fonts/inter": "0.4.2",
-    "@resvg/resvg-js": "2.6.2",
-    "@types/fontkit": "^2.0.9",
-    "fontkit": "^2.0.4",
     "react": "19.0.0",
-    "react-reconciler": "0.31.0",
-    "yoga-layout": "3.2.1"
+    "react-reconciler": "0.31.0"
   },
   "peerDependencies": {
     "react": "19.0.0"

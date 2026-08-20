@@ -1,10 +1,6 @@
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
-import {
-  renderToLayout,
-  renderToMarkup,
-  renderToTree,
-} from "@react-trmnl/core";
+import { renderToMarkup, renderToTree } from "@react-trmnl/core";
 import {
   Box,
   Column,
@@ -78,7 +74,7 @@ describe("hello-world example", () => {
     });
   });
 
-  it("forwards layout props from the public container primitives", () => {
+  it("forwards Framework layout props from the public container primitives", () => {
     function LayoutComposition() {
       return (
         <Screen padding={10}>
@@ -90,20 +86,24 @@ describe("hello-world example", () => {
       );
     }
 
-    expect(
-      renderToLayout(createElement(LayoutComposition), {
-        width: 100,
-        height: 80,
-      }),
-    ).toMatchObject({
-      layout: { x: 0, y: 0, width: 100, height: 80 },
+    expect(renderToTree(createElement(LayoutComposition))).toEqual({
+      kind: "screen",
+      props: { padding: 10 },
       children: [
         {
           kind: "row",
-          layout: { x: 10, y: 10, width: 40, height: 40 },
+          props: { width: "50%", height: 40, gap: 5, align: "center" },
           children: [
-            { kind: "box", layout: { x: 10, y: 25, width: 10, height: 10 } },
-            { kind: "column", layout: { x: 25, y: 20, width: 20, height: 20 } },
+            {
+              kind: "box",
+              props: { width: 10, height: 10 },
+              children: [],
+            },
+            {
+              kind: "column",
+              props: { width: 20, height: 20 },
+              children: [],
+            },
           ],
         },
       ],
@@ -144,7 +144,7 @@ describe("hello-world example", () => {
     });
   });
 
-  it("renders Divider and forwards SVG visual props", () => {
+  it("renders Divider and forwards visual props", () => {
     function VisualComposition() {
       return (
         <Screen background="white">
@@ -193,13 +193,9 @@ describe("hello-world example", () => {
         },
       ],
     });
-    expect(renderToLayout(element).children[1]).toMatchObject({
-      kind: "divider",
-      layout: { x: 0, y: 45, width: 800, height: 2 },
-    });
   });
 
-  it("renders Image and forwards local source, fit, and layout props", () => {
+  it("renders Image and forwards its source, fit, and host props", () => {
     function ImageComposition() {
       return (
         <Screen>
@@ -223,10 +219,6 @@ describe("hello-world example", () => {
           },
         },
       ],
-    });
-    expect(renderToLayout(element).children[0]).toMatchObject({
-      kind: "image",
-      layout: { x: 0, y: 0, width: 96, height: 96 },
     });
   });
 });

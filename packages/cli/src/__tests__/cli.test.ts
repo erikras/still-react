@@ -1,11 +1,9 @@
-import { readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { mkdtemp } from "node:fs/promises";
 import { afterEach, describe, expect, it } from "vitest";
 import { runCli } from "../runCli.js";
-import { parseCliArgs } from "../parseArgs.js";
 
 const repositoryRoot = fileURLToPath(new URL("../../../../", import.meta.url));
 const dashboardPath = join(
@@ -23,43 +21,41 @@ afterEach(async () => {
 });
 
 describe("react-trmnl CLI", () => {
-  it("loads a TSX entry and writes the requested frame and diagnostics", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "react-trmnl-cli-"));
-    temporaryDirectories.push(directory);
-    const outputPath = join(directory, "dashboard.png");
-    const artifactsPath = join(directory, "artifacts");
+  it("loads a TSX entry and writes Framework HTML", async () => {
+    const directory = await temporaryDirectory();
+    const outputPath = join(directory, "dashboard.html");
     const output = captureOutput();
 
     const exitCode = await runCli(
-      [
-        "render",
-        dashboardPath,
-        "--output",
-        outputPath,
-        "--artifacts",
-        artifactsPath,
-      ],
+      ["render", dashboardPath, "--output", outputPath],
       repositoryRoot,
       output.io,
     );
 
     expect(exitCode, output.stderr).toBe(0);
-    const png = await readFile(outputPath);
-    expect(png.subarray(1, 4).toString("ascii")).toBe("PNG");
-    expect(png[24]).toBe(2);
-    await expect(readFile(join(artifactsPath, "tree.json"), "utf8")).resolves.toContain(
-      '"kind": "screen"',
+    await expect(readFile(outputPath, "utf8")).resolves.toContain(
+      '<div class="layout layout--col',
     );
-    await expect(
-      readFile(join(artifactsPath, "frame.debug.svg"), "utf8"),
-    ).resolves.toContain('id="debug-bounds"');
-    expect(output.stdout).toContain("Rendered 800×480 PNG");
+    expect(output.stdout).toContain("Rendered Framework HTML");
+    expect(output.stderr).toBe("");
+  });
+
+  it("prints only Framework HTML to stdout when output is omitted", async () => {
+    const output = captureOutput();
+
+    const exitCode = await runCli(
+      ["render", dashboardPath],
+      repositoryRoot,
+      output.io,
+    );
+
+    expect(exitCode, output.stderr).toBe(0);
+    expect(output.stdout).toMatch(/^<div class="layout layout--col[\s\S]*<\/div>\n$/u);
     expect(output.stderr).toBe("");
   });
 
   it("loads TSX when no tsconfig exists", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "react-trmnl-no-tsconfig-"));
-    temporaryDirectories.push(directory);
+    const directory = await temporaryDirectory();
     const entryPath = join(directory, "Dashboard.tsx");
     const primitivesUrl = pathToFileURL(
       join(repositoryRoot, "packages/primitives/src/index.ts"),
@@ -70,72 +66,49 @@ describe("react-trmnl CLI", () => {
     );
     const output = captureOutput();
 
-    const exitCode = await runCli(
-      ["render", entryPath, "--output", join(directory, "dashboard.png"), "--no-artifacts"],
-      directory,
-      output.io,
-    );
+    const exitCode = await runCli(["render", entryPath], directory, output.io);
 
     expect(exitCode, output.stderr).toBe(0);
-    expect(output.stdout).toContain("Rendered 800×480 PNG");
+    expect(output.stdout).toContain(">No config</span>");
     expect(output.stderr).toBe("");
   });
 
-  it("returns an actionable error for a missing entry", async () => {
-    const output = captureOutput();
-
-    const exitCode = await runCli(
+  it("returns actionable errors for missing entries and image output paths", async () => {
+    const missing = captureOutput();
+    const missingExitCode = await runCli(
       ["render", "missing-dashboard.tsx"],
       repositoryRoot,
-      output.io,
+      missing.io,
     );
+    expect(missingExitCode).toBe(1);
+    expect(missing.stderr).toContain("Dashboard entry does not exist");
+    expect(missing.stderr).toContain("Pass the path to a .tsx");
 
-    expect(exitCode).toBe(1);
-    expect(output.stderr).toContain("Dashboard entry does not exist");
-    expect(output.stderr).toContain("Pass the path to a .tsx");
+    const image = captureOutput();
+    const imageExitCode = await runCli(
+      ["render", dashboardPath, "--output", "dashboard.png"],
+      repositoryRoot,
+      image.io,
+    );
+    expect(imageExitCode).toBe(1);
+    expect(image.stderr).toContain("Output path must end in .html");
   });
 
-  it("rejects an output extension that would disguise the generated format", async () => {
+  it("does not expose image preview commands", async () => {
     const output = captureOutput();
 
-    const exitCode = await runCli(
-      ["render", dashboardPath, "--output", "dashboard.jpg"],
-      repositoryRoot,
-      output.io,
-    );
+    const exitCode = await runCli(["dev", dashboardPath], repositoryRoot, output.io);
 
     expect(exitCode).toBe(1);
-    expect(output.stderr).toContain("Output path must end in .png or .svg");
-  });
-
-  it("configures hosted frame refreshes independently from dev mode", () => {
-    const parsed = parseCliArgs(
-      ["serve", dashboardPath, "--refresh", "300"],
-      repositoryRoot,
-    );
-
-    expect(parsed).toMatchObject({
-      type: "command",
-      options: {
-        command: "serve",
-        refreshIntervalSeconds: 300,
-        renderOptions: {
-          device: {
-            id: "trmnl-og",
-            width: 800,
-            height: 480,
-          },
-        },
-      },
-    });
-    expect(() =>
-      parseCliArgs(["serve", dashboardPath, "--refresh", "0"], repositoryRoot),
-    ).toThrow("Refresh interval must be a positive integer");
-    expect(() =>
-      parseCliArgs(["dev", dashboardPath, "--refresh", "300"], repositoryRoot),
-    ).toThrow("Unknown option");
+    expect(output.stderr).toContain('Unknown command "dev"');
   });
 });
+
+async function temporaryDirectory(): Promise<string> {
+  const directory = await mkdtemp(join(tmpdir(), "react-trmnl-cli-"));
+  temporaryDirectories.push(directory);
+  return directory;
+}
 
 function captureOutput() {
   let stdout = "";

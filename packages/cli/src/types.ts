@@ -1,45 +1,18 @@
-import type {
-  DeviceProfile,
-  DitherMode,
-  LaidOutScreenNode,
-  PngColorMode,
-  ScreenNode,
-} from "@react-trmnl/core";
-
-export type OutputFormat = "png" | "svg";
-
-export interface CliRenderOptions {
-  colorMode?: PngColorMode;
-  debug?: boolean;
-  device: DeviceProfile;
-  dither?: DitherMode;
-  threshold?: number;
-}
-
-export interface RenderedFrame {
-  debugSvg: string;
+export interface RenderedMarkup {
   durationMs: number;
-  layout: LaidOutScreenNode;
   logs?: string;
-  png: Buffer;
-  svg: string;
-  tree: ScreenNode;
+  markup: string;
 }
 
 export interface WorkerRequest {
   entryPath: string;
-  options: CliRenderOptions;
 }
 
 export type WorkerResponse =
   | {
       type: "success";
-      debugSvg: string;
       durationMs: number;
-      layout: LaidOutScreenNode;
-      png: string;
-      svg: string;
-      tree: ScreenNode;
+      markup: string;
     }
   | {
       type: "error";

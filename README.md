@@ -30,7 +30,7 @@ pnpm install
 pnpm render
 ```
 
-`pnpm render` writes `out/starter-dashboard.html`. Paste the generated markup into a TRMNL Private Plugin `.layout` template.
+`pnpm render` writes `out/starter-dashboard.html` for local inspection. Use `pnpm dev` with the TRMNL credentials described below to update a Private Plugin directly from the generated Liquid files.
 
 ## Local preview
 
@@ -94,7 +94,16 @@ pnpm exec react-trmnl dev examples/starter-dashboard/Dashboard.tsx \
 
 The entry module must default-export a React component or React element. Output files may use `.html` or `.liquid`; both contain Framework HTML. The `dev` command requires `--output`, watches the entry file and JavaScript or TypeScript files within its directory, and keeps using a fresh render worker after each change. When the entry is `Dashboard.tsx` and the three named mashup siblings exist, `dev` also writes `half_horizontal.liquid`, `half_vertical.liquid`, and `quadrant.liquid` beside the requested output. `render` always writes only its requested output.
 
-Set `TRMNL_PLUGIN_UUID` in the environment or the gitignored repository-root `.env` to make `dev` also push the primary Full layout to a TRMNL Private Plugin webhook as `merge_variables.html`. In the plugin's Full tab, set Markup to `{{ html }}` and enable Debug Logs while iterating. Device refresh takes about five minutes. Only `dev` posts; `render` remains local.
+To make `dev` upload the generated Liquid as a Private Plugin's real markup, set both variables in the environment or the gitignored repository-root `.env`:
+
+```dotenv
+TRMNL_PLUGIN_ID=your_numeric_plugin_settings_id
+TRMNL_API_KEY=user_your_api_key
+```
+
+`TRMNL_PLUGIN_ID` is the numeric `plugin_settings` id, not the webhook UUID. Create the User API key at [trmnl.com/account](https://trmnl.com/account); it starts with `user_`.
+
+After each successful dev render, `react-trmnl` uploads a flat ZIP of every file in the plugin source directory, including `settings.yml`, `full.liquid`, the three mashup templates, and `shared.liquid`. The first upload in a dev session starts immediately; later renders are coalesced to at most one upload every two minutes, with the latest files winning. The Private Plugin reads these files directly, so its Full markup does not need pasted HTML or a Liquid `html` yield. `render` remains local and never uploads.
 
 Convenience scripts target the included dashboards:
 

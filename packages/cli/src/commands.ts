@@ -7,7 +7,7 @@ import type {
   RenderCommandOptions,
 } from "./parseArgs.js";
 import { renderEntry } from "./renderEntry.js";
-import { createTrmnlWebhookPush } from "./trmnlWebhook.js";
+import { createTrmnlMarkupPush } from "./trmnlMarkupPush.js";
 import { watchEntry, type EntryWatchHandle } from "./watchEntry.js";
 
 export interface CliIo {
@@ -58,11 +58,11 @@ async function runDevCommand(
   const abortController = new AbortController();
   const stop = (): void => abortController.abort();
   let watcher: EntryWatchHandle | undefined;
-  let webhook: Awaited<ReturnType<typeof createTrmnlWebhookPush>> = undefined;
+  let markupPush: Awaited<ReturnType<typeof createTrmnlMarkupPush>> = undefined;
   process.once("SIGINT", stop);
 
   try {
-    webhook = await createTrmnlWebhookPush({
+    markupPush = await createTrmnlMarkupPush({
       cwd,
       log(message) {
         io.stdout.write(`${message}\n`);
@@ -86,7 +86,7 @@ async function runDevCommand(
         io.stdout.write(
           `[react-trmnl] Output: ${displayPath(options.outputPath, cwd)}\n`,
         );
-        webhook?.push(rendered.markup);
+        markupPush?.push(dirname(options.outputPath));
       },
     });
     io.stdout.write(
@@ -100,7 +100,7 @@ async function runDevCommand(
   } finally {
     process.off("SIGINT", stop);
     await watcher?.close();
-    webhook?.close();
+    markupPush?.close();
   }
 }
 

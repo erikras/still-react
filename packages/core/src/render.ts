@@ -8,6 +8,7 @@ import {
 import type { ScreenNode } from "./host/types.js";
 import { loadLocalImageAssets } from "./image/loadLocalImages.js";
 import { layoutTree } from "./layout/layoutTree.js";
+import { serializeMarkup } from "./markup/serialize.js";
 import type {
   LaidOutHostNode,
   LaidOutScreenNode,
@@ -50,6 +51,10 @@ export type { DitherMode, PngColorMode };
 
 export function renderToTree(element: ReactElement): ScreenNode {
   return renderWithReconciler(element);
+}
+
+export function renderToMarkup(element: ReactElement): string {
+  return serializeMarkup(renderToTree(element));
 }
 
 export function renderToLayout(

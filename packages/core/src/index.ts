@@ -4,6 +4,7 @@ export type { Ink } from "./ink.js";
 export type { Thickness } from "./thickness.js";
 export {
   renderToTree,
+  renderToMarkup,
   renderToLayout,
   renderToSvg,
   renderToPng,

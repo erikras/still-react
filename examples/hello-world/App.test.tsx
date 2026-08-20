@@ -1,6 +1,10 @@
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
-import { renderToLayout, renderToTree } from "@react-trmnl/core";
+import {
+  renderToLayout,
+  renderToMarkup,
+  renderToTree,
+} from "@react-trmnl/core";
 import {
   Box,
   Column,
@@ -13,6 +17,20 @@ import {
 import App from "./App.js";
 
 describe("hello-world example", () => {
+  it("renders public primitives to Private Plugin markup", () => {
+    expect(
+      renderToMarkup(
+        createElement(
+          Screen,
+          null,
+          createElement(Text, null, "Hello TRMNL"),
+        ),
+      ),
+    ).toBe(`<div class="layout layout--col">
+  <span class="text--base">Hello TRMNL</span>
+</div>`);
+  });
+
   it("renders the public Screen and Text primitives through the custom reconciler", () => {
     expect(renderToTree(createElement(App))).toEqual({
       kind: "screen",

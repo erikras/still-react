@@ -166,7 +166,7 @@ Local images are embedded into the standalone SVG and converted to grayscale. Pa
 
 ## Packages
 
-- `@react-trmnl/core` — custom react-reconciler host, SVG serialize, rasterize
+- `@react-trmnl/core` — custom react-reconciler host, SVG/PNG renderers, and `renderToMarkup(element)` for Private Plugin `.layout` HTML
 - `@react-trmnl/primitives` — Screen, Box, Row, Column, Text, Image, and Divider host components
 - `@react-trmnl/device-trmnl` — 2-bit and compatibility 1-bit TRMNL OG profiles
 - `@react-trmnl/cli` — `render`, `dev`, and `serve` commands with diagnostics and local preview
@@ -177,4 +177,3 @@ No react-dom and no browser.
 ## License
 
 [MIT](./LICENSE)
-

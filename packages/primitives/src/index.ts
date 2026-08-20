@@ -1,4 +1,4 @@
-export type { Gray, Thickness } from "@react-trmnl/core";
+export type { Ink, Thickness } from "@react-trmnl/core";
 export { Box, type BoxProps } from "./Box.js";
 export { Column, type ColumnProps } from "./Column.js";
 export { Divider, type DividerProps } from "./Divider.js";

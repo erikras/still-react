@@ -1,5 +1,5 @@
 import { BUNDLED_FONT_FAMILY } from "../font.js";
-import type { Gray } from "../gray.js";
+import type { Ink } from "../ink.js";
 import type { HostProps } from "../host/types.js";
 import { imagePropsFromHostProps } from "../image/props.js";
 import type { EmbeddedImageAssets } from "../image/types.js";
@@ -38,7 +38,7 @@ const FONT_WEIGHTS: readonly FontWeight[] = [
   100, 200, 300, 400, 500, 600, 700, 800, 900,
 ];
 
-const GRAY_HEX: Record<Gray, string> = {
+const INK_HEX: Record<Ink, string> = {
   black: "#000000",
   dark: "#555555",
   light: "#aaaaaa",
@@ -249,7 +249,7 @@ function serializeContainerBorder(
 
 function serializeText(node: LaidOutTextNode, indent: number): string[] {
   const props = node.props ?? {};
-  const color = grayProp(props, "color", "black", "Text");
+  const color = inkProp(props, "color", "black", "Text");
   if (node.measurement.lines.length === 0) {
     return [];
   }
@@ -293,7 +293,7 @@ function serializeText(node: LaidOutTextNode, indent: number): string[] {
 
 function serializeDivider(node: LaidOutDividerNode, indent: number): string[] {
   const props = node.props ?? {};
-  const color = grayProp(props, "color", "black", "Divider");
+  const color = inkProp(props, "color", "black", "Divider");
   const thickness = props.thickness === undefined ? 1 : props.thickness;
   if (!isThickness(thickness)) {
     throw new Error("Divider thickness must be one of 1, 2, 4.");
@@ -318,7 +318,7 @@ function resolveContainerVisuals(
       ? isScreen
         ? defaultScreenBackground
         : undefined
-      : grayProp(values, "background", "white", "Container");
+      : inkProp(values, "background", "white", "Container");
   const borderWidth =
     values.borderWidth === undefined
       ? values.borderColor === undefined
@@ -341,7 +341,7 @@ function resolveContainerVisuals(
 
   return {
     background,
-    borderColor: grayProp(
+    borderColor: inkProp(
       values,
       "borderColor",
       "black",
@@ -407,19 +407,19 @@ function assertLayoutRect(layout: LayoutRect, kind: string): void {
   }
 }
 
-function grayProp(
+function inkProp(
   props: HostProps,
   name: string,
-  fallback: Gray,
+  fallback: Ink,
   owner: string,
 ): string {
   const value = props[name] === undefined ? fallback : props[name];
-  if (typeof value !== "string" || !Object.hasOwn(GRAY_HEX, value)) {
+  if (typeof value !== "string" || !Object.hasOwn(INK_HEX, value)) {
     throw new Error(
       `${owner} ${name} must be one of black, dark, light, white.`,
     );
   }
-  return GRAY_HEX[value as Gray];
+  return INK_HEX[value as Ink];
 }
 
 function stringProp(

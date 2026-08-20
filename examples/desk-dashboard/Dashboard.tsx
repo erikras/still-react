@@ -5,7 +5,7 @@ import {
   Row,
   Screen,
   Text,
-  type Gray,
+  type Ink,
   type Thickness,
 } from "@react-trmnl/primitives";
 import {
@@ -301,8 +301,8 @@ function summarizePullRequests(pullRequests: readonly PullRequest[]): string {
 
 function pullRequestStatus(state: PullRequestState): {
   label: string;
-  background: Gray;
-  color: Gray;
+  background: Ink;
+  color: Ink;
   borderWidth: 0 | Thickness;
 } {
   switch (state) {

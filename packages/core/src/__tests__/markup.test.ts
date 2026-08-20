@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 import { renderToMarkup } from "../index.js";
+import { serializeMarkup } from "../markup/serialize.js";
 
 describe("TRMNL Framework markup backend", () => {
   it("renders inner Private Plugin markup", () => {
@@ -178,6 +179,16 @@ describe("TRMNL Framework markup backend", () => {
 </div>`);
   });
 
+  it("maps start and center alignment on the outer layout", () => {
+    expect({
+      start: renderToMarkup(createElement("screen", { align: "start" })),
+      center: renderToMarkup(createElement("screen", { align: "center" })),
+    }).toEqual({
+      start: '<div class="layout layout--col layout--align-start"></div>',
+      center: '<div class="layout layout--col layout--align-center"></div>',
+    });
+  });
+
   it("maps Box paint, spacing, border rails, and child text ink", () => {
     const html = renderToMarkup(
       createElement(
@@ -346,6 +357,30 @@ describe("TRMNL Framework markup backend", () => {
     expect(html).toBe(`<div class="layout layout--col">
   <img class="image image--cover" src="fixtures/photo.png">
 </div>`);
+  });
+
+  it("serializes direct Box and Image nodes with absent or explicit props", () => {
+    expect(
+      serializeMarkup({
+        kind: "screen",
+        children: [
+          { kind: "box", children: [] },
+          { kind: "box", children: [], props: {} },
+          { kind: "image", props: { src: "fixtures/direct.png" } },
+        ],
+      }),
+    ).toBe(`<div class="layout layout--col">
+  <div></div>
+  <div></div>
+  <img class="image image--contain" src="fixtures/direct.png">
+</div>`);
+
+    expect(() =>
+      serializeMarkup({
+        kind: "screen",
+        children: [{ kind: "image" }],
+      }),
+    ).toThrow("Image src must be a non-empty string.");
   });
 
   it("maps every Ink for Text and Box backgrounds", () => {

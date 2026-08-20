@@ -113,6 +113,30 @@ describe("runCommand", () => {
     `);
   });
 
+  it("reports the working directory itself as a dot", async () => {
+    mocks.renderEntry.mockResolvedValue({
+      durationMs: 3,
+      markup: "<div>rendered</div>",
+    });
+    const output = captureOutput();
+
+    await runCommand(
+      {
+        command: "render",
+        entryPath: "/repo/Dashboard.tsx",
+        outputPath: "/repo",
+      },
+      "/repo",
+      output.io,
+    );
+
+    expect(output.stdout).toMatchInlineSnapshot(`
+      "[react-trmnl] Rendered Framework HTML in 3 ms
+      [react-trmnl] Output: .
+      "
+    `);
+  });
+
   it("reports dev renders and errors, then closes on SIGINT", async () => {
     let watchOptions: WatchEntryOptions | undefined;
     const close = vi.fn(async () => undefined);

@@ -87,6 +87,30 @@ describe("illegal Framework trees", () => {
     );
   });
 
+  it("rejects host elements nested inside Text", () => {
+    expect(() =>
+      renderToMarkup(
+        createElement(
+          "screen",
+          null,
+          createElement("text", null, createElement("box")),
+        ),
+      ),
+    ).toThrow(
+      "<Text> cannot contain <Box>. <Text> may only contain text values.",
+    );
+  });
+
+  it("rethrows errors captured while React renders a component", () => {
+    function BrokenDashboard(): never {
+      throw new Error("dashboard render exploded");
+    }
+
+    expect(() => renderToMarkup(createElement(BrokenDashboard))).toThrow(
+      "dashboard render exploded",
+    );
+  });
+
   it("rejects nested layout classes in emitted HTML", () => {
     expect(() =>
       validateFrameworkMarkup(`<div class="layout layout--col">
@@ -125,6 +149,14 @@ describe("illegal Framework trees", () => {
 });
 
 describe("legal Framework trees", () => {
+  it("validates single-quoted class attributes", () => {
+    expect(() =>
+      validateFrameworkMarkup(
+        `<div class='layout layout--col'><span class='text--base'>Safe</span></div>`,
+      ),
+    ).not.toThrow();
+  });
+
   it("uses flex for a Column nested inside a Row", () => {
     const html = renderToMarkup(
       createElement(

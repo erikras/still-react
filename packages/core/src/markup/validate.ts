@@ -2,8 +2,12 @@ const CLASS_ATTRIBUTE = /\sclass\s*=\s*(?:"([^"]*)"|'([^']*)')/gu;
 
 export function validateFrameworkMarkup(markup: string): void {
   const classTokens = [...markup.matchAll(CLASS_ATTRIBUTE)].flatMap(
-    ([, doubleQuoted, singleQuoted]) =>
-      (doubleQuoted ?? singleQuoted ?? "").split(/\s+/u).filter(Boolean),
+    ([, ...classValues]) =>
+      classValues.flatMap((classValue) =>
+        classValue === undefined
+          ? []
+          : classValue.split(/\s+/u).filter(Boolean),
+      ),
   );
 
   if (classTokens.filter((token) => token === "layout").length > 1) {

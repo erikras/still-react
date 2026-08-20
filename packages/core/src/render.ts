@@ -11,12 +11,27 @@ import type {
   LaidOutScreenNode,
   LayoutSize,
 } from "./layout/types.js";
+import type {
+  DitherMode,
+  PngColorMode,
+} from "./raster/epaper.js";
 import { rasterizeSvgToPng } from "./raster/rasterize.js";
 import { renderWithReconciler } from "./reconciler/renderer.js";
 import { serializeSvg } from "./svg/serialize.js";
 import type { SvgFontFace, SvgRenderOptions } from "./svg/types.js";
 import { textStyleFromHostProps } from "./text/measureText.js";
 import type { FontWeight } from "./text/types.js";
+
+export interface PngRenderOptions extends SvgRenderOptions {
+  /** Output bit depth. Defaults to the 1-bit compatibility mode. */
+  colorMode?: PngColorMode;
+  /** Ordered dithering applied during final quantization. Defaults to none. */
+  dither?: DitherMode;
+  /** Integer luminance cutoff from 0 to 255 for 1-bit output. Defaults to 128. */
+  threshold?: number;
+}
+
+export type { DitherMode, PngColorMode };
 
 export function renderToTree(element: ReactElement): ScreenNode {
   return renderWithReconciler(element);
@@ -38,7 +53,7 @@ export async function renderToSvg(
 
 export async function renderToPng(
   element: ReactElement,
-  options: SvgRenderOptions = {},
+  options: PngRenderOptions = {},
 ): Promise<Buffer> {
   const scene = await renderSvgScene(element, options);
   return rasterizeSvgToPng(
@@ -46,6 +61,7 @@ export async function renderToPng(
     scene.fontFilePaths,
     scene.layout.layout.width,
     scene.layout.layout.height,
+    options,
   );
 }
 

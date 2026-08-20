@@ -15,6 +15,8 @@ describe("png", () => {
     const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
     expect(view.getUint32(16)).toBe(800);
     expect(view.getUint32(20)).toBe(480);
+    expect(view.getUint8(24)).toBe(1);
+    expect(view.getUint8(25)).toBe(0);
     expect(png.equals(blankPng)).toBe(false);
   });
 });

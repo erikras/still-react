@@ -1,11 +1,18 @@
 import { Resvg } from "@resvg/resvg-js";
 import { BUNDLED_FONT_FAMILY } from "../font.js";
+import { encodeGrayscalePng } from "./encodePng.js";
+import {
+  quantizeLuminance,
+  rgbaToLuminance,
+  type EpaperOutputOptions,
+} from "./epaper.js";
 
 export async function rasterizeSvgToPng(
   svg: string,
   fontFilePaths: string[],
   expectedWidth: number,
   expectedHeight: number,
+  options: EpaperOutputOptions = {},
 ): Promise<Buffer> {
   const renderer = new Resvg(svg, {
     background: "#ffffff",
@@ -25,5 +32,16 @@ export async function rasterizeSvgToPng(
     );
   }
 
-  return image.asPng();
+  const luminance = rgbaToLuminance(
+    image.pixels,
+    image.width,
+    image.height,
+  );
+  const quantized = quantizeLuminance(luminance, image.width, options);
+  return encodeGrayscalePng(
+    quantized.pixels,
+    image.width,
+    image.height,
+    quantized.bitDepth,
+  );
 }

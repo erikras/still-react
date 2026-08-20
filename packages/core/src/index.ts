@@ -40,6 +40,11 @@ export type {
 export type { ImageFit, ImageProps } from "./image/types.js";
 export type { FontRegistration } from "./font.js";
 export type {
+  DitherMode,
+  PngColorMode,
+  PngRenderOptions,
+} from "./render.js";
+export type {
   FontWeight,
   TextAlign,
   TextLine,

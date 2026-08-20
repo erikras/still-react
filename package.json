@@ -4,7 +4,7 @@
   "packageManager": "pnpm@9.15.9",
   "scripts": {
     "dev": "react-trmnl dev examples/starter-dashboard/Dashboard.tsx --output examples/plugin/src/full.liquid",
-    "preview": "react-trmnl render examples/starter-dashboard/Dashboard.tsx --output examples/plugin/src/full.liquid",
+    "preview": "react-trmnl render examples/starter-dashboard/Dashboard.tsx --output examples/plugin/src/full.liquid && react-trmnl render examples/starter-dashboard/HalfHorizontal.tsx --output examples/plugin/src/half_horizontal.liquid && react-trmnl render examples/starter-dashboard/HalfVertical.tsx --output examples/plugin/src/half_vertical.liquid && react-trmnl render examples/starter-dashboard/Quadrant.tsx --output examples/plugin/src/quadrant.liquid",
     "test": "vitest run",
     "typecheck": "tsc -b",
     "render": "react-trmnl render examples/starter-dashboard/Dashboard.tsx --output out/starter-dashboard.html",

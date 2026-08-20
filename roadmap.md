@@ -130,13 +130,13 @@ The compiler throws on illegal trees:
 
 ## 5. Preview and device
 
-Preview: usetrmnl/trmnlp. `react-trmnl dev` writes examples/plugin/src/full.liquid. From examples/plugin run `trmnlp serve` (gem install trmnl_preview, Ruby 3.4+) or the trmnl/trmnlp Docker image. Preview is served at localhost port 4567.
+Preview: usetrmnl/trmnlp. `react-trmnl dev` writes examples/plugin/src/full.liquid plus half_horizontal.liquid, half_vertical.liquid, and quadrant.liquid when the named starter-dashboard siblings exist. From examples/plugin run `trmnlp serve` (gem install trmnl_preview, Ruby 3.4+) or the trmnl/trmnlp Docker image. Preview is served at localhost port 4567.
 
 Device: paste the generated markup into a Private Plugin .layout template. That is the only device path.
 
 TRMNL+ only lowers the refresh floor. Same HTML, same architecture.
 
-full.liquid is generated from examples/starter-dashboard/Dashboard.tsx. Half-horizontal, half-vertical, and quadrant mashup sizes are not generated from React yet (README already says so).
+The four starter entries generate full, half-horizontal, half-vertical, and quadrant inner `.layout` templates from the same host primitives. Mashup chrome remains platform-owned and is never emitted.
 
 ---
 
@@ -166,6 +166,7 @@ Do not re-implement these. They are the live system.
 - Leftover numeric pass (30e6b77): grow/flex/shrink boolean (0/1 hatch); margin = Gap; borderRadius names+px; weight regular or bold plus 100-900. Number-only: maxLines, lineHeight, letterSpacing, top/left/right/bottom.
 - Invert (bc07920): Screen invert flips inks at serialize and emits inverse.
 - Illegal-tree compiler: refuse nested layouts, Screen not at the root, and leaking title_bar / view / mashup wrappers. Nested Row/Column stay flex.
+- Mashup sizes (this commit): named half-horizontal, half-vertical, and quadrant React entries generate the extra plugin Liquid templates; dev writes all four sizes while each render still emits one inner `.layout`.
 
 Also done in practice: render scripts write starter HTML; CLI render and dev exist; fat HTML tests live under packages/core/src/__tests__/markup.test.ts.
 
@@ -174,8 +175,6 @@ Also done in practice: render scripts write starter HTML; CLI render and dev exi
 Full unit test coverage. Serializer, every token/hatch/boolean path, invert, Image, CLI parse/render. Keep fat HTML snapshots as the source of truth.
 
 ### Later
-
-Mashup sizes. Generate half-horizontal, half-vertical, and quadrant markup from React. Same host primitives; extra Liquid files under examples/plugin/src/ (or equivalent); still one .layout per size.
 
 Title bar. A host concern that still serializes legally. Do not add a Framework TitleBar tag to the public API unless that is the cleanest emit. Once it exists, the compiler refuses a title bar inside the layout.
 

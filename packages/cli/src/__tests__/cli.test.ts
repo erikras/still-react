@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -39,6 +39,9 @@ describe("react-trmnl CLI", () => {
       await expect(readFile(outputPath, "utf8")).resolves.toContain(
         '<div class="layout layout--col',
       );
+      await expect(readdir(directory)).resolves.toEqual([
+        `dashboard.${extension}`,
+      ]);
       expect(output.stdout).toContain("Rendered Framework HTML");
       expect(output.stderr).toBe("");
     },
@@ -146,6 +149,111 @@ describe("react-trmnl CLI", () => {
       await watcher.close();
     }
   }, 20_000);
+
+  it("writes and updates named mashup siblings while watching Dashboard.tsx", async () => {
+    const directory = await temporaryDirectory();
+    const primitivesUrl = pathToFileURL(
+      join(repositoryRoot, "packages/primitives/src/index.ts"),
+    ).href;
+    const entryPath = join(directory, "Dashboard.tsx");
+    const halfHorizontalPath = join(directory, "HalfHorizontal.tsx");
+    const outputPaths = {
+      full: join(directory, "plugin/full.liquid"),
+      halfHorizontal: join(directory, "plugin/half_horizontal.liquid"),
+      halfVertical: join(directory, "plugin/half_vertical.liquid"),
+      quadrant: join(directory, "plugin/quadrant.liquid"),
+    };
+    const abortController = new AbortController();
+
+    await Promise.all([
+      writeFile(
+        entryPath,
+        standaloneDashboardSource(primitivesUrl, "Dashboard", "Full dashboard"),
+      ),
+      writeFile(
+        halfHorizontalPath,
+        nestedDashboardSource(
+          primitivesUrl,
+          "HalfHorizontal",
+          "row",
+          "column",
+          "Half horizontal",
+        ),
+      ),
+      writeFile(
+        join(directory, "HalfVertical.tsx"),
+        nestedDashboardSource(
+          primitivesUrl,
+          "HalfVertical",
+          "column",
+          "row",
+          "Half vertical",
+        ),
+      ),
+      writeFile(
+        join(directory, "Quadrant.tsx"),
+        nestedDashboardSource(
+          primitivesUrl,
+          "Quadrant",
+          "row",
+          "column",
+          "Quadrant",
+        ),
+      ),
+    ]);
+
+    const watcher = await watchEntry({
+      entryPath,
+      outputPath: outputPaths.full,
+      cwd: directory,
+      signal: abortController.signal,
+    });
+
+    try {
+      await expect(
+        Promise.all(
+          Object.values(outputPaths).map((path) => readFile(path, "utf8")),
+        ),
+      ).resolves.toEqual([
+        `<div class="layout layout--col">
+  <span class="text--base">Full dashboard</span>
+</div>\n`,
+        `<div class="layout layout--row">
+  <div class="flex flex--col">
+    <span class="text--base">Half horizontal</span>
+  </div>
+</div>\n`,
+        `<div class="layout layout--col">
+  <div class="flex flex--row">
+    <span class="text--base">Half vertical</span>
+  </div>
+</div>\n`,
+        `<div class="layout layout--row">
+  <div class="flex flex--col">
+    <span class="text--base">Quadrant</span>
+  </div>
+</div>\n`,
+      ]);
+
+      await writeFile(
+        halfHorizontalPath,
+        nestedDashboardSource(
+          primitivesUrl,
+          "HalfHorizontal",
+          "row",
+          "column",
+          "Half horizontal updated",
+        ),
+      );
+      await waitForFileText(
+        outputPaths.halfHorizontal,
+        ">Half horizontal updated</span>",
+      );
+    } finally {
+      abortController.abort();
+      await watcher.close();
+    }
+  }, 30_000);
 });
 
 async function temporaryDirectory(): Promise<string> {
@@ -187,6 +295,26 @@ function dashboardSource(primitivesUrl: string): string {
 
 function contentSource(primitivesUrl: string, text: string): string {
   return `import { Text } from ${JSON.stringify(primitivesUrl)};\nexport default function Content() { return <Text>${text}</Text>; }\n`;
+}
+
+function standaloneDashboardSource(
+  primitivesUrl: string,
+  componentName: string,
+  text: string,
+): string {
+  return `import { Screen, Text } from ${JSON.stringify(primitivesUrl)};\nexport default function ${componentName}() { return <Screen><Text>${text}</Text></Screen>; }\n`;
+}
+
+function nestedDashboardSource(
+  primitivesUrl: string,
+  componentName: string,
+  outer: "column" | "row",
+  inner: "column" | "row",
+  text: string,
+): string {
+  const outerName = outer === "row" ? "Row" : "Column";
+  const innerName = inner === "row" ? "Row" : "Column";
+  return `import { Column, Row, Screen, Text } from ${JSON.stringify(primitivesUrl)};\nexport default function ${componentName}() { return <Screen><${outerName}><${innerName}><Text>${text}</Text></${innerName}></${outerName}></Screen>; }\n`;
 }
 
 async function waitForFileText(

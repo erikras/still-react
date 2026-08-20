@@ -1,6 +1,6 @@
 import { watch, type FSWatcher } from "node:fs";
-import { mkdir, readdir, stat, writeFile } from "node:fs/promises";
-import { dirname, extname, join, relative, resolve } from "node:path";
+import { access, mkdir, readdir, stat, writeFile } from "node:fs/promises";
+import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { CliError } from "./errors.js";
 import { renderEntry } from "./renderEntry.js";
 import type { RenderedMarkup } from "./types.js";
@@ -9,6 +9,12 @@ const SOURCE_EXTENSIONS = new Set([".js", ".jsx", ".ts", ".tsx"]);
 const IGNORED_DIRECTORIES = new Set([".git", "dist", "node_modules"]);
 const DEFAULT_DEBOUNCE_MS = 75;
 const DIRECTORY_POLL_INTERVAL_MS = 250;
+const DASHBOARD_ENTRY = "Dashboard.tsx";
+const MASHUP_TARGETS = [
+  ["HalfHorizontal.tsx", "half_horizontal.liquid"],
+  ["HalfVertical.tsx", "half_vertical.liquid"],
+  ["Quadrant.tsx", "quadrant.liquid"],
+] as const;
 type WatchListener = (
   eventType: "change" | "rename",
   filename: string | null,
@@ -317,13 +323,53 @@ export async function watchEntry(
   }
 
   async function renderAndWrite(): Promise<void> {
-    const rendered = await renderEntry(entryPath, cwd);
+    const targets = await renderTargets();
+    const renders = await Promise.all(
+      targets.map(async (target) => ({
+        ...target,
+        rendered: await renderEntry(target.entryPath, cwd),
+      })),
+    );
     if (closed) {
       return;
     }
     await mkdir(dirname(outputPath), { recursive: true });
-    await writeFile(outputPath, `${rendered.markup}\n`, "utf8");
-    options.onRender?.(rendered);
+    await Promise.all(
+      renders.map(({ outputPath: targetOutputPath, rendered }) =>
+        writeFile(targetOutputPath, `${rendered.markup}\n`, "utf8"),
+      ),
+    );
+    options.onRender?.(renders[0]!.rendered);
+  }
+
+  async function renderTargets(): Promise<
+    { entryPath: string; outputPath: string }[]
+  > {
+    const targets = [{ entryPath, outputPath }];
+    if (basename(entryPath) !== DASHBOARD_ENTRY) {
+      return targets;
+    }
+
+    const mashupTargets = await Promise.all(
+      MASHUP_TARGETS.map(async ([entryBasename, outputBasename]) => {
+        const siblingEntryPath = join(entryDirectory, entryBasename);
+        try {
+          await access(siblingEntryPath);
+          return [
+            {
+              entryPath: siblingEntryPath,
+              outputPath: join(dirname(outputPath), outputBasename),
+            },
+          ];
+        } catch (error) {
+          if (!hasErrorCode(error, "ENOENT")) {
+            throw error;
+          }
+          return [];
+        }
+      }),
+    );
+    return [...targets, ...mashupTargets.flat()];
   }
 
   function close(): Promise<void> {

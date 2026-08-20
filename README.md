@@ -53,7 +53,7 @@ cd examples/plugin
 trmnlp serve
 ```
 
-Open <http://localhost:4567>. The `react-trmnl dev` watcher renders changes from `examples/starter-dashboard/Dashboard.tsx` into `examples/plugin/src/full.liquid`; `trmnlp` watches that plugin source and reloads the page.
+Open <http://localhost:4567>. The `react-trmnl dev` watcher renders changes from the starter dashboard entries into the four Liquid templates under `examples/plugin/src`; `trmnlp` watches that plugin source and reloads the page.
 
 As a Ruby-free alternative, run the preview server through Docker from `examples/plugin`:
 
@@ -66,7 +66,14 @@ docker run \
   --bind 0.0.0.0
 ```
 
-`full.liquid` is generated from `Dashboard.tsx`. The half-horizontal, half-vertical, and quadrant mashup sizes are not generated from React yet.
+All four plugin sizes are generated from named React entries using the same host primitives:
+
+- `Dashboard.tsx` -> `full.liquid`
+- `HalfHorizontal.tsx` -> `half_horizontal.liquid`
+- `HalfVertical.tsx` -> `half_vertical.liquid`
+- `Quadrant.tsx` -> `quadrant.liquid`
+
+The entries live in `examples/starter-dashboard`, and their generated templates live in `examples/plugin/src`.
 
 ## CLI
 
@@ -85,13 +92,13 @@ pnpm exec react-trmnl dev examples/starter-dashboard/Dashboard.tsx \
   --output examples/plugin/src/full.liquid
 ```
 
-The entry module must default-export a React component or React element. Output files may use `.html` or `.liquid`; both contain Framework HTML. The `dev` command requires `--output`, watches the entry file and JavaScript or TypeScript files within its directory, and keeps using a fresh render worker after each change.
+The entry module must default-export a React component or React element. Output files may use `.html` or `.liquid`; both contain Framework HTML. The `dev` command requires `--output`, watches the entry file and JavaScript or TypeScript files within its directory, and keeps using a fresh render worker after each change. When the entry is `Dashboard.tsx` and the three named mashup siblings exist, `dev` also writes `half_horizontal.liquid`, `half_vertical.liquid`, and `quadrant.liquid` beside the requested output. `render` always writes only its requested output.
 
 Convenience scripts target the included dashboards:
 
 ```bash
-pnpm dev             # watches JSX and writes examples/plugin/src/full.liquid
-pnpm preview         # one-off write to examples/plugin/src/full.liquid
+pnpm dev             # watches JSX and writes all four plugin Liquid files
+pnpm preview         # one-off write of all four plugin Liquid files
 pnpm render          # writes out/starter-dashboard.html
 pnpm render:desk     # writes out/desk-dashboard.html
 pnpm test

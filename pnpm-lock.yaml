@@ -69,6 +69,13 @@ importers:
       react:
         specifier: 19.0.0
         version: 19.0.0
+    devDependencies:
+      '@react-trmnl/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      vitest:
+        specifier: ^3.0.9
+        version: 3.2.7(@types/node@22.20.1)(tsx@4.23.12)
 
   packages/cli:
     dependencies:

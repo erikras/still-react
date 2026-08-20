@@ -4,6 +4,7 @@ import { CliError } from "../errors.js";
 import { watchEntry } from "../watchEntry.js";
 
 const mocks = vi.hoisted(() => ({
+  access: vi.fn(),
   watch: vi.fn(),
   mkdir: vi.fn(),
   readdir: vi.fn(),
@@ -18,6 +19,7 @@ vi.mock("node:fs", async (importOriginal) => ({
 }));
 vi.mock("node:fs/promises", async (importOriginal) => ({
   ...(await importOriginal<typeof import("node:fs/promises")>()),
+  access: mocks.access,
   mkdir: mocks.mkdir,
   readdir: mocks.readdir,
   stat: mocks.stat,
@@ -45,6 +47,9 @@ beforeEach(() => {
   watchRecords = [];
   installWatchers();
   mocks.readdir.mockResolvedValue([]);
+  mocks.access.mockRejectedValue(
+    Object.assign(new Error("not found"), { code: "ENOENT" }),
+  );
   mocks.stat.mockResolvedValue({ mtimeMs: 1, ctimeMs: 2, size: 3 });
   mocks.mkdir.mockResolvedValue(undefined);
   mocks.writeFile.mockResolvedValue(undefined);
@@ -328,6 +333,74 @@ describe("watchEntry", () => {
         "readdirCalls": [],
         "renderCalls": [],
         "watchCalls": [],
+        "writeCalls": [],
+      }
+    `);
+  });
+
+  it("keeps non-Dashboard entries on the requested output only", async () => {
+    mocks.access.mockResolvedValue(undefined);
+
+    const handle = await watchEntry({
+      entryPath: "/repo/src/App.tsx",
+      outputPath: "/repo/plugin/src/app.liquid",
+      cwd: "/repo",
+    });
+
+    expect({
+      accessCalls: mocks.access.mock.calls,
+      renderCalls: mocks.renderEntry.mock.calls,
+      writeCalls: mocks.writeFile.mock.calls,
+    }).toMatchInlineSnapshot(`
+      {
+        "accessCalls": [],
+        "renderCalls": [
+          [
+            "/repo/src/App.tsx",
+            "/repo",
+          ],
+        ],
+        "writeCalls": [
+          [
+            "/repo/plugin/src/app.liquid",
+            "<div>initial</div>
+      ",
+            "utf8",
+          ],
+        ],
+      }
+    `);
+    await handle.close();
+  });
+
+  it("surfaces unexpected errors while discovering mashup siblings", async () => {
+    const permissionError = Object.assign(new Error("permission denied"), {
+      code: "EACCES",
+    });
+    mocks.access.mockRejectedValueOnce(permissionError);
+
+    await expect(
+      watchEntry({
+        entryPath: "/repo/src/Dashboard.tsx",
+        outputPath: "/repo/plugin/src/full.liquid",
+      }),
+    ).rejects.toBe(permissionError);
+
+    expect({
+      renderCalls: mocks.renderEntry.mock.calls,
+      watcherCloseCalls: watchRecords.map((record) => record.close.mock.calls),
+      writeCalls: mocks.writeFile.mock.calls,
+    }).toMatchInlineSnapshot(`
+      {
+        "renderCalls": [],
+        "watcherCloseCalls": [
+          [
+            [],
+          ],
+          [
+            [],
+          ],
+        ],
         "writeCalls": [],
       }
     `);
@@ -637,7 +710,7 @@ describe("watchEntry", () => {
     mocks.renderEntry.mockImplementationOnce(() => initialRender.promise);
     const abortController = new AbortController();
     const starting = watchEntry({
-      entryPath: "/repo/src/Dashboard.tsx",
+      entryPath: "/repo/src/App.tsx",
       outputPath: "/repo/full.liquid",
       signal: abortController.signal,
     });
@@ -742,6 +815,8 @@ function deferred<T>(): {
 }
 
 async function flushPromises(): Promise<void> {
+  await Promise.resolve();
+  await Promise.resolve();
   await Promise.resolve();
   await Promise.resolve();
 }

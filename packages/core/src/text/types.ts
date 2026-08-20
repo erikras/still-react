@@ -1,3 +1,4 @@
+import type { Gray } from "../gray.js";
 import type { LayoutProps } from "../layout/types.js";
 
 export type FontWeight = 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900;
@@ -16,7 +17,7 @@ export interface TextStyle {
 }
 
 export interface TextProps extends LayoutProps, TextStyle {
-  color?: string;
+  color?: Gray;
 }
 
 export interface TextLine {

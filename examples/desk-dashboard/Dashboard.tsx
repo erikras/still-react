@@ -5,6 +5,7 @@ import {
   Row,
   Screen,
   Text,
+  type Gray,
 } from "@react-trmnl/primitives";
 import {
   mockDeskDashboardData,
@@ -15,11 +16,11 @@ import {
   type PullRequestState,
 } from "./data.js";
 
-const INK = "#111111";
-const MID = "#666666";
-const LIGHT = "#dddddd";
-const PAPER = "#ffffff";
-const WASH = "#eeeeee";
+const INK = "black";
+const MID = "dark";
+const LIGHT = "light";
+const PAPER = "white";
+const WASH = "light";
 
 export interface DashboardProps {
   data?: DeskDashboardData;
@@ -299,8 +300,8 @@ function summarizePullRequests(pullRequests: readonly PullRequest[]): string {
 
 function pullRequestStatus(state: PullRequestState): {
   label: string;
-  background: string;
-  color: string;
+  background: Gray;
+  color: Gray;
   borderWidth: number;
 } {
   switch (state) {

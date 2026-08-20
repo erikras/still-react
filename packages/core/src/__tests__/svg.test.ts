@@ -16,31 +16,34 @@ describe("Milestone 4 SVG backend", () => {
       '<rect x="0" y="0" width="120" height="80" fill="#ffffff"/>',
     );
     expect(svg).toContain(
-      '<rect x="10" y="10" width="50" height="30" rx="4" fill="#eeeeee"/>',
+      '<rect x="10" y="10" width="50" height="30" rx="4" fill="#aaaaaa"/>',
     );
     expect(svg).toContain(
-      '<rect x="11" y="11" width="48" height="28" rx="3" fill="none" stroke="#111111" stroke-width="2"/>',
+      '<rect x="11" y="11" width="48" height="28" rx="3" fill="none" stroke="#000000" stroke-width="2"/>',
     );
     expect(svg).toContain(
       '<clipPath id="clip-1" clipPathUnits="userSpaceOnUse"><rect x="10" y="10" width="50" height="30" rx="4"/></clipPath>',
     );
     expect(svg).toContain('<g clip-path="url(#clip-1)">');
     expect(svg).toContain(
-      '<rect x="50" y="20" width="20" height="10" fill="#222222"/>',
+      '<rect x="50" y="20" width="20" height="10" fill="#555555"/>',
     );
     expect(svg).toContain(
-      '<line x1="10" y1="51" x2="110" y2="51" stroke="#333333" stroke-width="2"/>',
+      '<line x1="10" y1="51" x2="110" y2="51" stroke="#000000" stroke-width="2"/>',
     );
-    expect(svg.indexOf('fill="#222222"')).toBeLessThan(
-      svg.indexOf('stroke="#111111"'),
+    expect(svg.indexOf('fill="#555555"')).toBeLessThan(
+      svg.indexOf('stroke="#000000"'),
     );
 
     const image = new Resvg(svg).render();
+    expect(pixelAt(image.pixels, image.width, 20, 25)).toEqual([
+      170, 170, 170, 255,
+    ]);
     expect(pixelAt(image.pixels, image.width, 55, 25)).toEqual([
-      34, 34, 34, 255,
+      85, 85, 85, 255,
     ]);
     expect(pixelAt(image.pixels, image.width, 59, 25)).toEqual([
-      17, 17, 17, 255,
+      0, 0, 0, 255,
     ]);
     expect(pixelAt(image.pixels, image.width, 65, 25)).toEqual([
       255, 255, 255, 255,
@@ -60,7 +63,7 @@ describe("Milestone 4 SVG backend", () => {
             weight: 700,
             lineHeight: 24,
             textAlign: "center",
-            color: "#444444",
+            color: "dark",
           },
           "A < B & C",
         ),
@@ -68,7 +71,7 @@ describe("Milestone 4 SVG backend", () => {
     );
 
     expect(svg).toContain(
-      '<text x="110" y="29.275391" text-anchor="middle" font-family="Inter" font-size="20" font-weight="700" fill="#444444" xml:space="preserve">A &lt; B &amp; C</text>',
+      '<text x="110" y="29.275391" text-anchor="middle" font-family="Inter" font-size="20" font-weight="700" fill="#555555" xml:space="preserve">A &lt; B &amp; C</text>',
     );
     expect(svg).toContain("data:font/ttf;base64,");
     expect(svg).toContain("font-weight:700");
@@ -115,6 +118,9 @@ describe("Milestone 4 SVG backend", () => {
     expect(svg).not.toMatch(/(?:href|src)=["']https?:/iu);
     expect(svg).not.toContain("display:flex");
     expect(svg).not.toContain("position:absolute");
+    expect(svg).toMatch(
+      /<text\b[^>]* fill="#000000"[^>]*>Hello TRMNL<\/text>/u,
+    );
 
     const renderer = new Resvg(svg, {
       font: { loadSystemFonts: false },
@@ -122,16 +128,18 @@ describe("Milestone 4 SVG backend", () => {
     expect(renderer.imagesToResolve()).toEqual([]);
   });
 
-  it("rejects visual values that could make output external or unstable", async () => {
+  it("rejects invalid visual values", async () => {
     await expect(
       renderToSvg(
         createElement("screen", null, createElement("box", {
           width: 10,
           height: 10,
-          background: "url(https://example.com/pixel.png)",
+          background: "#eeeeee",
         })),
       ),
-    ).rejects.toThrow("Container background cannot reference an external URL.");
+    ).rejects.toThrow(
+      "Container background must be one of black, dark, light, white.",
+    );
     await expect(
       renderToSvg(
         createElement("screen", null, createElement("divider", { thickness: 0 })),
@@ -148,13 +156,13 @@ describe("Milestone 4 SVG backend", () => {
 function visualTree(): LaidOutScreenNode {
   return {
     kind: "screen",
+    props: { background: "white" },
     layout: { x: 0, y: 0, width: 120, height: 80 },
     children: [
       {
         kind: "box",
         props: {
-          background: "#eeeeee",
-          borderColor: "#111111",
+          background: "light",
           borderWidth: 2,
           borderRadius: 4,
           overflow: "hidden",
@@ -163,7 +171,7 @@ function visualTree(): LaidOutScreenNode {
         children: [
           {
             kind: "box",
-            props: { background: "#222222" },
+            props: { background: "dark" },
             layout: { x: 50, y: 20, width: 20, height: 10 },
             children: [],
           },
@@ -171,7 +179,7 @@ function visualTree(): LaidOutScreenNode {
       },
       {
         kind: "divider",
-        props: { color: "#333333", thickness: 2 },
+        props: { thickness: 2 },
         layout: { x: 10, y: 50, width: 100, height: 2 },
       },
     ],

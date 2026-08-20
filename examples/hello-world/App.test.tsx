@@ -129,18 +129,18 @@ describe("hello-world example", () => {
   it("renders Divider and forwards SVG visual props", () => {
     function VisualComposition() {
       return (
-        <Screen background="#ffffff">
+        <Screen background="white">
           <Box
             width={100}
             height={40}
-            background="#eeeeee"
-            borderColor="#111111"
+            background="light"
+            borderColor="black"
             borderWidth={2}
             borderRadius={4}
             overflow="hidden"
           />
-          <Divider color="#333333" thickness={2} marginY={5} />
-          <Text color="#444444">Label</Text>
+          <Divider color="dark" thickness={2} marginY={5} />
+          <Text color="dark">Label</Text>
         </Screen>
       );
     }
@@ -149,15 +149,15 @@ describe("hello-world example", () => {
 
     expect(renderToTree(element)).toEqual({
       kind: "screen",
-      props: { background: "#ffffff" },
+      props: { background: "white" },
       children: [
         {
           kind: "box",
           props: {
             width: 100,
             height: 40,
-            background: "#eeeeee",
-            borderColor: "#111111",
+            background: "light",
+            borderColor: "black",
             borderWidth: 2,
             borderRadius: 4,
             overflow: "hidden",
@@ -166,12 +166,12 @@ describe("hello-world example", () => {
         },
         {
           kind: "divider",
-          props: { color: "#333333", thickness: 2, marginY: 5 },
+          props: { color: "dark", thickness: 2, marginY: 5 },
         },
         {
           kind: "text",
           text: "Label",
-          props: { color: "#444444" },
+          props: { color: "dark" },
         },
       ],
     });

@@ -143,6 +143,8 @@ runtime `imagePath` when the frame contains sensitive data.
 
 The SVG embeds each registered font family/weight used by the scene. The PNG renderer loads only those explicit font sources and does not load system fonts.
 
+Host visual colors use the four named e-paper grays: `"black"`, `"dark"`, `"light"`, and `"white"`.
+
 Render APIs without a device profile default to the 1-bit compatibility mode. The TRMNL OG profile selects its native 800×480 2-bit output; an explicit `colorMode` always wins:
 
 ```ts

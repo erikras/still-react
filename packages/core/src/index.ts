@@ -1,5 +1,6 @@
 export { assertDeviceProfile } from "./device.js";
 export type { DeviceProfile } from "./device.js";
+export type { Gray } from "./gray.js";
 export {
   renderToTree,
   renderToLayout,

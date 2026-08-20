@@ -1,4 +1,5 @@
 import { BUNDLED_FONT_FAMILY } from "../font.js";
+import type { Gray } from "../gray.js";
 import type { HostProps } from "../host/types.js";
 import { imagePropsFromHostProps } from "../image/props.js";
 import type { EmbeddedImageAssets } from "../image/types.js";
@@ -35,6 +36,13 @@ type ResolvedContainerVisuals = {
 const FONT_WEIGHTS: readonly FontWeight[] = [
   100, 200, 300, 400, 500, 600, 700, 800, 900,
 ];
+
+const GRAY_HEX: Record<Gray, string> = {
+  black: "#000000",
+  dark: "#555555",
+  light: "#aaaaaa",
+  white: "#ffffff",
+};
 
 /** Serializes a fully laid-out host tree without performing any layout in SVG. */
 export function serializeSvg(
@@ -239,11 +247,12 @@ function serializeContainerBorder(
 }
 
 function serializeText(node: LaidOutTextNode, indent: number): string[] {
+  const props = node.props ?? {};
+  const color = grayProp(props, "color", "black", "Text");
   if (node.measurement.lines.length === 0) {
     return [];
   }
 
-  const props = node.props ?? {};
   const family = stringProp(props, "family", BUNDLED_FONT_FAMILY, "Text");
   const size = numberProp(props, "size", 16, "Text", true);
   const weight = fontWeightProp(props);
@@ -261,7 +270,6 @@ function serializeText(node: LaidOutTextNode, indent: number): string[] {
     "left",
     "Text",
   ) as TextAlign;
-  const color = colorProp(props, "color", "#000000", "Text");
   const lineHeight = node.measurement.height / node.measurement.lines.length;
   const x =
     textAlign === "left"
@@ -283,11 +291,11 @@ function serializeText(node: LaidOutTextNode, indent: number): string[] {
 }
 
 function serializeDivider(node: LaidOutDividerNode, indent: number): string[] {
+  const props = node.props ?? {};
+  const color = grayProp(props, "color", "black", "Divider");
   if (node.layout.width <= 0) {
     return [];
   }
-  const props = node.props ?? {};
-  const color = colorProp(props, "color", "#000000", "Divider");
   const thickness = numberProp(
     props,
     "thickness",
@@ -312,7 +320,7 @@ function resolveContainerVisuals(
       ? isScreen
         ? defaultScreenBackground
         : undefined
-      : colorProp(values, "background", "#ffffff", "Container");
+      : grayProp(values, "background", "white", "Container");
   const borderWidth = numberProp(
     values,
     "borderWidth",
@@ -336,10 +344,10 @@ function resolveContainerVisuals(
 
   return {
     background,
-    borderColor: colorProp(
+    borderColor: grayProp(
       values,
       "borderColor",
-      "#000000",
+      "black",
       "Container",
     ),
     borderWidth,
@@ -402,17 +410,19 @@ function assertLayoutRect(layout: LayoutRect, kind: string): void {
   }
 }
 
-function colorProp(
+function grayProp(
   props: HostProps,
   name: string,
-  fallback: string,
+  fallback: Gray,
   owner: string,
 ): string {
-  const value = stringProp(props, name, fallback, owner);
-  if (/url\s*\(/iu.test(value)) {
-    throw new Error(`${owner} ${name} cannot reference an external URL.`);
+  const value = props[name] === undefined ? fallback : props[name];
+  if (typeof value !== "string" || !Object.hasOwn(GRAY_HEX, value)) {
+    throw new Error(
+      `${owner} ${name} must be one of black, dark, light, white.`,
+    );
   }
-  return value;
+  return GRAY_HEX[value as Gray];
 }
 
 function stringProp(

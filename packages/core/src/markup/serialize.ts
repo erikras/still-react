@@ -17,54 +17,17 @@ const INK_TOKENS = {
   white: "white",
 } as const satisfies Record<Ink, string>;
 
-const TEXT_SIZES = [
-  [12, "small"],
-  [16, "base"],
-  [21, "large"],
-  [26, "xlarge"],
-  [38, "xxlarge"],
-  [58, "xxxlarge"],
-  [74, "mega"],
-  [96, "giga"],
-  [128, "tera"],
-  [170, "peta"],
-] as const;
-
-const SIZE_TOKENS = [
-  [0, "0"],
-  [0.5, "0.5"],
-  [1, "1"],
-  [1.5, "1.5"],
-  [2, "2"],
-  [2.5, "2.5"],
-  [3, "3"],
-  [3.5, "3.5"],
-  [4, "4"],
-  [5, "5"],
-  [6, "6"],
-  [7, "7"],
-  [8, "8"],
-  [9, "9"],
-  [10, "10"],
-  [11, "11"],
-  [12, "12"],
-  [14, "14"],
-  [16, "16"],
-  [20, "20"],
-  [24, "24"],
-  [28, "28"],
-  [32, "32"],
-  [36, "36"],
-  [40, "40"],
-  [44, "44"],
-  [48, "48"],
-  [52, "52"],
-  [56, "56"],
-  [60, "60"],
-  [64, "64"],
-  [72, "72"],
-  [80, "80"],
-  [96, "96"],
+const TEXT_SIZE_TOKENS = [
+  "small",
+  "base",
+  "large",
+  "xlarge",
+  "xxlarge",
+  "xxxlarge",
+  "mega",
+  "giga",
+  "tera",
+  "peta",
 ] as const;
 
 const NAMED_GAP_SIZE_TOKENS = {
@@ -327,17 +290,15 @@ function paddingClasses(props: HostProps, owner: string): string[] {
       return [];
     }
     const value = props[property];
-    let token: string;
     if (isNamedGap(value)) {
-      token = NAMED_GAP_SIZE_TOKENS[value];
-    } else if (typeof value === "number" && Number.isFinite(value)) {
-      token = nearestToken(value, SIZE_TOKENS);
-    } else {
-      throw new Error(
-        `${owner} ${property} must be a named Framework gap or a finite Size token number.`,
-      );
+      return [`${prefix}--${NAMED_GAP_SIZE_TOKENS[value]}`];
     }
-    return [`${prefix}--${token}`];
+    if (isNonNegativeInteger(value)) {
+      return [`${prefix}--[${value}px]`];
+    }
+    throw new Error(
+      `${owner} ${property} must be a named Framework gap or a finite non-negative integer pixel number.`,
+    );
   });
 }
 
@@ -345,6 +306,24 @@ function isNamedGap(value: unknown): value is Exclude<Gap, number> {
   return (
     typeof value === "string" &&
     Object.hasOwn(NAMED_GAP_SIZE_TOKENS, value)
+  );
+}
+
+function isNamedTextSize(
+  value: unknown,
+): value is (typeof TEXT_SIZE_TOKENS)[number] {
+  return (
+    typeof value === "string" &&
+    (TEXT_SIZE_TOKENS as readonly string[]).includes(value)
+  );
+}
+
+function isNonNegativeInteger(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isFinite(value) &&
+    Number.isInteger(value) &&
+    value >= 0
   );
 }
 
@@ -376,18 +355,15 @@ function textSizeClass(value: unknown): string {
   if (value === undefined) {
     return "text--base";
   }
-  if (
-    typeof value === "string" &&
-    TEXT_SIZES.some(([, token]) => token === value)
-  ) {
+  if (isNamedTextSize(value)) {
     return `text--${value}`;
   }
-  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
-    throw new Error(
-      "Text size must be one of small, base, large, xlarge, xxlarge, xxxlarge, mega, giga, tera, peta, or a finite positive pixel number.",
-    );
+  if (isNonNegativeInteger(value)) {
+    return `text--[${value}px]`;
   }
-  return `text--${nearestToken(value, TEXT_SIZES)}`;
+  throw new Error(
+    "Text size must be one of small, base, large, xlarge, xxlarge, xxxlarge, mega, giga, tera, peta, or a finite non-negative integer pixel number.",
+  );
 }
 
 function inkClass(value: unknown, family: InkFamily, owner: string): string {
@@ -431,19 +407,6 @@ function screenInvert(props: HostProps): boolean {
     throw new Error("Screen invert must be a boolean.");
   }
   return value;
-}
-
-function nearestToken(
-  value: number,
-  scale: ReadonlyArray<readonly [number, string]>,
-): string {
-  let nearest = scale[0];
-  for (const entry of scale.slice(1)) {
-    if (Math.abs(entry[0] - value) < Math.abs(nearest[0] - value)) {
-      nearest = entry;
-    }
-  }
-  return nearest[1];
 }
 
 function escapeHtml(value: string): string {

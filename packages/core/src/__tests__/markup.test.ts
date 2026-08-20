@@ -111,7 +111,7 @@ describe("TRMNL Framework markup backend", () => {
     );
 
     expect(html).toBe(`<div class="layout layout--col">
-  <div class="p--8 bg--gray-70 border--h-black border--v-black">
+  <div class="p--[8px] bg--gray-70 border--h-black border--v-black">
     <span class="text--base text--gray-30">Card</span>
   </div>
 </div>`);
@@ -230,8 +230,8 @@ describe("TRMNL Framework markup backend", () => {
       ),
     );
 
-    expect(html).toBe(`<div class="layout layout--col layout--align-end layout--justify-center gap--[12px] px--10 bg--gray-30">
-  <span class="text--large text--right text--white text--bold">Status</span>
+    expect(html).toBe(`<div class="layout layout--col layout--align-end layout--justify-center gap--[12px] px--[10px] bg--gray-30">
+  <span class="text--[20px] text--right text--white text--bold">Status</span>
 </div>`);
   });
 
@@ -258,19 +258,34 @@ describe("TRMNL Framework markup backend", () => {
     },
   );
 
-  it("snaps undocumented numeric padding to documented Size tokens", () => {
+  it("emits exact pixel padding instead of snapping to Size tokens", () => {
     const html = renderToMarkup(
       createElement("screen", {
         padding: 250,
         paddingX: 22,
-        paddingY: 3.25,
-        paddingTop: 0.5,
+        paddingY: 0,
+        paddingTop: 32,
       }),
     );
 
     expect(html).toBe(
-      `<div class="layout layout--col p--96 px--20 py--3 pt--0.5"></div>`,
+      `<div class="layout layout--col p--[250px] px--[22px] py--[0px] pt--[32px]"></div>`,
     );
+  });
+
+  it("emits exact pixel text size instead of snapping to named sizes", () => {
+    const html = renderToMarkup(
+      createElement(
+        "screen",
+        null,
+        createElement("text", { size: 54 }, "Hero"),
+      ),
+    );
+
+    expect(html).toBe(`<div class="layout layout--col">
+  <span class="text--[54px]">Hero</span>
+</div>`);
+    expect(html).not.toContain("text--xxxlarge");
   });
 
   it("maps named padding values onto documented Size tokens", () => {
@@ -295,7 +310,7 @@ describe("TRMNL Framework markup backend", () => {
 </div>`);
   });
 
-  it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])(
+  it.each([-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])(
     "rejects invalid numeric text size %s",
     (size) => {
       expect(() =>
@@ -303,7 +318,18 @@ describe("TRMNL Framework markup backend", () => {
           createElement("screen", null, createElement("text", { size }, "x")),
         ),
       ).toThrow(
-        "Text size must be one of small, base, large, xlarge, xxlarge, xxxlarge, mega, giga, tera, peta, or a finite positive pixel number.",
+        "Text size must be one of small, base, large, xlarge, xxlarge, xxxlarge, mega, giga, tera, peta, or a finite non-negative integer pixel number.",
+      );
+    },
+  );
+
+  it.each([-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])(
+    "rejects invalid numeric padding %s",
+    (padding) => {
+      expect(() =>
+        renderToMarkup(createElement("screen", { padding })),
+      ).toThrow(
+        "Screen padding must be a named Framework gap or a finite non-negative integer pixel number.",
       );
     },
   );

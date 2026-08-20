@@ -119,7 +119,7 @@ becomes p--[8px].
 7. Image is a pass-through img with class image image--contain or image--cover. No loading or transforming files.
 8. ASCII. Output is 7-bit. Tests should catch regressions.
 
-The compiler (next milestone, not this commit) must throw on illegal trees:
+The compiler throws on illegal trees:
 
 - nested layouts
 - Screen not the root passed to renderToMarkup / renderToTree
@@ -145,7 +145,7 @@ full.liquid is generated from examples/starter-dashboard/Dashboard.tsx. Half-hor
 Fat HTML snapshots, not screenshot goldens. Same idea as react-html-to-markdown.
 
 - Assert the exact Framework HTML string from renderToMarkup.
-- Compiler (next) throws on illegal trees; one unit test per refusal.
+- Compiler throws on illegal trees; one unit test per refusal (`illegal-tree.test.ts`).
 - Later: full unit coverage of serializer, prop hatches, invert, Image pass-through, CLI, and the compiler.
 - No SVG snapshots, no PNG goldens, no Yoga layout tests.
 
@@ -165,21 +165,13 @@ Do not re-implement these. They are the live system.
 - Named tokens + exact-px hatch (b0ff6b5, 87f607e): token names or exact pixels. Never nearest-token snap.
 - Leftover numeric pass (30e6b77): grow/flex/shrink boolean (0/1 hatch); margin = Gap; borderRadius names+px; weight regular or bold plus 100-900. Number-only: maxLines, lineHeight, letterSpacing, top/left/right/bottom.
 - Invert (bc07920): Screen invert flips inks at serialize and emits inverse.
+- Illegal-tree compiler: refuse nested layouts, Screen not at the root, and leaking title_bar / view / mashup wrappers. Nested Row/Column stay flex.
 
 Also done in practice: render scripts write starter HTML; CLI render and dev exist; fat HTML tests live under packages/core/src/__tests__/markup.test.ts.
 
 ### Next
 
-Illegal-tree compiler. Refuse at renderToTree / renderToMarkup time:
-
-1. Nested layouts (.layout anywhere except the root).
-2. Screen not the root of the element passed in.
-3. Title bar inside the layout, if/when that API exists.
-4. Wrong-size mashup views, if/when that API exists.
-
-Acceptance: clear thrown errors; existing legal-tree HTML snapshots still pass; one unit test per refusal. Do not implement this in a docs-only commit.
-
-Full unit test coverage. Serializer, every token/hatch/boolean path, invert, Image, CLI parse/render, then the compiler. Keep fat HTML snapshots as the source of truth.
+Full unit test coverage. Serializer, every token/hatch/boolean path, invert, Image, CLI parse/render. Keep fat HTML snapshots as the source of truth.
 
 ### Later
 

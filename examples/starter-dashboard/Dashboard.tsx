@@ -24,7 +24,7 @@ export default function Dashboard() {
       <Row justify="space-between">
         <Text size={16}>Live preview enabled</Text>
         <Text size={16} weight={700}>
-          800 × 480
+          800 x 480
         </Text>
       </Row>
     </Screen>

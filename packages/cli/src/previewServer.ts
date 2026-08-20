@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { basename } from "node:path";
@@ -6,17 +7,31 @@ import type { RenderedFrame } from "./types.js";
 
 type PreviewPhase = "rendering" | "ready" | "error";
 
+export interface PreviewServerOptions {
+  /** Retry delay advertised while no cached frame is available. */
+  retryAfterSeconds?: number;
+}
+
 export class PreviewServer {
   readonly #entryLabel: string;
   readonly #server;
   #error: string | undefined;
   #frame: RenderedFrame | undefined;
   #phase: PreviewPhase = "rendering";
+  readonly #retryAfterSeconds: number;
   #renderedAt: string | undefined;
+  #lastModified: string | undefined;
   #version = 0;
 
-  constructor(entryPath: string) {
+  constructor(entryPath: string, options: PreviewServerOptions = {}) {
     this.#entryLabel = basename(entryPath);
+    this.#retryAfterSeconds = options.retryAfterSeconds ?? 1;
+    if (
+      !Number.isInteger(this.#retryAfterSeconds) ||
+      this.#retryAfterSeconds < 1
+    ) {
+      throw new Error("retryAfterSeconds must be a positive integer.");
+    }
     this.#server = createServer((request, response) =>
       this.#handleRequest(request, response),
     );
@@ -26,11 +41,15 @@ export class PreviewServer {
     this.#phase = "rendering";
   }
 
-  setFrame(frame: RenderedFrame): void {
+  setFrame(frame: RenderedFrame, renderedAt = new Date()): void {
+    if (Number.isNaN(renderedAt.getTime())) {
+      throw new Error("Frame render time must be a valid Date.");
+    }
     this.#frame = frame;
     this.#error = undefined;
     this.#phase = "ready";
-    this.#renderedAt = new Date().toISOString();
+    this.#renderedAt = renderedAt.toISOString();
+    this.#lastModified = renderedAt.toUTCString();
     this.#version += 1;
   }
 
@@ -131,15 +150,20 @@ export class PreviewServer {
         );
         return;
       case "/screen.png":
-        this.#sendFrame(response, request.method, "image/png", this.#frame?.png);
+        this.#sendFrame(request, response, "image/png", this.#frame?.png);
         return;
       case "/screen.svg":
-        this.#sendFrame(response, request.method, "image/svg+xml; charset=utf-8", this.#frame?.svg);
+        this.#sendFrame(
+          request,
+          response,
+          "image/svg+xml; charset=utf-8",
+          this.#frame?.svg,
+        );
         return;
       case "/debug.svg":
         this.#sendFrame(
+          request,
           response,
-          request.method,
           "image/svg+xml; charset=utf-8",
           this.#frame?.debugSvg,
         );
@@ -150,28 +174,89 @@ export class PreviewServer {
   }
 
   #sendFrame(
+    request: IncomingMessage,
     response: ServerResponse,
-    method: string | undefined,
     contentType: string,
     body: string | Buffer | undefined,
   ): void {
     if (body === undefined) {
       send(
         response,
-        method,
+        request.method,
         503,
         "text/plain; charset=utf-8",
         this.#error === undefined
           ? "A frame has not been rendered yet.\n"
           : `${this.#error}\n`,
-        { "Cache-Control": "no-store", "Retry-After": "1" },
+        {
+          "Cache-Control": "no-store",
+          "Retry-After": String(this.#retryAfterSeconds),
+        },
       );
       return;
     }
-    send(response, method, 200, contentType, body, {
+    const headers = frameHeaders(body, this.#lastModified);
+    if (requestIsNotModified(request, headers.ETag, headers["Last-Modified"])) {
+      sendNotModified(response, headers);
+      return;
+    }
+    send(response, request.method, 200, contentType, body, {
       "Cache-Control": "no-cache",
+      ...headers,
     });
   }
+}
+
+function frameHeaders(
+  body: string | Buffer,
+  lastModified: string | undefined,
+): Record<"ETag" | "Last-Modified", string> {
+  return {
+    ETag: `"${createHash("sha256").update(body).digest("base64url")}"`,
+    "Last-Modified": lastModified ?? new Date(0).toUTCString(),
+  };
+}
+
+function requestIsNotModified(
+  request: IncomingMessage,
+  etag: string,
+  lastModified: string,
+): boolean {
+  const ifNoneMatch = request.headers["if-none-match"];
+  if (ifNoneMatch !== undefined) {
+    return ifNoneMatch.split(",").some((candidate) => {
+      const trimmed = candidate.trim();
+      return (
+        trimmed === "*" ||
+        trimmed === etag ||
+        (trimmed.startsWith("W/") && trimmed.slice(2) === etag)
+      );
+    });
+  }
+
+  const ifModifiedSince = request.headers["if-modified-since"];
+  if (ifModifiedSince === undefined) {
+    return false;
+  }
+  const requestedTime = Date.parse(ifModifiedSince);
+  const frameTime = Date.parse(lastModified);
+  return (
+    Number.isFinite(requestedTime) &&
+    Number.isFinite(frameTime) &&
+    frameTime <= requestedTime
+  );
+}
+
+function sendNotModified(
+  response: ServerResponse,
+  headers: Readonly<Record<string, string>>,
+): void {
+  response.writeHead(304, {
+    "Cache-Control": "no-cache",
+    "X-Content-Type-Options": "nosniff",
+    ...headers,
+  });
+  response.end();
 }
 
 function send(

@@ -1,4 +1,6 @@
 import type { ReactElement } from "react";
+import { assertDeviceProfile } from "./device.js";
+import type { DeviceProfile } from "./device.js";
 import {
   BUNDLED_FONT_FAMILY,
   loadRegisteredFontAsset,
@@ -23,7 +25,7 @@ import { textStyleFromHostProps } from "./text/measureText.js";
 import type { FontWeight } from "./text/types.js";
 
 export interface PngRenderOptions extends SvgRenderOptions {
-  /** Output bit depth. Defaults to the 1-bit compatibility mode. */
+  /** Output bit depth. Defaults to the device mode, or 1-bit without a device. */
   colorMode?: PngColorMode;
   /** Ordered dithering applied during final quantization. Defaults to none. */
   dither?: DitherMode;
@@ -61,7 +63,7 @@ export async function renderToSvg(
   element: ReactElement,
   options: SvgRenderOptions = {},
 ): Promise<string> {
-  const scene = await prepareRenderScene(element);
+  const scene = await prepareRenderScene(element, options.device);
   return serializeSvg(scene.layout, scene.fontFaces, options, scene.imageAssets);
 }
 
@@ -69,11 +71,12 @@ export async function renderToPng(
   element: ReactElement,
   options: PngRenderOptions = {},
 ): Promise<Buffer> {
-  const scene = await prepareRenderScene(element);
+  const scene = await prepareRenderScene(element, options.device);
+  const resolvedOptions = resolvePngOptions(options);
   const svg = serializeSvg(
     scene.layout,
     scene.fontFaces,
-    options,
+    resolvedOptions,
     scene.imageAssets,
   );
   return rasterizeSvgToPng(
@@ -81,7 +84,7 @@ export async function renderToPng(
     scene.fontFilePaths,
     scene.layout.layout.width,
     scene.layout.layout.height,
-    options,
+    resolvedOptions,
   );
 }
 
@@ -93,11 +96,12 @@ export async function renderToArtifacts(
   element: ReactElement,
   options: PngRenderOptions = {},
 ): Promise<RenderArtifacts> {
-  const scene = await prepareRenderScene(element);
+  const scene = await prepareRenderScene(element, options.device);
+  const resolvedOptions = resolvePngOptions(options);
   const svg = serializeSvg(
     scene.layout,
     scene.fontFaces,
-    options,
+    resolvedOptions,
     scene.imageAssets,
   );
   const debugSvg = options.debug
@@ -113,7 +117,7 @@ export async function renderToArtifacts(
     scene.fontFilePaths,
     scene.layout.layout.width,
     scene.layout.layout.height,
-    options,
+    resolvedOptions,
   );
 
   return {
@@ -125,15 +129,26 @@ export async function renderToArtifacts(
   };
 }
 
-async function prepareRenderScene(element: ReactElement): Promise<{
+async function prepareRenderScene(
+  element: ReactElement,
+  device?: DeviceProfile,
+): Promise<{
   tree: ScreenNode;
   layout: LaidOutScreenNode;
   fontFaces: SvgFontFace[];
   fontFilePaths: string[];
   imageAssets: Awaited<ReturnType<typeof loadLocalImageAssets>>;
 }> {
+  if (device !== undefined) {
+    assertDeviceProfile(device);
+  }
   const tree = renderToTree(element);
-  const layout = layoutTree(tree);
+  const layout = layoutTree(
+    tree,
+    device === undefined
+      ? undefined
+      : { width: device.width, height: device.height },
+  );
   const requests = collectFontRequests(layout);
   const [fonts, imageAssets] = await Promise.all([
     Promise.all(
@@ -162,6 +177,16 @@ async function prepareRenderScene(element: ReactElement): Promise<{
     fontFaces,
     fontFilePaths,
     imageAssets,
+  };
+}
+
+function resolvePngOptions(options: PngRenderOptions): PngRenderOptions {
+  if (options.colorMode !== undefined || options.device === undefined) {
+    return options;
+  }
+  return {
+    ...options,
+    colorMode: options.device.colorMode.bits === 1 ? "1bit" : "2bit",
   };
 }
 

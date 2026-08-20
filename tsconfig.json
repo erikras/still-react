@@ -9,6 +9,9 @@
       "path": "packages/primitives"
     },
     {
+      "path": "packages/device-trmnl"
+    },
+    {
       "path": "packages/cli"
     },
     {

@@ -60,15 +60,67 @@ async function runServe(
   cwd: string,
   io: CliIo,
 ): Promise<void> {
+  const refreshIntervalSeconds = options.refreshIntervalSeconds ?? 900;
   const frame = await renderEntry(options.entryPath, options.renderOptions, cwd);
   await writeDebugArtifacts(options.artifactsDir, frame);
   writeDashboardLogs(frame, io);
 
-  const server = new PreviewServer(options.entryPath);
+  const server = new PreviewServer(options.entryPath, {
+    retryAfterSeconds: refreshIntervalSeconds,
+  });
   server.setFrame(frame);
   const port = await server.listen(options.host, options.port);
   printServerReady(options.host, port, io);
-  await waitForShutdown(async () => server.close());
+  io.stdout.write(
+    `[react-trmnl] Refresh: every ${refreshIntervalSeconds} seconds\n`,
+  );
+
+  let stopped = false;
+  let refreshTimer: NodeJS.Timeout | undefined;
+  let refreshPromise: Promise<void> | undefined;
+  const scheduleRefresh = (): void => {
+    refreshTimer = setTimeout(() => {
+      refreshPromise = refreshFrame();
+    }, refreshIntervalSeconds * 1_000);
+  };
+  const refreshFrame = async (): Promise<void> => {
+    if (stopped) {
+      return;
+    }
+    server.markRendering();
+    try {
+      const nextFrame = await renderEntry(
+        options.entryPath,
+        options.renderOptions,
+        cwd,
+      );
+      await writeDebugArtifacts(options.artifactsDir, nextFrame);
+      if (!stopped) {
+        server.setFrame(nextFrame);
+        writeDashboardLogs(nextFrame, io);
+        io.stdout.write(
+          `[react-trmnl] Refreshed ${nextFrame.layout.layout.width}×${nextFrame.layout.layout.height} in ${nextFrame.durationMs} ms\n`,
+        );
+      }
+    } catch (error) {
+      const message = formatError(error);
+      server.setError(message);
+      io.stderr.write(`${message}\n`);
+    } finally {
+      refreshPromise = undefined;
+      if (!stopped) {
+        scheduleRefresh();
+      }
+    }
+  };
+
+  scheduleRefresh();
+  await waitForShutdown(async () => {
+    stopped = true;
+    clearTimeout(refreshTimer);
+    await refreshPromise;
+    await server.close();
+  });
 }
 
 async function runDev(

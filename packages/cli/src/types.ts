@@ -1,4 +1,5 @@
 import type {
+  DeviceProfile,
   DitherMode,
   LaidOutScreenNode,
   PngColorMode,
@@ -10,6 +11,7 @@ export type OutputFormat = "png" | "svg";
 export interface CliRenderOptions {
   colorMode?: PngColorMode;
   debug?: boolean;
+  device: DeviceProfile;
   dither?: DitherMode;
   threshold?: number;
 }

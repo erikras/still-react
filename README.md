@@ -2,7 +2,7 @@
 
 Browserless React renderer for TRMNL e-paper. Turns JSX into a host tree, SVG, and an 800x480 PNG **without** `react-dom`, HTML/CSS, or a browser.
 
-**Milestone 7 is implemented.** React produces a structured host tree, Yoga calculates deterministic layout, and the result is rendered to standalone SVG and native 1-bit or 2-bit PNG. The `react-trmnl` CLI adds one-shot rendering, local preview, source watching, and a non-watching server without adding a browser to the render path.
+**Milestone 8 is implemented.** React produces a structured host tree, Yoga calculates deterministic layout, and the result is rendered to standalone SVG and native 1-bit or 2-bit PNG. The `react-trmnl` CLI adds one-shot rendering, local preview, source watching, and a cached hosted endpoint for TRMNL Alias without adding a browser to the render path.
 
 See [roadmap.md](./roadmap.md) for the full engineering spec.
 
@@ -34,7 +34,22 @@ pnpm exec react-trmnl dev examples/starter-dashboard/Dashboard.tsx
 pnpm exec react-trmnl serve examples/starter-dashboard/Dashboard.tsx
 ```
 
-`render` writes a PNG by default and infers SVG from a `.svg` output path. `dev` watches the project and rebuilds the local preview. `serve` renders once, then serves the preview and raw frame URLs without watching; use `--host` and `--port` to change its bind address.
+`render` writes a PNG by default and infers SVG from a `.svg` output path. `dev` watches the project and rebuilds the local preview. `serve` caches the latest successful frame and re-renders the dashboard every 15 minutes by default; use `--refresh`, `--host`, and `--port` to configure it.
+
+## TRMNL Alias hosting
+
+Run the starter service on an internet- or home-network-accessible host:
+
+```bash
+pnpm exec react-trmnl serve examples/starter-dashboard/Dashboard.tsx \
+  --host 0.0.0.0 \
+  --port 4317 \
+  --refresh 900
+```
+
+Give the Alias plugin the absolute `https://your-host.example/screen.png` URL. Because this service updates a stable filename, set Alias's **Enable cache?** option to **no**. Use `--color-mode 1bit` if the target OG firmware does not support 2-bit PNG.
+
+`GET /screen.png` is served entirely from the latest in-memory render cache. It includes an exact `Content-Length`, `Cache-Control: no-cache`, `ETag`, and `Last-Modified`, supports conditional requests with `304 Not Modified`, and returns `Retry-After` while no frame is ready. A failed scheduled refresh leaves the previous good frame available and exposes the error through `/status`.
 
 Every successful render also writes inspectable intermediates to `.render/`:
 
@@ -62,11 +77,14 @@ pnpm typecheck
 
 The SVG embeds each registered font family/weight used by the scene. The PNG renderer loads only those explicit font sources and does not load system fonts.
 
-PNG output defaults to the 1-bit compatibility mode. Select 2-bit grayscale or Bayer dithering at the final quantization stage with render options:
+Render APIs without a device profile default to the 1-bit compatibility mode. The TRMNL OG profile selects its native 800×480 2-bit output; an explicit `colorMode` always wins:
 
 ```ts
+import { renderToPng } from "@react-trmnl/core";
+import { trmnlOg } from "@react-trmnl/device-trmnl";
+
 await renderToPng(element, {
-  colorMode: "2bit",
+  device: trmnlOg,
   dither: "bayer",
 });
 ```
@@ -79,6 +97,7 @@ Local images are embedded into the standalone SVG and converted to grayscale. Pa
 
 - `@react-trmnl/core` — custom react-reconciler host, SVG serialize, rasterize
 - `@react-trmnl/primitives` — Screen, Box, Row, Column, Text, Image, and Divider host components
+- `@react-trmnl/device-trmnl` — 2-bit and compatibility 1-bit TRMNL OG profiles
 - `@react-trmnl/cli` — `render`, `dev`, and `serve` commands with diagnostics and local preview
 
 No react-dom and no browser.

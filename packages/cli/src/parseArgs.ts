@@ -1,9 +1,11 @@
 import { parseArgs } from "node:util";
 import { basename, extname, resolve } from "node:path";
+import { trmnlOg } from "@react-trmnl/device-trmnl";
 import type { CliRenderOptions, OutputFormat } from "./types.js";
 import { CliError } from "./errors.js";
 
 const VERSION = "0.0.0";
+const MAX_REFRESH_INTERVAL_SECONDS = Math.floor(0x7fff_ffff / 1_000);
 
 const COMMON_OPTIONS = {
   artifacts: { type: "string" },
@@ -33,6 +35,8 @@ export interface ServerCommandOptions extends BaseCommandOptions {
   command: "dev" | "serve";
   host: string;
   port: number;
+  /** Seconds between hosted data refreshes; undefined in development mode. */
+  refreshIntervalSeconds?: number;
 }
 
 export type CommandOptions = RenderCommandOptions | ServerCommandOptions;
@@ -149,6 +153,9 @@ function parseServer(
       ...COMMON_OPTIONS,
       host: { type: "string", default: "127.0.0.1" },
       port: { type: "string", short: "p", default: "4317" },
+      ...(command === "serve"
+        ? { refresh: { type: "string", default: "900" } as const }
+        : {}),
     },
   });
   if (parsed.values.help) {
@@ -165,6 +172,20 @@ function parseServer(
   if (host.length === 0) {
     throw new CliError("Host must be a non-empty hostname or IP address.");
   }
+  const refreshIntervalSeconds =
+    parsed.values.refresh === undefined
+      ? undefined
+      : Number(parsed.values.refresh);
+  if (
+    refreshIntervalSeconds !== undefined &&
+    (!Number.isInteger(refreshIntervalSeconds) ||
+      refreshIntervalSeconds < 1 ||
+      refreshIntervalSeconds > MAX_REFRESH_INTERVAL_SECONDS)
+  ) {
+    throw new CliError(
+      `Refresh interval must be a positive integer no greater than ${MAX_REFRESH_INTERVAL_SECONDS} seconds; received ${JSON.stringify(parsed.values.refresh)}.`,
+    );
+  }
 
   return {
     type: "command",
@@ -175,6 +196,9 @@ function parseServer(
       port,
       artifactsDir: artifactsDirectory(parsed.values, cwd),
       renderOptions: renderOptions(parsed.values),
+      ...(refreshIntervalSeconds === undefined
+        ? {}
+        : { refreshIntervalSeconds }),
     },
   };
 }
@@ -248,6 +272,7 @@ function renderOptions(values: {
   }
 
   return {
+    device: trmnlOg,
     ...(values["color-mode"] === undefined
       ? {}
       : { colorMode: values["color-mode"] }),
@@ -286,7 +311,7 @@ Usage:
 Commands:
   render  Write one PNG or SVG frame
   dev     Watch source files and live-update a local preview
-  serve   Render once and serve the preview and raw frame URLs
+  serve   Cache and periodically refresh a hosted TRMNL frame
 
 Run react-trmnl <command> --help for command options.`;
 }
@@ -308,6 +333,10 @@ Options:
 }
 
 function serverHelp(command: "dev" | "serve"): string {
+  const refreshOption =
+    command === "serve"
+      ? "      --refresh <seconds>   Data refresh interval (default: 900)\n"
+      : "";
   return `Usage: react-trmnl ${command} <entry> [options]
 
 Options:
@@ -317,7 +346,7 @@ Options:
       --color-mode <mode>   PNG mode: 1bit or 2bit
       --dither <mode>       PNG dithering: none or bayer
       --threshold <0-255>   1-bit luminance threshold
-      --debug               Include layout bounds in served frame
+${refreshOption}      --debug               Include layout bounds in served frame
       --artifacts <dir>     Debug artifact directory (default: .render)
       --no-artifacts        Do not write intermediate artifacts
   -h, --help                Show this help`;

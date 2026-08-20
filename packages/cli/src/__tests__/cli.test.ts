@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { mkdtemp } from "node:fs/promises";
 import { afterEach, describe, expect, it } from "vitest";
 import { runCli } from "../runCli.js";
+import { parseCliArgs } from "../parseArgs.js";
 
 const repositoryRoot = fileURLToPath(new URL("../../../../", import.meta.url));
 const dashboardPath = join(
@@ -43,9 +44,9 @@ describe("react-trmnl CLI", () => {
     );
 
     expect(exitCode, output.stderr).toBe(0);
-    expect((await readFile(outputPath)).subarray(1, 4).toString("ascii")).toBe(
-      "PNG",
-    );
+    const png = await readFile(outputPath);
+    expect(png.subarray(1, 4).toString("ascii")).toBe("PNG");
+    expect(png[24]).toBe(2);
     await expect(readFile(join(artifactsPath, "tree.json"), "utf8")).resolves.toContain(
       '"kind": "screen"',
     );
@@ -105,6 +106,34 @@ describe("react-trmnl CLI", () => {
 
     expect(exitCode).toBe(1);
     expect(output.stderr).toContain("Output path must end in .png or .svg");
+  });
+
+  it("configures hosted frame refreshes independently from dev mode", () => {
+    const parsed = parseCliArgs(
+      ["serve", dashboardPath, "--refresh", "300"],
+      repositoryRoot,
+    );
+
+    expect(parsed).toMatchObject({
+      type: "command",
+      options: {
+        command: "serve",
+        refreshIntervalSeconds: 300,
+        renderOptions: {
+          device: {
+            id: "trmnl-og",
+            width: 800,
+            height: 480,
+          },
+        },
+      },
+    });
+    expect(() =>
+      parseCliArgs(["serve", dashboardPath, "--refresh", "0"], repositoryRoot),
+    ).toThrow("Refresh interval must be a positive integer");
+    expect(() =>
+      parseCliArgs(["dev", dashboardPath, "--refresh", "300"], repositoryRoot),
+    ).toThrow("Unknown option");
   });
 });
 

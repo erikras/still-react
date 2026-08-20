@@ -16,6 +16,7 @@ import type { SvgFontFace, SvgRenderOptions } from "./types.js";
 
 type SerializationContext = {
   clipDefinitions: string[];
+  defaultScreenBackground: string;
   imageAssets: EmbeddedImageAssets;
   usesImageGrayscaleFilter: boolean;
   nextClipId: number;
@@ -45,6 +46,7 @@ export function serializeSvg(
   assertLayoutRect(root.layout, "screen");
   const context: SerializationContext = {
     clipDefinitions: [],
+    defaultScreenBackground: grayscaleColor(options.device?.background ?? 255),
     imageAssets,
     usesImageGrayscaleFilter: false,
     nextClipId: 1,
@@ -161,7 +163,11 @@ function serializeContainer(
   indent: number,
 ): string[] {
   assertLayoutRect(node.layout, node.kind);
-  const visuals = resolveContainerVisuals(node.props, node.kind === "screen");
+  const visuals = resolveContainerVisuals(
+    node.props,
+    node.kind === "screen",
+    context.defaultScreenBackground,
+  );
   const lines = serializeContainerBackground(node.layout, visuals, indent);
   const clipId =
     visuals.overflow === "hidden"
@@ -298,12 +304,13 @@ function serializeDivider(node: LaidOutDividerNode, indent: number): string[] {
 function resolveContainerVisuals(
   props: HostProps | undefined,
   isScreen: boolean,
+  defaultScreenBackground: string,
 ): ResolvedContainerVisuals {
   const values = props ?? {};
   const background =
     values.background === undefined
       ? isScreen
-        ? "#ffffff"
+        ? defaultScreenBackground
         : undefined
       : colorProp(values, "background", "#ffffff", "Container");
   const borderWidth = numberProp(
@@ -345,6 +352,11 @@ function resolveContainerVisuals(
       "Container",
     ),
   };
+}
+
+function grayscaleColor(luminance: number): string {
+  const channel = Math.round(luminance).toString(16).padStart(2, "0");
+  return `#${channel}${channel}${channel}`;
 }
 
 function serializeDebugBounds(root: LaidOutScreenNode): string[] {

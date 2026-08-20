@@ -17,9 +17,10 @@ JSX (Screen / Box / Row / Column / Text / Image / Divider)
   -> react-reconciler host tree (no DOM)
   -> renderToMarkup(element): string
   -> one Private Plugin inner `.layout` template
+  -> react-trmnl dev optionally posts it as webhook merge_variables.html
 ```
 
-`renderToMarkup` is the product. Preview is `usetrmnl/trmnlp`. The device path is paste-into-Private-Plugin. Alias is PNG-only and is not the path.
+`renderToMarkup` is the product. Preview is `usetrmnl/trmnlp`. The live device path is a Private Plugin webhook whose Full-tab Markup is `{{ html }}`; pasting the generated markup still works as a fallback. Alias is PNG-only and is not the path.
 
 One `.layout` per render. Never nested layouts. Nested `Row` / `Column` emit `flex`.
 
@@ -31,7 +32,7 @@ Do not build, restore, or "complete" any of this:
 
 - Yoga, CSS layout engines, or a local box-model solver
 - SVG or PNG backends, fontkit, harfbuzz, e-paper dithering, 1-bit/2-bit pipelines
-- Alias plugins, BYOS adapters, device HTTP push, marketplace packaging
+- Alias plugins or Alias device HTTP push, BYOS adapters, marketplace packaging
 - `react-dom`, a browser, Playwright, or any DOM in the core render path
 - Framework tags (`View`, `Layout`, `TitleBar`) as the public React API
 - Nested `.layout` roots
@@ -64,7 +65,7 @@ These are our host tags, not TRMNL Framework component names.
 
 ### CLI — `@react-trmnl/cli`
 
-`react-trmnl render` writes Framework HTML. `react-trmnl dev` watches JSX and updates the plugin Liquid file.
+`react-trmnl render` writes Framework HTML. `react-trmnl dev` watches JSX and updates the plugin Liquid file, and optionally posts the primary Full markup to a Private Plugin webhook when `TRMNL_PLUGIN_UUID` is set.
 
 The entry default-exports a React component or element. html and liquid outputs both contain Framework HTML.
 
@@ -133,7 +134,7 @@ The compiler throws on illegal trees:
 
 Preview: usetrmnl/trmnlp. `react-trmnl dev` writes examples/plugin/src/full.liquid plus half_horizontal.liquid, half_vertical.liquid, and quadrant.liquid when the named starter-dashboard siblings exist. From examples/plugin run `trmnlp serve` (gem install trmnl_preview, Ruby 3.4+) or the trmnl/trmnlp Docker image. Preview is served at localhost port 4567.
 
-Device: paste the generated markup into a Private Plugin .layout template. That is the only device path.
+Device: the Private Plugin webhook is the live path. When `TRMNL_PLUGIN_UUID` is set, `react-trmnl dev` posts the primary Full markup as `merge_variables.html` after writing the Liquid files. The plugin's Full-tab Markup is `{{ html }}`. Pasting the generated markup remains a fallback. This is not Alias, PNG, or BYOS/direct-device HTTP.
 
 TRMNL+ only lowers the refresh floor. Same HTML, same architecture.
 
@@ -169,6 +170,7 @@ Do not re-implement these. They are the live system.
 - Illegal-tree compiler: refuse nested layouts, Screen not at the root, title_bar inside the layout, and leaking view / mashup wrappers. Nested Row/Column stay flex.
 - Mashup sizes (this commit): named half-horizontal, half-vertical, and quadrant React entries generate the extra plugin Liquid templates; dev writes all four sizes while each render still emits one inner `.layout`.
 - Title bar (this commit): optional Screen title, subtitle, and titleIcon props emit legal host-owned title_bar markup as a sibling after the single layout. There is no public TitleBar tag.
+- Private Plugin webhook push (this commit): react-trmnl dev optionally posts the primary Full layout as merge_variables.html when TRMNL_PLUGIN_UUID is set, with a two-minute trailing debounce. Unset keeps local-only behavior.
 
 Also done in practice: render scripts write starter HTML; CLI render and dev exist; fat HTML tests live under packages/core/src/__tests__/markup.test.ts.
 
@@ -182,7 +184,7 @@ Liquid {{ vars }}. Only when a plugin actually needs them. Default emit remains 
 
 ### Human
 
-Paste a real screen onto the physical TRMNL via Private Plugin. Agents cannot do this.
+Enable Private Plugin Debug Logs while iterating and allow about five minutes for a physical TRMNL refresh. Pasting a real screen remains the manual fallback. Agents cannot do this.
 
 ---
 

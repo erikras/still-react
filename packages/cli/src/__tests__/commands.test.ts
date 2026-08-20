@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   mkdir: vi.fn(),
   writeFile: vi.fn(),
   renderEntry: vi.fn(),
+  createTrmnlWebhookPush: vi.fn(),
   watchEntry: vi.fn(),
 }));
 
@@ -16,12 +17,16 @@ vi.mock("node:fs/promises", async (importOriginal) => ({
   writeFile: mocks.writeFile,
 }));
 vi.mock("../renderEntry.js", () => ({ renderEntry: mocks.renderEntry }));
+vi.mock("../trmnlWebhook.js", () => ({
+  createTrmnlWebhookPush: mocks.createTrmnlWebhookPush,
+}));
 vi.mock("../watchEntry.js", () => ({ watchEntry: mocks.watchEntry }));
 
 beforeEach(() => {
   vi.resetAllMocks();
   mocks.mkdir.mockResolvedValue(undefined);
   mocks.writeFile.mockResolvedValue(undefined);
+  mocks.createTrmnlWebhookPush.mockResolvedValue(undefined);
 });
 
 describe("runCommand", () => {
@@ -140,6 +145,15 @@ describe("runCommand", () => {
   it("reports dev renders and errors, then closes on SIGINT", async () => {
     let watchOptions: WatchEntryOptions | undefined;
     const close = vi.fn(async () => undefined);
+    const webhookPush = vi.fn();
+    const webhookClose = vi.fn();
+    let writeWebhookLog: ((message: string) => void) | undefined;
+    mocks.createTrmnlWebhookPush.mockImplementation(
+      async (options: { log(message: string): void }) => {
+        writeWebhookLog = options.log;
+        return { push: webhookPush, close: webhookClose };
+      },
+    );
     mocks.watchEntry.mockImplementation(async (options: WatchEntryOptions) => {
       watchOptions = options;
       return { close };
@@ -165,6 +179,7 @@ describe("runCommand", () => {
       logs: "dev dashboard log",
       markup: "<div>ignored by command</div>",
     });
+    writeWebhookLog?.("[react-trmnl] posted to TRMNL (204)");
     watchOptions?.onError?.(
       new CliError("Could not rerender.", {
         detail: "SyntaxError: unexpected token",
@@ -188,6 +203,11 @@ describe("runCommand", () => {
             signalAborted: watchOptions.signal?.aborted,
           },
       closeCalls: close.mock.calls,
+      webhookCreateCalls: mocks.createTrmnlWebhookPush.mock.calls.map(
+        ([options]) => ({ cwd: options.cwd }),
+      ),
+      webhookPushCalls: webhookPush.mock.calls,
+      webhookCloseCalls: webhookClose.mock.calls,
       stdout: output.stdout,
       stderr: output.stderr,
     }).toMatchInlineSnapshot(`
@@ -206,6 +226,7 @@ describe("runCommand", () => {
       [react-trmnl] Then open http://localhost:4567
       [react-trmnl] Rendered Framework HTML in 13 ms
       [react-trmnl] Output: plugin/src/full.liquid
+      [react-trmnl] posted to TRMNL (204)
       ",
         "watchOptions": {
           "cwd": "/repo",
@@ -213,6 +234,19 @@ describe("runCommand", () => {
           "outputPath": "/repo/plugin/src/full.liquid",
           "signalAborted": true,
         },
+        "webhookCloseCalls": [
+          [],
+        ],
+        "webhookCreateCalls": [
+          {
+            "cwd": "/repo",
+          },
+        ],
+        "webhookPushCalls": [
+          [
+            "<div>ignored by command</div>",
+          ],
+        ],
       }
     `);
   });

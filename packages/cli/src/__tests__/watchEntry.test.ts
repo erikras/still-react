@@ -1,4 +1,5 @@
 import type { Dirent, FSWatcher } from "node:fs";
+import { basename } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CliError } from "../errors.js";
 import { watchEntry } from "../watchEntry.js";
@@ -370,6 +371,79 @@ describe("watchEntry", () => {
         ],
       }
     `);
+    await handle.close();
+  });
+
+  it("reports only the primary Full render after writing all mashup sizes", async () => {
+    mocks.access.mockResolvedValue(undefined);
+    mocks.renderEntry.mockImplementation(async (entryPath: string) =>
+      rendered(basename(entryPath)),
+    );
+    const onRender = vi.fn();
+
+    const handle = await watchEntry({
+      entryPath: "/repo/src/Dashboard.tsx",
+      outputPath: "/repo/plugin/src/full.liquid",
+      cwd: "/repo",
+      onRender,
+    });
+
+    expect({
+      renders: mocks.renderEntry.mock.calls,
+      writes: mocks.writeFile.mock.calls,
+      reportedMarkup: onRender.mock.calls.map(([value]) => value.markup),
+    }).toMatchInlineSnapshot(`
+      {
+        "renders": [
+          [
+            "/repo/src/Dashboard.tsx",
+            "/repo",
+          ],
+          [
+            "/repo/src/HalfHorizontal.tsx",
+            "/repo",
+          ],
+          [
+            "/repo/src/HalfVertical.tsx",
+            "/repo",
+          ],
+          [
+            "/repo/src/Quadrant.tsx",
+            "/repo",
+          ],
+        ],
+        "reportedMarkup": [
+          "<div>Dashboard.tsx</div>",
+        ],
+        "writes": [
+          [
+            "/repo/plugin/src/full.liquid",
+            "<div>Dashboard.tsx</div>
+      ",
+            "utf8",
+          ],
+          [
+            "/repo/plugin/src/half_horizontal.liquid",
+            "<div>HalfHorizontal.tsx</div>
+      ",
+            "utf8",
+          ],
+          [
+            "/repo/plugin/src/half_vertical.liquid",
+            "<div>HalfVertical.tsx</div>
+      ",
+            "utf8",
+          ],
+          [
+            "/repo/plugin/src/quadrant.liquid",
+            "<div>Quadrant.tsx</div>
+      ",
+            "utf8",
+          ],
+        ],
+      }
+    `);
+
     await handle.close();
   });
 

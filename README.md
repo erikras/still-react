@@ -107,6 +107,7 @@ The public primitives are `Screen`, `Box`, `Row`, `Column`, `Text`, `Image`, and
 `Image` passes its `src` through to the generated `<img>` element. The renderer does not load, embed, rasterize, or otherwise transform image files.
 
 Use `renderToTree(element)` when you need the serializable reconciler host tree and `renderToMarkup(element)` for the final Framework HTML.
+Illegal Framework trees throw during rendering instead of emitting markup the device would ignore.
 
 ## Packages
 

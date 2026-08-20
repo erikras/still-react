@@ -6,6 +6,7 @@ import type {
 import type { Gap } from "../gap.js";
 import type { Ink } from "../ink.js";
 import { isThickness } from "../thickness.js";
+import { validateFrameworkMarkup } from "./validate.js";
 
 type Direction = "row" | "col";
 type InkFamily = "bg" | "text";
@@ -99,7 +100,15 @@ export function serializeMarkup(tree: ScreenNode): string {
   }
 
   const children = unwrapped?.children ?? tree.children;
-  return serializeContainer("div", classes, children, direction, 0).join("\n");
+  const markup = serializeContainer(
+    "div",
+    classes,
+    children,
+    direction,
+    0,
+  ).join("\n");
+  validateFrameworkMarkup(markup);
+  return markup;
 }
 
 function serializeChild(

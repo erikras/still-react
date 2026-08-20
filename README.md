@@ -21,7 +21,7 @@ React JSX → react-reconciler host tree → TRMNL Framework HTML
 
 There is no DOM, browser runtime, Yoga layout pass, SVG backend, or PNG backend. MIT licensed, not necessarily maintained.
 
-See [roadmap.md](./roadmap.md) for the original engineering spec.
+See [roadmap.md](./roadmap.md) for the live engineering spec.
 
 ## Start
 

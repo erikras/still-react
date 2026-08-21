@@ -75,7 +75,7 @@ describe("hello-world example", () => {
     });
   });
 
-  it("forwards Framework layout props from the public container primitives", () => {
+  it("forwards host layout props from the public container primitives", () => {
     function LayoutComposition() {
       return (
         <Screen padding={10}>

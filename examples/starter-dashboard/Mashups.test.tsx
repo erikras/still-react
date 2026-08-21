@@ -34,8 +34,8 @@ describe("starter dashboard mashup markup", () => {
   </div>
   <div class="divider"></div>
   <div class="flex flex--col flex--center-y gap--[6px] grow">
-    <span class="text--large text--bold">Renamed the framework to Still. TRMNL is the first target.</span>
-    <span class="text--small text--gray-30">Next: Leftover seams, then still doctor and a clean-machine quickstart.</span>
+    <span class="text--large text--bold">Closed leftover Still rename seams.</span>
+    <span class="text--small text--gray-30">Next: Implement useful still doctor checks then clean-machine quickstart.</span>
   </div>
 </div>
 <div class="title_bar">
@@ -52,7 +52,7 @@ describe("starter dashboard mashup markup", () => {
   <span class="text--small text--gray-30 text--bold">NEXT</span>
   <div class="divider"></div>
   <div class="flex flex--col flex--center-y gap--[8px] grow">
-    <span class="text--large text--bold">Leftover seams, then still doctor and a clean-machine quickstart.</span>
+    <span class="text--large text--bold">Implement useful still doctor checks then clean-machine quickstart.</span>
     <span class="text--small text--gray-30">21 Aug 2026</span>
   </div>
 </div>
@@ -70,7 +70,7 @@ describe("starter dashboard mashup markup", () => {
   <span class="text--small text--bold">NOW</span>
   <div class="divider"></div>
   <div class="flex flex--col flex--center-y grow">
-    <span class="text--base text--bold">Renamed the framework to Still. TRMNL is the first target.</span>
+    <span class="text--base text--bold">Closed leftover Still rename seams.</span>
   </div>
 </div>`);
     expectLegalMashupMarkup(html);

@@ -13,7 +13,7 @@ async function main() {
   const markup = await renderToMarkup(element);
 
   await mkdir(outDir, { recursive: true });
-  await writeFile(path.join(outDir, "hello-trmnl.html"), `${markup}\n`, "utf8");
+  await writeFile(path.join(outDir, "hello-still.html"), `${markup}\n`, "utf8");
 }
 
 main().catch((err) => {

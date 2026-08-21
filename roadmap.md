@@ -76,11 +76,14 @@ Shipped commands:
 
 Still discovers `still.config.ts`, `still.config.mts`, `still.config.js`, or `still.config.mjs`. The public config names are `StillConfig`, `loadStillConfig`, and `parseStillConfig`.
 
+Completed:
+
+- [x] Audit and close leftover rename seams (21 August 2026).
+
 Next work, in order:
 
-1. Audit and close leftover rename seams.
-2. Implement useful `still doctor` checks for Node, packages, config, and environment without exposing secrets.
-3. Verify a clean-machine quickstart.
+1. Implement useful `still doctor` checks for Node, packages, config, and environment without exposing secrets.
+2. Verify a clean-machine quickstart.
 
 Do not implement extra devices while completing these steps.
 
@@ -170,7 +173,7 @@ Do not invent a second IR unless a future target cannot express itself from the 
 
 Shipped: config, dev, preview, local `trmnlp`, archive upload, build, and validate. The rename leaves `doctor` as a stub.
 
-Next: leftover seams, useful doctor checks, then a clean-machine quickstart.
+Next: useful doctor checks, then a clean-machine quickstart.
 
 ### M3 — publishable packages: later
 

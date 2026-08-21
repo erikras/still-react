@@ -110,7 +110,7 @@ describe("hello-world example", () => {
     });
   });
 
-  it("forwards text layout and typography props", () => {
+  it("forwards text layout and typography props", async () => {
     function StyledText() {
       return (
         <Screen>
@@ -129,7 +129,9 @@ describe("hello-world example", () => {
       );
     }
 
-    expect(renderToTree(createElement(StyledText)).children[0]).toEqual({
+    const tree = await renderToTree(createElement(StyledText));
+
+    expect(tree.children[0]).toEqual({
       kind: "text",
       text: "A long title",
       props: {

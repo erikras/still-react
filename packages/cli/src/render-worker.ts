@@ -30,7 +30,7 @@ async function main(): Promise<void> {
   }
 
   const startedAt = performance.now();
-  const markup = renderToMarkup(element);
+  const markup = await renderToMarkup(element);
   send(
     {
       type: "success",

@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import type { ReactNode } from "react";
 import Reconciler from "react-reconciler";
 import { LegacyRoot } from "react-reconciler/constants.js";
 import { serializeTree } from "../host/serializeTree.js";
@@ -8,7 +8,7 @@ import { hostConfig } from "./hostConfig.js";
 
 const reconciler = Reconciler(hostConfig as never) as unknown as SyncReconciler<RootContainer>;
 
-export function renderWithReconciler(element: ReactElement): ScreenNode {
+export function renderWithReconciler(element: ReactNode): ScreenNode {
   return createTreeRenderer().render(element);
 }
 
@@ -17,7 +17,7 @@ export function renderWithReconciler(element: ReactElement): ScreenNode {
  * renders. The public one-frame API uses the same path for its initial render.
  */
 export function createTreeRenderer(): {
-  render(element: ReactElement): ScreenNode;
+  render(element: ReactNode): ScreenNode;
 } {
   const rootContainer: RootContainer = { kind: "root", children: [] };
   let renderError: unknown;
@@ -38,7 +38,7 @@ export function createTreeRenderer(): {
   );
 
   return {
-    render(element: ReactElement): ScreenNode {
+    render(element: ReactNode): ScreenNode {
       renderError = undefined;
       reconciler.updateContainerSync(element, root, null, null);
       reconciler.flushSyncWork();

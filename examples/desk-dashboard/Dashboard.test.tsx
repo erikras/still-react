@@ -5,8 +5,8 @@ import Dashboard from "./Dashboard.js";
 import { mockDeskDashboardData } from "./data.js";
 
 describe("desk dashboard example", () => {
-  it("renders the calendar, pull requests, and family fixture data", () => {
-    const tree = renderToTree(
+  it("renders the calendar, pull requests, and family fixture data", async () => {
+    const tree = await renderToTree(
       createElement(Dashboard, {
         data: mockDeskDashboardData,
         now: new Date("2026-08-20T10:45:00"),
@@ -23,8 +23,8 @@ describe("desk dashboard example", () => {
     expect(text).toContain("UPDATED 10:45");
   });
 
-  it("compiles the dashboard to Framework HTML", () => {
-    const markup = renderToMarkup(
+  it("compiles the dashboard to Framework HTML", async () => {
+    const markup = await renderToMarkup(
       createElement(Dashboard, {
         data: mockDeskDashboardData,
         now: new Date("2026-08-20T10:45:00"),

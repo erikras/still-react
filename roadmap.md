@@ -68,7 +68,7 @@ These are our host tags, not TRMNL Framework component names.
 
 ### Render — `@react-trmnl/core`
 
-- `renderToMarkup(element): string` — Framework HTML; the product. Sync today.
+- `renderToMarkup(element): string | Promise<string>` — Framework HTML; async roots return a Promise while sync trees stay sync.
 - `renderToTree(element): ScreenNode` — serializable host tree for tests
 
 ### CLI — `@react-trmnl/cli`

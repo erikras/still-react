@@ -5,8 +5,8 @@ import HalfVertical from "./HalfVertical.js";
 import Quadrant from "./Quadrant.js";
 
 describe("starter dashboard mashup markup", () => {
-  it("renders the half-horizontal entry as inner Framework HTML", () => {
-    const html = renderToMarkup(<HalfHorizontal />);
+  it("renders the half-horizontal entry as inner Framework HTML", async () => {
+    const html = await renderToMarkup(<HalfHorizontal />);
 
     expect(html).toBe(`<div class="layout layout--col gap--small p--[16px] bg--white">
   <div class="flex flex--row flex--center-y flex--between">
@@ -15,8 +15,8 @@ describe("starter dashboard mashup markup", () => {
   </div>
   <div class="divider"></div>
   <div class="flex flex--col flex--center-y gap--[6px] grow">
-    <span class="text--large text--bold">Rewrote the roadmap and put this status screen on the device.</span>
-    <span class="text--small text--gray-30">Next: Async server-component fetches on each render, then the same markup upload.</span>
+    <span class="text--large text--bold">renderToMarkup awaits async Dashboard roots on each render.</span>
+    <span class="text--small text--gray-30">Next: Resolve nested async components, then exercise a real fetch.</span>
   </div>
 </div>
 <div class="title_bar">
@@ -25,14 +25,14 @@ describe("starter dashboard mashup markup", () => {
     expectLegalMashupMarkup(html);
   });
 
-  it("renders the half-vertical entry as inner Framework HTML", () => {
-    const html = renderToMarkup(<HalfVertical />);
+  it("renders the half-vertical entry as inner Framework HTML", async () => {
+    const html = await renderToMarkup(<HalfVertical />);
 
     expect(html).toBe(`<div class="layout layout--col gap--small p--[16px] bg--white">
   <span class="text--small text--gray-30 text--bold">NEXT</span>
   <div class="divider"></div>
   <div class="flex flex--col flex--center-y gap--[8px] grow">
-    <span class="text--large text--bold">Async server-component fetches on each render, then the same markup upload.</span>
+    <span class="text--large text--bold">Resolve nested async components, then exercise a real fetch.</span>
     <span class="text--small text--gray-30">21 Aug 2026</span>
   </div>
 </div>
@@ -42,14 +42,14 @@ describe("starter dashboard mashup markup", () => {
     expectLegalMashupMarkup(html);
   });
 
-  it("renders the quadrant entry as inner Framework HTML", () => {
-    const html = renderToMarkup(<Quadrant />);
+  it("renders the quadrant entry as inner Framework HTML", async () => {
+    const html = await renderToMarkup(<Quadrant />);
 
     expect(html).toBe(`<div class="layout layout--col gap--small p--[12px] bg--white">
   <span class="text--small text--bold">NOW</span>
   <div class="divider"></div>
   <div class="flex flex--col flex--center-y grow">
-    <span class="text--base text--bold">Rewrote the roadmap and put this status screen on the device.</span>
+    <span class="text--base text--bold">renderToMarkup awaits async Dashboard roots on each render.</span>
   </div>
 </div>`);
     expectLegalMashupMarkup(html);

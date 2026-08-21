@@ -17,7 +17,7 @@ afterEach(async () => {
 });
 
 describe("render worker", () => {
-  it("renders component, element, and object component default exports", async () => {
+  it("renders sync, async, element, and object component default exports", async () => {
     const results = [];
     for (const [kind, source] of [
       [
@@ -27,6 +27,10 @@ describe("render worker", () => {
       [
         "element",
         `export default React.createElement("screen", null, React.createElement("text", null, "Element export"));`,
+      ],
+      [
+        "async component",
+        `export default async function Dashboard() { const data = await Promise.resolve({ title: "ok" }); return React.createElement("screen", null, React.createElement("text", null, data.title)); }`,
       ],
       [
         "memo",
@@ -65,6 +69,19 @@ describe("render worker", () => {
             "durationMs": "<number>",
             "markup": "<div class=\"layout layout--col\">
         <span class=\"text--base\">Element export</span>
+      </div>",
+            "type": "success",
+          },
+        },
+        {
+          "exitCodes": [
+            0,
+          ],
+          "kind": "async component",
+          "response": {
+            "durationMs": "<number>",
+            "markup": "<div class=\"layout layout--col\">
+        <span class=\"text--base\">ok</span>
       </div>",
             "type": "success",
           },

@@ -10,7 +10,7 @@ const outDir = path.resolve(here, "../../out");
 
 async function main() {
   const element = createElement(App);
-  const markup = renderToMarkup(element);
+  const markup = await renderToMarkup(element);
 
   await mkdir(outDir, { recursive: true });
   await writeFile(path.join(outDir, "hello-trmnl.html"), `${markup}\n`, "utf8");

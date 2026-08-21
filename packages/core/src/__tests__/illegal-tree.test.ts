@@ -168,8 +168,8 @@ describe("legal Framework trees", () => {
     ).not.toThrow();
   });
 
-  it("uses flex for a Column nested inside a Row", () => {
-    const html = renderToMarkup(
+  it("uses flex for a Column nested inside a Row", async () => {
+    const html = await renderToMarkup(
       createElement(
         "screen",
         null,

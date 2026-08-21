@@ -18,8 +18,8 @@ describe("TRMNL Framework markup backend", () => {
 </div>`);
   });
 
-  it("emits Screen title chrome after the layout while nested containers stay flex", () => {
-    const html = renderToMarkup(
+  it("emits Screen title chrome after the layout while nested containers stay flex", async () => {
+    const html = await renderToMarkup(
       createElement(
         "screen",
         { title: "System status" },
@@ -57,8 +57,8 @@ describe("TRMNL Framework markup backend", () => {
     expect(html).not.toMatch(/class="(?:view|mashup|mashup-cell|screen)\b/gu);
   });
 
-  it("matches Framework title, instance, and adaptive icon markup", () => {
-    const html = renderToMarkup(
+  it("matches Framework title, instance, and adaptive icon markup", async () => {
+    const html = await renderToMarkup(
       createElement("screen", {
         title: "Caf\u00e9 & <Alerts>",
         subtitle: `M\u00e1laga "North"`,
@@ -153,8 +153,8 @@ describe("TRMNL Framework markup backend", () => {
 </div>`);
   });
 
-  it("uses flex for a Row nested inside a Column", () => {
-    const html = renderToMarkup(
+  it("uses flex for a Row nested inside a Column", async () => {
+    const html = await renderToMarkup(
       createElement(
         "screen",
         null,

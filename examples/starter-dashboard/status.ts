@@ -1,8 +1,8 @@
 export const projectStatus = {
   updated: "21 Aug 2026",
-  now: "Starter Dashboard fetches GitHub on each render.",
-  next: "Roadmap Next is done. Loop pauses unless Erik names more work.",
-  later: "Liquid vars only if a plugin needs TRMNL-side merge. Default is finished HTML.",
+  now: "Phase 1 OSS: defineConfig plus an immutable build artifact.",
+  next: "CLI build, validate, doctor. Cloud stays a later repo.",
+  later: "Private trmnl-cloud on Cloudflare. Typed variable nodes only if a plugin needs TRMNL-side merge.",
   shipped: [
     "JSX to Framework HTML, no PNG or SVG",
     "dev uploads compiled Liquid to the plugin",

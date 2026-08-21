@@ -1,23 +1,41 @@
-# react-trmnl — Framework HTML roadmap
+# react-trmnl — Phase 1 OSS roadmap
 
-This is the **live** engineering spec. Follow this file.
+This is the **live** engineering spec for the public `react-trmnl` repository. Follow this file.
+
+The 21 August 2026 master spec (react-trmnl + TRMNL Cloud) is the product plan. This repo is only the open-source framework. The commercial SaaS lives later in a separate private `trmnl-cloud` repository. Do not start Cloud here.
+
+OSS must stay useful with no Cloud account. Do not describe paid value as "access to React on TRMNL."
 
 The previous Yoga -> SVG -> PNG -> Alias document is obsolete. Do not reintroduce Yoga, SVG, PNG, fontkit, a rasterizer, or Alias.
 
-OSS talk-piece for a talk next year about unusual React render targets. MIT, not necessarily maintained. Snapshot pattern: erikras/react-html-to-markdown (fat HTML snapshots).
-
-The physical TRMNL OG already shows compiled JSX. Do not rebuild that path.
+MIT talk-piece and also the top-of-funnel for Cloud. Snapshot pattern: erikras/react-html-to-markdown (fat HTML snapshots).
 
 ---
 
-## 1. Goal and pipeline
+## 1. Two products, one public repo
+
+| | OSS (`react-trmnl`) | Cloud (`trmnl-cloud`, later, private) |
+| --- | --- | --- |
+| Author TSX | Yes | Uses OSS |
+| Local preview | Yes (`trmnlp`) | Hosted preview too |
+| Git push deploy | Self-buildable | Managed |
+| Hosted TRMNL endpoint | No | Yes |
+| Secrets / OAuth / teams | User infrastructure | Managed |
+
+North star for this repo: write a React dashboard, compile it locally, see it on a TRMNL device. Cloud later makes `git push` do that without operating hosting.
+
+Default Cloud platform (when we get there): Cloudflare. OSS packages stay provider-neutral. Never depend on Cloud packages from core.
+
+---
+
+## 2. Goal and pipeline
 
 Custom React host components in, TRMNL Framework 3.2 HTML out. Nothing else.
 
 ```text
 JSX (Screen / Box / Row / Column / Text / Image / Divider)
   -> react-reconciler host tree (no DOM)
-  -> renderToMarkup(element): string
+  -> renderToMarkup(element): string | Promise<string>
   -> plugin Liquid files (one .layout per size)
   -> react-trmnl dev zips examples/plugin/src
   -> POST /api/plugin_settings/$TRMNL_PLUGIN_ID/archive
@@ -30,9 +48,11 @@ One `.layout` per render. Never nested layouts. Nested `Row` / `Column` emit `fl
 
 TRMNL never calls this renderer. Something on our side wakes, renders, and pushes. The device just displays the last HTML.
 
+Phase 1 adds a second, immutable output: `react-trmnl build` writes an artifact directory plus a manifest. `dev` upload stays the live-device loop. `build` is what Cloud will consume later.
+
 ---
 
-## 2. Non-goals
+## 3. Non-goals (this repo)
 
 Do not build, restore, or "complete" any of this:
 
@@ -45,6 +65,9 @@ Do not build, restore, or "complete" any of this:
 - Nearest-token snapping for numeric sizes (numbers are exact pixels)
 - Spawning `trmnlp` to push markup (fish PATH is unreliable; the CLI posts the archive itself)
 - Using the webhook UUID as the archive plugin id (that 404s; use numeric `TRMNL_PLUGIN_ID`)
+- Private `trmnl-cloud` control plane, GitHub App, billing, sandboxes, R2, D1
+- Visual/no-code editor, marketplace, AI dashboard generation
+- Arbitrary long-running server functions as the Cloud refresh path
 
 TRMNL+ only lowers the device refresh floor. It does not change this architecture.
 
@@ -52,7 +75,9 @@ Leftover `packages/byos` and `packages/device-trmnl` trees are discarded raster/
 
 ---
 
-## 3. Public API
+## 4. Public API (keep these names)
+
+Do not rename to the master spec proposed View / Stack / Metric soup. Those may arrive later as extra primitives. The shipped host API stays.
 
 ### Host primitives — `@react-trmnl/primitives`
 
@@ -68,16 +93,24 @@ These are our host tags, not TRMNL Framework component names.
 
 ### Render — `@react-trmnl/core`
 
-- `renderToMarkup(element): string | Promise<string>` — Framework HTML; async roots return a Promise while sync trees stay sync.
-- `renderToTree(element): ScreenNode` — serializable host tree for tests
+- `renderToMarkup(element): string | Promise<string>` — Framework HTML; async trees return a Promise while sync trees stay sync.
+- `renderToTree(element): ScreenNode | Promise<ScreenNode>` — serializable host tree for tests. Unwraps a sync function root so nested async children run. Awaits AsyncFunction components anywhere in the tree.
 
 ### CLI — `@react-trmnl/cli`
 
-`react-trmnl render` writes Framework HTML. `react-trmnl dev` watches JSX, writes plugin Liquid, and when `TRMNL_PLUGIN_ID` plus `TRMNL_API_KEY` are set, zips the plugin `src` directory and POSTs it to `https://trmnl.com/api/plugin_settings/<id>/archive`. First render uploads immediately; later uploads debounce to at most once per 2 minutes. `render` never uploads.
+Shipped:
 
-Read those values from the environment or the gitignored repo-root `.env`. Never log or commit the key, the webhook UUID, or the numeric plugin id.
+- `react-trmnl render` writes Framework HTML. Never uploads.
+- `react-trmnl dev` watches JSX, writes plugin Liquid, and when `TRMNL_PLUGIN_ID` plus `TRMNL_API_KEY` are set, zips the plugin `src` directory and POSTs it to `https://trmnl.com/api/plugin_settings/<id>/archive`. First render uploads immediately; later uploads debounce to at most once per 2 minutes.
 
-The entry default-exports a React component or element. html and liquid outputs both contain Framework HTML.
+Phase 1 still needs:
+
+- `react-trmnl build` — immutable artifact directory plus manifest
+- `react-trmnl validate` — structural / device / layout checks, noninteractive, meaningful exit codes
+- `react-trmnl doctor` — Node / package / config / environment
+- `defineConfig` plus a versioned config schema (default entry `src/Dashboard.tsx` or the existing examples entry)
+
+Read `TRMNL_PLUGIN_ID` / `TRMNL_API_KEY` from the environment or the gitignored repo-root `.env`. Never log or commit the key, the webhook UUID, or the numeric plugin id. Optional `react-trmnl deploy` is Cloud-only and is not required.
 
 ### Prop conventions
 
@@ -97,29 +130,19 @@ Named Framework tokens or a number meaning exact pixels. Never snap a number to 
 
 Serializer must emit ASCII only (Liquid encoding).
 
-### Example emit
-
-A Screen wrapping a Column with a nested Row of two Texts becomes one layout
-(Column unwrapped) plus a nested flex row. Named gap="xsmall" emits gap--xsmall.
-Numeric gap={12} emits gap--[12px]. Text size="large" emits text--large; default
-text is text--base.
-
-Named padding/margin tokens map to Framework numeric size classes
-(none=0, xsmall=1, small=2, base=3, medium=4, large=5, xlarge=8, xxlarge=10),
-e.g. padding="small" becomes p--2. Numeric padding stays exact: padding={8}
-becomes p--[8px].
-
 ### Packages
 
-- @react-trmnl/core: reconciler host tree and Framework HTML serializer
-- @react-trmnl/primitives: Screen, Box, Row, Column, Text, Image, Divider
-- @react-trmnl/cli: HTML-only render and dev commands
+- `@react-trmnl/core`: reconciler host tree and Framework HTML serializer
+- `@react-trmnl/primitives`: Screen, Box, Row, Column, Text, Image, Divider
+- `@react-trmnl/cli`: render, dev, and (Phase 1) build / validate / doctor
 - examples/*: JSX dashboards that compile to Framework HTML
 - examples/starter-dashboard/status.ts: source of truth for the device status screen
 
+Later OSS packages from the master spec (compiler, testing, config, eslint-plugin) can split out when the code earns it. Do not reshuffle packages just to match the spec tree.
+
 ---
 
-## 4. Framework emit rules
+## 5. Framework emit rules
 
 1. One layout. Content is always a single div with class layout plus layout--row or layout--col. Never a second .layout.
 2. Unwrap the first Row/Column. A lone top-level Row or Column under Screen becomes the layout direction. Deeper Row/Column become flex flex--row or flex flex--col.
@@ -140,7 +163,7 @@ The compiler throws on illegal trees:
 
 ---
 
-## 5. Preview and device
+## 6. Preview and device
 
 Preview: usetrmnl/trmnlp. `react-trmnl dev` writes examples/plugin/src/full.liquid plus half_horizontal.liquid, half_vertical.liquid, and quadrant.liquid when the named starter-dashboard siblings exist. From examples/plugin run `trmnlp serve` (gem install trmnl_preview, Ruby 3.4+) or the trmnl/trmnlp Docker image. Preview is served at localhost port 4567.
 
@@ -152,22 +175,60 @@ TRMNL+ only lowers the refresh floor (about 5 minutes). Same HTML, same architec
 
 The four starter entries generate full, half-horizontal, half-vertical, and quadrant inner `.layout` templates from the same host primitives. Mashup chrome remains platform-owned and is never emitted.
 
-The device status screen reads `examples/starter-dashboard/status.ts`. When current work changes, update that file (and the dashboard if the layout needs it) so the e-ink stays honest.
+The device status screen reads `examples/starter-dashboard/status.ts`. When current work changes, update that file so the e-ink stays honest.
 
 ---
 
-## 6. Testing
+## 7. Testing
 
 Fat HTML snapshots, not screenshot goldens. Same idea as react-html-to-markdown.
 
 - Assert the exact Framework HTML string from renderToMarkup.
 - Compiler throws on illegal trees; one unit test per refusal (`illegal-tree.test.ts`).
-- Unit coverage of serializer, prop hatches, invert, Image, CLI, compiler, and archive upload is already at 100%. Keep it there.
+- Unit coverage of serializer, prop hatches, invert, Image, CLI, compiler, archive upload, and async walk is at 100%. Keep it there.
 - No SVG snapshots, no PNG goldens, no Yoga layout tests.
+- Build artifacts must be deterministic for identical source, lockfile, config, and toolchain.
 
 ---
 
-## 7. Milestones
+## 8. Milestones
+
+Master spec phases. Only Phase 1 is in scope for this loop.
+
+### M0 Contract spike — done
+
+One TSX screen renders through the real TRMNL path. Physical OG has shown compiled JSX. Do not rebuild that path.
+
+### Phase 1 / M1 Core IR — mostly done
+
+Stable primitives + serializer + fixtures. 20+ golden tests (far more than 20). Host tree is the IR for now. Do not invent a second IR unless build needs a manifest that the host tree cannot express.
+
+### Phase 1 / M2 CLI dev loop - in progress
+
+Shipped: dev, render, local trmnlp preview, archive upload.
+
+Next (work these in order):
+
+1. defineConfig plus a versioned config schema (entry, layouts, refresh hint). Happy path stays tiny.
+2. react-trmnl build writes an immutable artifact directory and a manifest.json (schemaVersion, frameworkVersion, commitSha, layouts, assets, runtimeVariables, createdAt).
+3. react-trmnl validate: same illegal-tree / layout checks, CI-friendly exit codes.
+4. react-trmnl doctor: Node, packages, config, env (never print secrets).
+5. README quickstart that works from a clean machine.
+### Phase 1 / M3 Publishable packages
+
+Ship three polished examples, public packages, and docs that are not a Cloud sales funnel.
+
+### Phase 2 later in this repo
+
+Extra primitives only when a real screen needs them. Testing helpers. Changesets.
+
+Typed variable.number nodes only if a plugin needs TRMNL-side merge. Default emit remains finished Framework HTML.
+
+### Phase 3+ other private repo
+
+trmnl-cloud on Cloudflare. Do not scaffold it from this repo.
+
+Async fetch during renderToMarkup stays OSS / talk. Cloud refresh prefers cached artifacts.
 
 ### Done — already on origin/main
 
@@ -186,16 +247,8 @@ Do not re-implement these. They are the live system.
 - Title bar (0c8d824): optional Screen title, subtitle, and titleIcon as a sibling after the single layout.
 - 100% unit coverage (6927271 and follow-ups).
 - Archive upload from `dev` (9a3dc8e): zip plugin src, POST archive, no paste. Plugin stays webhook (9482969). Physical OG has shown this markup.
-- Nested async components (25fbf3c): resolve async function children inside Screen/Column before markup. Sync trees stay sync.
-- Starter Dashboard fetch example: nested async GitHub public JSON (stars / pushed_at) on each render, timeout fallback, same archive upload.
-
-### Next
-
-Queue is empty pending Erik. Do not start Liquid vars; they stay Later.
-
-### Later
-
-Liquid `{{ vars }}` only if a plugin actually needs TRMNL-side merge without a re-render from us. Default emit remains finished Framework HTML.
+- Nested async components (2dffef1 / 25fbf3c): resolve async function children inside Screen/Column before markup. Sync trees stay sync.
+- Starter Dashboard fetch example (4235ff0): nested async GitHub public JSON (stars / pushed_at) on each render, timeout fallback, same archive upload.
 
 ### Human
 
@@ -203,7 +256,7 @@ Force Refresh (or wait the plugin interval) after an upload. If the plugin degra
 
 ---
 
-## 8. How agents work this repo
+## 9. How agents work this repo
 
 - After each completed slice: commit and push to origin/main. Do not leave a finished slice unpushed.
 - Do not launch Cursor cloud agents.
@@ -211,3 +264,5 @@ Force Refresh (or wait the plugin interval) after an upload. If the plugin degra
 - Never commit .agent/, out/, node_modules, dist, .render, `.env`, secrets, or generated watcher output (examples/plugin/src/*.liquid) unless the slice is specifically about those templates.
 - When the current task changes, update `examples/starter-dashboard/status.ts` so the device status screen stays true.
 - Follow this file. Ignore any cached Yoga / SVG / PNG / Alias plan.
+- Do not start trmnl-cloud from this repo.
+- One slice at a time. First defineConfig, then build plus manifest, then validate, then doctor.

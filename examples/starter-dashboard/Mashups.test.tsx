@@ -15,8 +15,8 @@ describe("starter dashboard mashup markup", () => {
   </div>
   <div class="divider"></div>
   <div class="flex flex--col flex--center-y gap--[6px] grow">
-    <span class="text--large text--bold">renderToMarkup awaits async Dashboard roots on each render.</span>
-    <span class="text--small text--gray-30">Next: Resolve nested async components, then exercise a real fetch.</span>
+    <span class="text--large text--bold">Nested async components resolve inside Screen/Column before markup.</span>
+    <span class="text--small text--gray-30">Next: Exercise a real fetch in the starter Dashboard, then the same archive upload.</span>
   </div>
 </div>
 <div class="title_bar">
@@ -32,7 +32,7 @@ describe("starter dashboard mashup markup", () => {
   <span class="text--small text--gray-30 text--bold">NEXT</span>
   <div class="divider"></div>
   <div class="flex flex--col flex--center-y gap--[8px] grow">
-    <span class="text--large text--bold">Resolve nested async components, then exercise a real fetch.</span>
+    <span class="text--large text--bold">Exercise a real fetch in the starter Dashboard, then the same archive upload.</span>
     <span class="text--small text--gray-30">21 Aug 2026</span>
   </div>
 </div>
@@ -49,7 +49,7 @@ describe("starter dashboard mashup markup", () => {
   <span class="text--small text--bold">NOW</span>
   <div class="divider"></div>
   <div class="flex flex--col flex--center-y grow">
-    <span class="text--base text--bold">renderToMarkup awaits async Dashboard roots on each render.</span>
+    <span class="text--base text--bold">Nested async components resolve inside Screen/Column before markup.</span>
   </div>
 </div>`);
     expectLegalMashupMarkup(html);

@@ -10,6 +10,7 @@ import type {
 } from "./parseArgs.js";
 import { renderEntry } from "./renderEntry.js";
 import { createTrmnlMarkupPush } from "./trmnlMarkupPush.js";
+import { validateProject } from "./validate.js";
 import { watchEntry, type EntryWatchHandle } from "./watchEntry.js";
 
 export interface CliIo {
@@ -28,6 +29,11 @@ export async function runCommand(
   }
   if (options.command === "dev") {
     await runDevCommand(options, cwd, io);
+    return;
+  }
+  if (options.command === "validate") {
+    const result = await validateProject({ cwd });
+    io.stdout.write(`[react-trmnl] Validated ${result.layouts.join(", ")}.\n`);
     return;
   }
   await runRenderCommand(options, cwd, io);

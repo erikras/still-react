@@ -31,12 +31,12 @@ describe("starter dashboard GitHub fetch", () => {
   <div class="flex flex--row gap--large grow">
     <div class="flex flex--col gap--small grow">
       <span class="text--small text--gray-30 text--bold">NOW</span>
-      <span class="text--xlarge text--bold">build writes an immutable artifact directory plus manifest.json.</span>
+      <span class="text--xlarge text--bold">validate runs structural / device / layout checks with CI exit codes.</span>
     </div>
     <div class="divider--v"></div>
     <div class="flex flex--col gap--small grow">
       <span class="text--small text--gray-30 text--bold">NEXT</span>
-      <span class="text--xlarge text--bold">react-trmnl validate: structural / device / layout checks.</span>
+      <span class="text--xlarge text--bold">react-trmnl doctor: Node / packages / config / env.</span>
     </div>
   </div>
   <div class="divider"></div>
@@ -72,9 +72,11 @@ describe("starter dashboard GitHub fetch", () => {
 
     const html = await renderToMarkup(<Dashboard />);
 
-    expect(html).toContain("build writes an immutable artifact directory plus manifest.json.");
     expect(html).toContain(
-      "react-trmnl validate: structural / device / layout checks.",
+      "validate runs structural / device / layout checks with CI exit codes.",
+    );
+    expect(html).toContain(
+      "react-trmnl doctor: Node / packages / config / env.",
     );
     expect(html).toContain("github: offline");
     expect(html).toContain("PROJECT STATUS");

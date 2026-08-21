@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   writeFile: vi.fn(),
   renderEntry: vi.fn(),
   createTrmnlMarkupPush: vi.fn(),
+  validateProject: vi.fn(),
   watchEntry: vi.fn(),
 }));
 
@@ -22,6 +23,7 @@ vi.mock("../renderEntry.js", () => ({ renderEntry: mocks.renderEntry }));
 vi.mock("../trmnlMarkupPush.js", () => ({
   createTrmnlMarkupPush: mocks.createTrmnlMarkupPush,
 }));
+vi.mock("../validate.js", () => ({ validateProject: mocks.validateProject }));
 vi.mock("../watchEntry.js", () => ({ watchEntry: mocks.watchEntry }));
 
 beforeEach(() => {
@@ -30,6 +32,9 @@ beforeEach(() => {
   mocks.writeFile.mockResolvedValue(undefined);
   mocks.buildArtifact.mockResolvedValue({});
   mocks.createTrmnlMarkupPush.mockResolvedValue(undefined);
+  mocks.validateProject.mockResolvedValue({
+    layouts: ["full", "half-horizontal", "half-vertical", "quadrant"],
+  });
 });
 
 describe("runCommand", () => {
@@ -81,6 +86,39 @@ describe("runCommand", () => {
       "[react-trmnl] Wrote artifact to .
       [react-trmnl] Manifest: manifest.json
       "
+    `);
+  });
+
+  it("validates locally without writing, watching, or uploading", async () => {
+    const output = captureOutput();
+
+    await runCommand({ command: "validate" }, "/repo", output.io);
+
+    expect({
+      validateCalls: mocks.validateProject.mock.calls,
+      mkdirCalls: mocks.mkdir.mock.calls,
+      writeCalls: mocks.writeFile.mock.calls,
+      markupPushCreateCalls: mocks.createTrmnlMarkupPush.mock.calls,
+      watchCalls: mocks.watchEntry.mock.calls,
+      stdout: output.stdout,
+      stderr: output.stderr,
+    }).toMatchInlineSnapshot(`
+      {
+        "markupPushCreateCalls": [],
+        "mkdirCalls": [],
+        "stderr": "",
+        "stdout": "[react-trmnl] Validated full, half-horizontal, half-vertical, quadrant.
+      ",
+        "validateCalls": [
+          [
+            {
+              "cwd": "/repo",
+            },
+          ],
+        ],
+        "watchCalls": [],
+        "writeCalls": [],
+      }
     `);
   });
 

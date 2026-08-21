@@ -21,10 +21,15 @@ export interface BuildCommandOptions {
   outputPath: string;
 }
 
+export interface ValidateCommandOptions {
+  command: "validate";
+}
+
 export type CommandOptions =
   | BuildCommandOptions
   | DevCommandOptions
-  | RenderCommandOptions;
+  | RenderCommandOptions
+  | ValidateCommandOptions;
 
 export type ParseResult =
   | { type: "command"; options: CommandOptions }
@@ -41,7 +46,12 @@ export function parseCliArgs(
   if (command === "--version" || command === "-V") {
     return { type: "message", message: CLI_VERSION };
   }
-  if (command !== "render" && command !== "dev" && command !== "build") {
+  if (
+    command !== "render" &&
+    command !== "dev" &&
+    command !== "build" &&
+    command !== "validate"
+  ) {
     throw new CliError(`Unknown command ${JSON.stringify(command)}.`, {
       hint: "Run react-trmnl --help to list the available commands.",
     });
@@ -51,9 +61,12 @@ export function parseCliArgs(
     if (command === "render") {
       return parseRender(commandArgs, cwd);
     }
-    return command === "dev"
-      ? parseDev(commandArgs, cwd)
-      : parseBuild(commandArgs, cwd);
+    if (command === "dev") {
+      return parseDev(commandArgs, cwd);
+    }
+    return command === "build"
+      ? parseBuild(commandArgs, cwd)
+      : parseValidate(commandArgs);
   } catch (error) {
     if (error instanceof CliError) {
       throw error;
@@ -63,6 +76,27 @@ export function parseCliArgs(
       { hint: `Run react-trmnl ${command} --help for usage.` },
     );
   }
+}
+
+function parseValidate(args: readonly string[]): ParseResult {
+  const parsed = parseArgs({
+    args,
+    allowPositionals: true,
+    strict: true,
+    options: {
+      help: { type: "boolean", short: "h", default: false },
+    },
+  });
+  if (parsed.positionals.length > 0) {
+    throw new CliError("The validate command does not accept an entry argument.", {
+      hint: "Validate reads defineConfig or its defaults, not a CLI entry.",
+    });
+  }
+  if (parsed.values.help) {
+    return { type: "message", message: validateHelp() };
+  }
+
+  return { type: "command", options: { command: "validate" } };
 }
 
 function parseBuild(args: readonly string[], cwd: string): ParseResult {
@@ -207,11 +241,13 @@ Usage:
   react-trmnl render <entry> [options]
   react-trmnl dev <entry> --output <path>
   react-trmnl build [options]
+  react-trmnl validate
 
 Commands:
   render  Print Framework HTML or write it to a .html or .liquid file
   dev     Render Framework HTML and update it when source files change
   build   Write an immutable artifact directory plus manifest.json
+  validate  Check config schema and configured layouts without writing or uploading
 
 Run react-trmnl <command> --help for command options.`;
 }
@@ -224,6 +260,15 @@ Options:
   -h, --help          Show this help
 
 Build reads defineConfig or its defaults and never uploads to TRMNL.`;
+}
+
+function validateHelp(): string {
+  return `Usage: react-trmnl validate
+
+Options:
+  -h, --help  Show this help
+
+Validate reads defineConfig or its defaults, checks config schema and illegal trees, and never uploads to TRMNL.`;
 }
 
 function renderHelp(): string {

@@ -103,13 +103,14 @@ describe("react-trmnl CLI", () => {
     }
   });
 
-  it("lists dev in help and requires its output path", async () => {
+  it("lists all commands in help and requires the dev output path", async () => {
     const help = captureOutput();
     const helpExitCode = await runCli(["--help"], repositoryRoot, help.io);
     expect(helpExitCode).toBe(0);
     expect(help.stdout).toContain("react-trmnl render <entry>");
     expect(help.stdout).toContain("react-trmnl dev <entry> --output <path>");
     expect(help.stdout).toContain("react-trmnl build [options]");
+    expect(help.stdout).toContain("react-trmnl validate");
 
     const output = captureOutput();
 

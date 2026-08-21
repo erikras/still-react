@@ -15,3 +15,8 @@ export {
   type ReactTrmnlLayouts,
   type ResolvedReactTrmnlConfig,
 } from "./config.js";
+export {
+  validateProject,
+  type ValidateProjectOptions,
+  type ValidateProjectResult,
+} from "./validate.js";

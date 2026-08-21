@@ -23,11 +23,13 @@ describe("parseCliArgs", () => {
         react-trmnl render <entry> [options]
         react-trmnl dev <entry> --output <path>
         react-trmnl build [options]
+        react-trmnl validate
 
       Commands:
         render  Print Framework HTML or write it to a .html or .liquid file
         dev     Render Framework HTML and update it when source files change
         build   Write an immutable artifact directory plus manifest.json
+        validate  Check config schema and configured layouts without writing or uploading
 
       Run react-trmnl <command> --help for command options.",
           "type": "message",
@@ -41,11 +43,13 @@ describe("parseCliArgs", () => {
         react-trmnl render <entry> [options]
         react-trmnl dev <entry> --output <path>
         react-trmnl build [options]
+        react-trmnl validate
 
       Commands:
         render  Print Framework HTML or write it to a .html or .liquid file
         dev     Render Framework HTML and update it when source files change
         build   Write an immutable artifact directory plus manifest.json
+        validate  Check config schema and configured layouts without writing or uploading
 
       Run react-trmnl <command> --help for command options.",
           "type": "message",
@@ -63,11 +67,13 @@ describe("parseCliArgs", () => {
         react-trmnl render <entry> [options]
         react-trmnl dev <entry> --output <path>
         react-trmnl build [options]
+        react-trmnl validate
 
       Commands:
         render  Print Framework HTML or write it to a .html or .liquid file
         dev     Render Framework HTML and update it when source files change
         build   Write an immutable artifact directory plus manifest.json
+        validate  Check config schema and configured layouts without writing or uploading
 
       Run react-trmnl <command> --help for command options.",
           "type": "message",
@@ -80,7 +86,7 @@ describe("parseCliArgs", () => {
     `);
   });
 
-  it("documents render, dev, and build help", () => {
+  it("documents render, dev, build, and validate help", () => {
     expect({
       build: parseCliArgs(["build", "--help"], cwd),
       buildShort: parseCliArgs(["build", "-h"], cwd),
@@ -88,6 +94,8 @@ describe("parseCliArgs", () => {
       renderShort: parseCliArgs(["render", "-h"], cwd),
       dev: parseCliArgs(["dev", "--help"], cwd),
       devShort: parseCliArgs(["dev", "-h"], cwd),
+      validate: parseCliArgs(["validate", "--help"], cwd),
+      validateShort: parseCliArgs(["validate", "-h"], cwd),
     }).toMatchInlineSnapshot(`
       {
         "build": {
@@ -150,11 +158,29 @@ describe("parseCliArgs", () => {
       Without --output, the generated HTML is written to stdout.",
           "type": "message",
         },
+        "validate": {
+          "message": "Usage: react-trmnl validate
+
+      Options:
+        -h, --help  Show this help
+
+      Validate reads defineConfig or its defaults, checks config schema and illegal trees, and never uploads to TRMNL.",
+          "type": "message",
+        },
+        "validateShort": {
+          "message": "Usage: react-trmnl validate
+
+      Options:
+        -h, --help  Show this help
+
+      Validate reads defineConfig or its defaults, checks config schema and illegal trees, and never uploads to TRMNL.",
+          "type": "message",
+        },
       }
     `);
   });
 
-  it("resolves render, dev, and build paths without changing command shapes", () => {
+  it("resolves command paths without changing command shapes", () => {
     expect({
       buildDefault: parseCliArgs(["build"], cwd),
       buildCustom: parseCliArgs(["build", "-o", "artifacts/release"], cwd),
@@ -171,6 +197,7 @@ describe("parseCliArgs", () => {
         ["dev", "src/Dashboard.tsx", "--output", "plugin/full.liquid"],
         cwd,
       ),
+      validate: parseCliArgs(["validate"], cwd),
     }).toMatchInlineSnapshot(`
       {
         "buildCustom": {
@@ -218,6 +245,12 @@ describe("parseCliArgs", () => {
           },
           "type": "command",
         },
+        "validate": {
+          "options": {
+            "command": "validate",
+          },
+          "type": "command",
+        },
       }
     `);
   });
@@ -235,6 +268,10 @@ describe("parseCliArgs", () => {
       captureError(["build", "Dashboard.tsx"]),
       captureError(["build", "--output", "   "]),
       captureError(["build", "--unknown"]),
+      captureError(["validate", "Dashboard.tsx"]),
+      captureError(["validate", "Dashboard.tsx", "--help"]),
+      captureError(["validate", "--output", "dist"]),
+      captureError(["validate", "--unknown"]),
     ]).toMatchInlineSnapshot(`
       [
         {
@@ -289,6 +326,26 @@ describe("parseCliArgs", () => {
         },
         {
           "hint": "Run react-trmnl build --help for usage.",
+          "message": "Unknown option '--unknown'",
+          "name": "CliError",
+        },
+        {
+          "hint": "Validate reads defineConfig or its defaults, not a CLI entry.",
+          "message": "The validate command does not accept an entry argument.",
+          "name": "CliError",
+        },
+        {
+          "hint": "Validate reads defineConfig or its defaults, not a CLI entry.",
+          "message": "The validate command does not accept an entry argument.",
+          "name": "CliError",
+        },
+        {
+          "hint": "Run react-trmnl validate --help for usage.",
+          "message": "Unknown option '--output'",
+          "name": "CliError",
+        },
+        {
+          "hint": "Run react-trmnl validate --help for usage.",
           "message": "Unknown option '--unknown'",
           "name": "CliError",
         },

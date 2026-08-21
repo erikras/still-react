@@ -1,7 +1,7 @@
 export const projectStatus = {
   updated: "21 Aug 2026",
-  now: "Consumer docs for @still packages.",
-  next: "Pack/CI dry-run, then Erik org+publish.",
+  now: "Pack CI for @still packages.",
+  next: "Erik creates @still org and publishes.",
   later: "Still Cloud stays a later private repo; scoped registry upload waits on Erik.",
   shipped: [
     "JSX to Framework HTML, no PNG or SVG",

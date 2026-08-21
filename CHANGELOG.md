@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - Added `still doctor` environment checks.
 - Added a clean-machine quickstart.
 - Added consumer installation documentation, package READMEs, and this changelog.
+- Added GitHub Actions CI that typechecks, tests, and packs the four `@still` packages without a registry upload.
 
 ### Changed
 

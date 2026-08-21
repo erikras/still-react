@@ -31,12 +31,12 @@ describe("starter dashboard GitHub fetch", () => {
   <div class="flex flex--row gap--large grow">
     <div class="flex flex--col gap--small grow">
       <span class="text--small text--gray-30 text--bold">NOW</span>
-      <span class="text--xlarge text--bold">Consumer docs for @still packages.</span>
+      <span class="text--xlarge text--bold">Pack CI for @still packages.</span>
     </div>
     <div class="divider--v"></div>
     <div class="flex flex--col gap--small grow">
       <span class="text--small text--gray-30 text--bold">NEXT</span>
-      <span class="text--xlarge text--bold">Pack/CI dry-run, then Erik org+publish.</span>
+      <span class="text--xlarge text--bold">Erik creates @still org and publishes.</span>
     </div>
   </div>
   <div class="divider"></div>
@@ -73,10 +73,10 @@ describe("starter dashboard GitHub fetch", () => {
     const html = await renderToMarkup(<Dashboard />);
 
     expect(html).toContain(
-      "Consumer docs for @still packages.",
+      "Pack CI for @still packages.",
     );
     expect(html).toContain(
-      "Pack/CI dry-run, then Erik org+publish.",
+      "Erik creates @still org and publishes.",
     );
     expect(html).toContain("github: offline");
     expect(html).toContain("PROJECT STATUS");

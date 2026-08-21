@@ -81,14 +81,16 @@ Completed:
 - [x] Audit and close leftover rename seams (21 August 2026).
 - [x] Implement useful `still doctor` checks (21 August 2026).
 - [x] Verify a clean-machine quickstart (21 August 2026).
+- [x] Add CI that typechecks, tests, builds, and packs (21 August 2026).
 
 Next work:
 
-Current: consumer docs / package READMEs / changelog.
+Consumer docs, package READMEs, the changelog, and pack CI are complete. The only
+remaining M3 work is for Erik to create the `@still` registry organization and
+publish. Agents cannot do that, so the keep-working loop should pause.
 
-Next after this: CI that typechecks, tests, and packs. A release workflow may be a
-later slice. Scoped registry upload waits on Erik. Never add a workflow that
-publishes without a token Erik adds.
+Do not add a release workflow or registry credentials. Registry upload waits on
+Erik.
 
 ---
 
@@ -179,9 +181,10 @@ doctor, and a clean-machine quickstart verified with an empty dependency store.
 
 ### M3 — publishable packages: in progress
 
-The packages are already packable. This slice is consumer docs / package READMEs /
-changelog; next is pack CI. Do not upload to the scoped registry until Erik starts
-that work.
+Publishable-package preparation is done except for publishing. The four packages
+are packable and documented, and CI typechecks, tests, builds, and checks their
+archives. They remain private at `0.0.0`; no version has been published. Registry
+upload waits on Erik.
 
 ### Later OSS work
 

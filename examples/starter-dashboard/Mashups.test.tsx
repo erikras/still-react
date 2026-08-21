@@ -34,8 +34,8 @@ describe("starter dashboard mashup markup", () => {
   </div>
   <div class="divider"></div>
   <div class="flex flex--col flex--center-y gap--[6px] grow">
-    <span class="text--large text--bold">Consumer docs for @still packages.</span>
-    <span class="text--small text--gray-30">Next: Pack/CI dry-run, then Erik org+publish.</span>
+    <span class="text--large text--bold">Pack CI for @still packages.</span>
+    <span class="text--small text--gray-30">Next: Erik creates @still org and publishes.</span>
   </div>
 </div>
 <div class="title_bar">
@@ -52,7 +52,7 @@ describe("starter dashboard mashup markup", () => {
   <span class="text--small text--gray-30 text--bold">NEXT</span>
   <div class="divider"></div>
   <div class="flex flex--col flex--center-y gap--[8px] grow">
-    <span class="text--large text--bold">Pack/CI dry-run, then Erik org+publish.</span>
+    <span class="text--large text--bold">Erik creates @still org and publishes.</span>
     <span class="text--small text--gray-30">21 Aug 2026</span>
   </div>
 </div>
@@ -70,7 +70,7 @@ describe("starter dashboard mashup markup", () => {
   <span class="text--small text--bold">NOW</span>
   <div class="divider"></div>
   <div class="flex flex--col flex--center-y grow">
-    <span class="text--base text--bold">Consumer docs for @still packages.</span>
+    <span class="text--base text--bold">Pack CI for @still packages.</span>
   </div>
 </div>`);
     expectLegalMashupMarkup(html);

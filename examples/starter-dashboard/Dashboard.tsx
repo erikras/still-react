@@ -1,6 +1,47 @@
 import { Column, Divider, Row, Screen, Text } from "@react-trmnl/primitives";
 import { projectStatus } from "./status.js";
 
+const GITHUB_REPO_URL = "https://api.github.com/repos/erikras/react-trmnl";
+const GITHUB_TIMEOUT_MS = 2500;
+const GITHUB_OFFLINE = "github: offline";
+
+type GitHubRepoJson = {
+  stargazers_count?: number;
+  pushed_at?: string;
+};
+
+async function GitHubFooter() {
+  const label = await loadGitHubFooterLabel();
+  return (
+    <Row>
+      <Text size="small" color="dark">
+        {label}
+      </Text>
+    </Row>
+  );
+}
+
+async function loadGitHubFooterLabel(): Promise<string> {
+  try {
+    const response = await fetch(GITHUB_REPO_URL, {
+      headers: { Accept: "application/vnd.github+json" },
+      signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
+    });
+    if (!response.ok) {
+      return GITHUB_OFFLINE;
+    }
+    const data = (await response.json()) as GitHubRepoJson;
+    const stars = data.stargazers_count;
+    const pushed = typeof data.pushed_at === "string" ? data.pushed_at.slice(0, 10) : "";
+    if (typeof stars !== "number" || pushed.length !== 10) {
+      return GITHUB_OFFLINE;
+    }
+    return `github: ${stars} stars  pushed ${pushed}`;
+  } catch {
+    return GITHUB_OFFLINE;
+  }
+}
+
 export default function Dashboard() {
   return (
     <Screen
@@ -59,6 +100,8 @@ export default function Dashboard() {
           </Text>
         ))}
       </Row>
+
+      <GitHubFooter />
     </Screen>
   );
 }

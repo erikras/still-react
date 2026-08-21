@@ -16,16 +16,32 @@ type MaybePromise<T> = T | Promise<T>;
 export function renderToTree(
   element: ReactElement,
 ): ScreenNode | Promise<ScreenNode> {
-  const resolved = resolveAsyncElements(element);
+  const resolved = resolveRoot(element);
 
   return isPromise(resolved)
-    ? resolved.then(renderWithReconciler)
-    : renderWithReconciler(resolved);
+    ? resolved.then((node) => renderWithReconciler(asElement(node)))
+    : renderWithReconciler(asElement(resolved));
 }
 
 export function renderToMarkup(element: ReactElement): string | Promise<string> {
   const tree = renderToTree(element);
   return tree instanceof Promise ? tree.then(serializeMarkup) : serializeMarkup(tree);
+}
+
+function asElement(node: ReactNode): ReactElement {
+  if (!isValidElement(node)) {
+    throw new Error("A render must contain exactly one top-level <Screen>.");
+  }
+  return node;
+}
+
+function resolveRoot(element: ReactElement): MaybePromise<ReactNode> {
+  if (!isAsyncElement(element as ElementWithChildren) && typeof element.type === "function") {
+    return resolveAsyncElements(
+      (element.type as (props: unknown) => ReactNode)(element.props),
+    );
+  }
+  return resolveAsyncElements(element);
 }
 
 function resolveAsyncElements(node: ReactNode): MaybePromise<ReactNode> {
@@ -45,7 +61,11 @@ function resolveAsyncElements(node: ReactNode): MaybePromise<ReactNode> {
   const resolvedChildren = resolveAsyncElements(children);
 
   if (isPromise(resolvedChildren)) {
-    return resolvedChildren.then((result) => cloneElement(node, undefined, result));
+    return resolvedChildren.then((result) =>
+      Array.isArray(result)
+        ? cloneElement(node, undefined, ...result)
+        : cloneElement(node, undefined, result),
+    );
   }
 
   return node;

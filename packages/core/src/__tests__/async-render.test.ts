@@ -145,4 +145,34 @@ describe("nested async rendering", () => {
       ],
     });
   });
+  it("invokes a sync Dashboard so nested async children can fetch", async () => {
+    async function NestedMetric() {
+      const data = await Promise.resolve({ text: "nested" });
+      return createElement("text", null, data.text);
+    }
+
+    function Dashboard() {
+      return createElement(
+        "screen",
+        null,
+        createElement("column", null, createElement(NestedMetric)),
+      );
+    }
+
+    const tree = await renderToTree(createElement(Dashboard));
+    const markup = await renderToMarkup(createElement(Dashboard));
+
+    expect(tree).toEqual({
+      kind: "screen",
+      children: [
+        {
+          kind: "column",
+          children: [{ kind: "text", text: "nested" }],
+        },
+      ],
+    });
+    expect(markup).toContain("nested");
+    expect(markup.match(/class="layout(?: |")/gu)).toHaveLength(1);
+    expect(/^[\x00-\x7f]*$/u.test(markup)).toBe(true);
+  });
 });

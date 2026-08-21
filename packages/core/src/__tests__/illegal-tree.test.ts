@@ -248,4 +248,13 @@ describe("legal Framework trees", () => {
   </div>
 </div>`);
   });
+  it("rejects a sync function root that does not return an element", () => {
+    function Empty() {
+      return null;
+    }
+
+    expect(() => renderToMarkup(createElement(Empty))).toThrow(
+      "A render must contain exactly one top-level <Screen>.",
+    );
+  });
 });

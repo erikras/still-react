@@ -186,14 +186,12 @@ Do not re-implement these. They are the live system.
 - Title bar (0c8d824): optional Screen title, subtitle, and titleIcon as a sibling after the single layout.
 - 100% unit coverage (6927271 and follow-ups).
 - Archive upload from `dev` (9a3dc8e): zip plugin src, POST archive, no paste. Plugin stays webhook (9482969). Physical OG has shown this markup.
+- Nested async components (25fbf3c): resolve async function children inside Screen/Column before markup. Sync trees stay sync.
+- Starter Dashboard fetch example: nested async GitHub public JSON (stars / pushed_at) on each render, timeout fallback, same archive upload.
 
 ### Next
 
-Async server-component-style fetches on each render. `renderToMarkup` is sync today. The e-ink has no client JS, so the whole tree is already a server tree: `async function Dashboard() { const data = await fetch(...); return <Screen>...`. Then the same archive upload. TRMNL still never calls us.
-
-Do not implement the React Flight protocol unless we need it. Async function components that await before returning host elements are enough for the talk.
-
-Do not start Liquid `{{ vars }}` as the data layer. Fetches belong in React.
+Queue is empty pending Erik. Do not start Liquid vars; they stay Later.
 
 ### Later
 

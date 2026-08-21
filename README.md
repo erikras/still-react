@@ -103,7 +103,7 @@ TRMNL_API_KEY=user_your_api_key
 
 `TRMNL_PLUGIN_ID` is the numeric `plugin_settings` id, not the webhook UUID. Create the User API key at [trmnl.com/account](https://trmnl.com/account); it starts with `user_`.
 
-After each successful dev render, `react-trmnl` uploads a flat ZIP of every file in the plugin source directory, including `settings.yml`, `full.liquid`, the three mashup templates, and `shared.liquid`. The first upload in a dev session starts immediately; later renders are coalesced to at most one upload every two minutes, with the latest files winning. The Private Plugin reads these files directly, so its Full markup does not need pasted HTML or a Liquid `html` yield. `render` remains local and never uploads.
+After each successful dev render, `react-trmnl` uploads a flat ZIP containing `settings.yml`, `full.liquid`, the three mashup templates, and `shared.liquid` from the plugin source directory. The first upload in a dev session starts immediately; later renders are coalesced to at most one upload every two minutes, with the latest files winning. The Private Plugin reads these files directly, so its Full markup does not need pasted HTML or a Liquid `html` yield. `render` remains local and never uploads.
 
 Convenience scripts target the included dashboards:
 

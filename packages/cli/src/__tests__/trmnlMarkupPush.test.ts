@@ -1,6 +1,13 @@
 import { Blob } from "node:buffer";
+import { execFile } from "node:child_process";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { promisify } from "node:util";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTrmnlMarkupPush } from "../trmnlMarkupPush.js";
+
+const execFileAsync = promisify(execFile);
 
 const mocks = vi.hoisted(() => ({
   readFile: vi.fn(),
@@ -231,16 +238,21 @@ describe("createTrmnlMarkupPush", () => {
 
   it("uploads a flat plugin archive as multipart form data", async () => {
     installPluginDirectory({
+      "settings.yml": "strategy: webhook\nrefresh_interval: 15\n",
       "full.liquid": '<div class="layout layout--col">Full</div>',
-      "settings.yml": "strategy: static\nrefresh_interval: 15\n",
+      "half_horizontal.liquid": "<div>Half horizontal</div>",
+      "half_vertical.liquid": "<div>Half vertical</div>",
+      "quadrant.liquid": "<div>Quadrant</div>",
       "shared.liquid": "{% comment %}shared{% endcomment %}\n",
+      "ignored.txt": "not part of a TRMNL plugin archive",
     });
-    const fetchMock = vi.mocked(fetch).mockResolvedValue(response(204, true));
+    const uploaded = nextFetch(response(204, true));
+    const fetchMock = vi.mocked(fetch);
     const logs: string[] = [];
     const push = await configuredPush(logs);
 
     push.push(pluginSourceDirectory);
-    await flushPromises();
+    await uploaded;
 
     expect({
       request: await requestSnapshot(fetchMock.mock.calls[0]),
@@ -259,10 +271,19 @@ describe("createTrmnlMarkupPush", () => {
         ],
         "fileReads": [
           [
+            "/repo/examples/plugin/src/settings.yml",
+          ],
+          [
             "/repo/examples/plugin/src/full.liquid",
           ],
           [
-            "/repo/examples/plugin/src/settings.yml",
+            "/repo/examples/plugin/src/half_horizontal.liquid",
+          ],
+          [
+            "/repo/examples/plugin/src/half_vertical.liquid",
+          ],
+          [
+            "/repo/examples/plugin/src/quadrant.liquid",
           ],
           [
             "/repo/examples/plugin/src/shared.liquid",
@@ -274,14 +295,26 @@ describe("createTrmnlMarkupPush", () => {
         "request": {
           "archive": [
             {
+              "contents": "strategy: webhook
+      refresh_interval: 15
+      ",
+              "name": "settings.yml",
+            },
+            {
               "contents": "<div class="layout layout--col">Full</div>",
               "name": "full.liquid",
             },
             {
-              "contents": "strategy: static
-      refresh_interval: 15
-      ",
-              "name": "settings.yml",
+              "contents": "<div>Half horizontal</div>",
+              "name": "half_horizontal.liquid",
+            },
+            {
+              "contents": "<div>Half vertical</div>",
+              "name": "half_vertical.liquid",
+            },
+            {
+              "contents": "<div>Quadrant</div>",
+              "name": "quadrant.liquid",
             },
             {
               "contents": "{% comment %}shared{% endcomment %}
@@ -311,21 +344,20 @@ describe("createTrmnlMarkupPush", () => {
 
   it("reports rejected keys and HTTP errors without stopping later uploads", async () => {
     installPluginDirectory({ "full.liquid": "<div>Full</div>" });
-    vi.mocked(fetch)
-      .mockResolvedValueOnce(response(401, false))
-      .mockResolvedValueOnce(response(403, false))
-      .mockResolvedValueOnce(response(503, false));
+    const rejected = nextFetch(response(401, false));
+    const forbidden = nextFetch(response(403, false));
+    const unavailable = nextFetch(response(503, false));
     const logs: string[] = [];
     const push = await configuredPush(logs);
 
     push.push(pluginSourceDirectory);
-    await flushPromises();
+    await rejected;
     await vi.advanceTimersByTimeAsync(2 * 60 * 1_000);
     push.push(pluginSourceDirectory);
-    await flushPromises();
+    await forbidden;
     await vi.advanceTimersByTimeAsync(2 * 60 * 1_000);
     push.push(pluginSourceDirectory);
-    await flushPromises();
+    await unavailable;
 
     expect({ fetchCount: vi.mocked(fetch).mock.calls.length, logs })
       .toMatchInlineSnapshot(`
@@ -346,22 +378,31 @@ describe("createTrmnlMarkupPush", () => {
   it("swallows archive and network errors without exposing secrets", async () => {
     installPluginDirectory({ "full.liquid": "x".repeat(1_000_001) });
     const archiveLogs: string[] = [];
-    const archivePush = await configuredPush(archiveLogs);
+    const archiveReported = deferred();
+    const archivePush = await configuredPush(
+      archiveLogs,
+      archiveReported.resolve,
+    );
 
     expect(() => archivePush.push(pluginSourceDirectory)).not.toThrow();
-    await flushPromises();
+    await archiveReported.promise;
     const archiveFetchCount = vi.mocked(fetch).mock.calls.length;
     archivePush.close();
 
     installPluginDirectory({ "full.liquid": "<div>Full</div>" });
-    vi.mocked(fetch).mockRejectedValue(
+    const failedRequest = nextFetch(
       new Error(`request failed for ${fakePluginId} ${fakeApiKey} ${fakeUuid}`),
     );
     const networkLogs: string[] = [];
-    const networkPush = await configuredPush(networkLogs);
+    const networkReported = deferred();
+    const networkPush = await configuredPush(
+      networkLogs,
+      networkReported.resolve,
+    );
 
     expect(() => networkPush.push(pluginSourceDirectory)).not.toThrow();
-    await flushPromises();
+    await failedRequest;
+    await networkReported.promise;
 
     expect({
       archiveFetchCount,
@@ -387,11 +428,13 @@ describe("createTrmnlMarkupPush", () => {
 
   it("uploads immediately, then coalesces later renders to the latest directory", async () => {
     installPathEchoingPluginDirectory();
-    const fetchMock = vi.mocked(fetch).mockResolvedValue(response(200, true));
+    const firstUpload = nextFetch(response(200, true));
+    const secondUpload = nextFetch(response(200, true));
+    const fetchMock = vi.mocked(fetch);
     const push = await configuredPush([]);
 
     push.push("/repo/first");
-    await flushPromises();
+    await firstUpload;
     await vi.advanceTimersByTimeAsync(60_000);
     push.push("/repo/stale");
     await vi.advanceTimersByTimeAsync(50_000);
@@ -400,7 +443,7 @@ describe("createTrmnlMarkupPush", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
     await vi.advanceTimersByTimeAsync(1);
-    await flushPromises();
+    await secondUpload;
     expect(await Promise.all(fetchMock.mock.calls.map(requestSnapshot)))
       .toMatchInlineSnapshot(`
         [
@@ -455,7 +498,7 @@ describe("createTrmnlMarkupPush", () => {
   });
 });
 
-async function configuredPush(logs: string[]) {
+async function configuredPush(logs: string[], onLog?: () => void) {
   const push = await createTrmnlMarkupPush({
     cwd: "/repo",
     env: {
@@ -465,6 +508,7 @@ async function configuredPush(logs: string[]) {
     },
     log(message) {
       logs.push(message);
+      onLog?.();
     },
   });
   if (push === undefined) {
@@ -519,26 +563,59 @@ async function requestSnapshot(call: Parameters<typeof fetch> | undefined) {
       name: "name" in archive ? archive.name : undefined,
       type: archive.type,
     },
-    archive: readStoredZip(Buffer.from(await archive.arrayBuffer())),
+    archive: await inspectZip(Buffer.from(await archive.arrayBuffer())),
   };
 }
 
-function readStoredZip(archive: Buffer): { name: string; contents: string }[] {
-  const entries: { name: string; contents: string }[] = [];
-  let offset = 0;
-  while (archive.readUInt32LE(offset) === 0x04034b50) {
-    const size = archive.readUInt32LE(offset + 18);
-    const nameLength = archive.readUInt16LE(offset + 26);
-    const extraLength = archive.readUInt16LE(offset + 28);
-    const nameStart = offset + 30;
-    const contentsStart = nameStart + nameLength + extraLength;
-    entries.push({
-      name: archive.subarray(nameStart, nameStart + nameLength).toString(),
-      contents: archive.subarray(contentsStart, contentsStart + size).toString(),
-    });
-    offset = contentsStart + size;
+async function inspectZip(
+  contents: Buffer,
+): Promise<{ name: string; contents: string }[]> {
+  const directory = await mkdtemp(join(tmpdir(), "react-trmnl-test-"));
+  const archivePath = join(directory, "plugin.zip");
+  try {
+    await writeFile(archivePath, contents);
+    const { stdout } = await execFileAsync("unzip", ["-Z1", archivePath]);
+    const filenames = stdout.trim().split("\n");
+    return await Promise.all(
+      filenames.map(async (name) => {
+        const extracted = await execFileAsync("unzip", [
+          "-p",
+          archivePath,
+          name,
+        ]);
+        return { name, contents: extracted.stdout };
+      }),
+    );
+  } finally {
+    await rm(directory, { recursive: true, force: true });
   }
-  return entries;
+}
+
+function nextFetch(result: Response | Error): Promise<void> {
+  let markCalled: (() => void) | undefined;
+  const called = new Promise<void>((resolve) => {
+    markCalled = resolve;
+  });
+  vi.mocked(fetch).mockImplementationOnce(() => {
+    markCalled?.();
+    return result instanceof Error
+      ? Promise.reject(result)
+      : Promise.resolve(result);
+  });
+  return called.then(flushPromises);
+}
+
+function deferred(): { promise: Promise<void>; resolve(): void } {
+  let resolvePromise: (() => void) | undefined;
+  const promise = new Promise<void>((resolve) => {
+    resolvePromise = resolve;
+  });
+  return {
+    promise,
+    resolve() {
+      resolvePromise?.();
+    },
+  };
 }
 
 function expectNoSecrets(logs: readonly string[]): void {

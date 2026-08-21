@@ -1,12 +1,32 @@
 import { Blob } from "node:buffer";
-import { readFile, readdir } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import {
+  mkdtemp,
+  open,
+  readFile,
+  readdir,
+  rm,
+  writeFile,
+} from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { promisify } from "node:util";
 
 const PLUGIN_ID_ENV = "TRMNL_PLUGIN_ID";
 const API_KEY_ENV = "TRMNL_API_KEY";
 const ARCHIVE_URL = "https://trmnl.com/api/plugin_settings/";
 const POST_COOLDOWN_MS = 2 * 60 * 1_000;
 const MAX_TEMPLATE_BYTES = 1_000_000;
+const PLUGIN_FILENAMES = [
+  "settings.yml",
+  "full.liquid",
+  "half_horizontal.liquid",
+  "half_vertical.liquid",
+  "quadrant.liquid",
+  "shared.liquid",
+] as const;
+const ZIP_EXECUTABLE = "zip";
+const execFileAsync = promisify(execFile);
 
 export interface TrmnlMarkupPush {
   push(pluginSourceDirectory: string): void;
@@ -160,93 +180,40 @@ async function createPluginArchive(
   pluginSourceDirectory: string,
 ): Promise<Buffer> {
   const entries = await readdir(pluginSourceDirectory, { withFileTypes: true });
-  const files = entries.filter((entry) => entry.isFile());
-  files.sort((left, right) => left.name.localeCompare(right.name));
+  const sourceFilenames = new Set(
+    entries.filter((entry) => entry.isFile()).map((entry) => entry.name),
+  );
+  const filenames = PLUGIN_FILENAMES.filter((name) =>
+    sourceFilenames.has(name),
+  );
+  const temporaryDirectory = await mkdtemp(
+    join(tmpdir(), "react-trmnl-plugin-"),
+  );
+  const archivePath = join(temporaryDirectory, "plugin.zip");
 
-  return createZip(
+  try {
     await Promise.all(
-      files.map(async ({ name }) => {
+      filenames.map(async (name) => {
         const contents = await readFile(join(pluginSourceDirectory, name));
         if (contents.byteLength > MAX_TEMPLATE_BYTES) {
           throw new Error("TRMNL plugin templates must not exceed 1 MB");
         }
-        return { name, contents };
+        await writeFile(join(temporaryDirectory, name), contents);
       }),
-    ),
-  );
-}
+    );
+    await execFileAsync(
+      ZIP_EXECUTABLE,
+      ["-q", "-j", archivePath, ...filenames],
+      { cwd: temporaryDirectory },
+    );
 
-function createZip(
-  files: readonly { name: string; contents: Buffer }[],
-): Buffer {
-  const localParts: Buffer[] = [];
-  const centralParts: Buffer[] = [];
-  let localOffset = 0;
-
-  for (const { name, contents } of files) {
-    const nameBytes = Buffer.from(name, "utf8");
-    const checksum = crc32(contents);
-    const localHeader = Buffer.alloc(30 + nameBytes.byteLength);
-    localHeader.writeUInt32LE(0x04034b50, 0);
-    localHeader.writeUInt16LE(20, 4);
-    localHeader.writeUInt16LE(0x0800, 6);
-    localHeader.writeUInt16LE(0, 8);
-    localHeader.writeUInt16LE(0, 10);
-    localHeader.writeUInt16LE(0x0021, 12);
-    localHeader.writeUInt32LE(checksum, 14);
-    localHeader.writeUInt32LE(contents.byteLength, 18);
-    localHeader.writeUInt32LE(contents.byteLength, 22);
-    localHeader.writeUInt16LE(nameBytes.byteLength, 26);
-    localHeader.writeUInt16LE(0, 28);
-    nameBytes.copy(localHeader, 30);
-    localParts.push(localHeader, contents);
-
-    const centralHeader = Buffer.alloc(46 + nameBytes.byteLength);
-    centralHeader.writeUInt32LE(0x02014b50, 0);
-    centralHeader.writeUInt16LE(20, 4);
-    centralHeader.writeUInt16LE(20, 6);
-    centralHeader.writeUInt16LE(0x0800, 8);
-    centralHeader.writeUInt16LE(0, 10);
-    centralHeader.writeUInt16LE(0, 12);
-    centralHeader.writeUInt16LE(0x0021, 14);
-    centralHeader.writeUInt32LE(checksum, 16);
-    centralHeader.writeUInt32LE(contents.byteLength, 20);
-    centralHeader.writeUInt32LE(contents.byteLength, 24);
-    centralHeader.writeUInt16LE(nameBytes.byteLength, 28);
-    centralHeader.writeUInt16LE(0, 30);
-    centralHeader.writeUInt16LE(0, 32);
-    centralHeader.writeUInt16LE(0, 34);
-    centralHeader.writeUInt16LE(0, 36);
-    centralHeader.writeUInt32LE(0, 38);
-    centralHeader.writeUInt32LE(localOffset, 42);
-    nameBytes.copy(centralHeader, 46);
-    centralParts.push(centralHeader);
-
-    localOffset += localHeader.byteLength + contents.byteLength;
-  }
-
-  const centralDirectory = Buffer.concat(centralParts);
-  const end = Buffer.alloc(22);
-  end.writeUInt32LE(0x06054b50, 0);
-  end.writeUInt16LE(0, 4);
-  end.writeUInt16LE(0, 6);
-  end.writeUInt16LE(files.length, 8);
-  end.writeUInt16LE(files.length, 10);
-  end.writeUInt32LE(centralDirectory.byteLength, 12);
-  end.writeUInt32LE(localOffset, 16);
-  end.writeUInt16LE(0, 20);
-
-  return Buffer.concat([...localParts, centralDirectory, end]);
-}
-
-function crc32(contents: Buffer): number {
-  let checksum = 0xffffffff;
-  for (const byte of contents) {
-    checksum ^= byte;
-    for (let bit = 0; bit < 8; bit += 1) {
-      const mask = -(checksum & 1);
-      checksum = (checksum >>> 1) ^ (0xedb88320 & mask);
+    const archive = await open(archivePath, "r");
+    try {
+      return await archive.readFile();
+    } finally {
+      await archive.close();
     }
+  } finally {
+    await rm(temporaryDirectory, { recursive: true, force: true });
   }
-  return (checksum ^ 0xffffffff) >>> 0;
 }

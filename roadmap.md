@@ -2,9 +2,11 @@
 
 This is the **live** engineering spec. Follow this file.
 
-The previous 2400-line Yoga -> SVG -> PNG -> Alias document is obsolete. Do not preserve those milestones. Do not reintroduce Yoga, SVG, PNG, fontkit, a rasterizer, or Alias.
+The previous Yoga -> SVG -> PNG -> Alias document is obsolete. Do not reintroduce Yoga, SVG, PNG, fontkit, a rasterizer, or Alias.
 
 OSS talk-piece for a talk next year about unusual React render targets. MIT, not necessarily maintained. Snapshot pattern: erikras/react-html-to-markdown (fat HTML snapshots).
+
+The physical TRMNL OG already shows compiled JSX. Do not rebuild that path.
 
 ---
 
@@ -16,13 +18,17 @@ Custom React host components in, TRMNL Framework 3.2 HTML out. Nothing else.
 JSX (Screen / Box / Row / Column / Text / Image / Divider)
   -> react-reconciler host tree (no DOM)
   -> renderToMarkup(element): string
-  -> one Private Plugin inner `.layout` template
-  -> react-trmnl dev optionally posts it as webhook merge_variables.html
+  -> plugin Liquid files (one .layout per size)
+  -> react-trmnl dev zips examples/plugin/src
+  -> POST /api/plugin_settings/$TRMNL_PLUGIN_ID/archive
+  -> device shows the last uploaded markup
 ```
 
-`renderToMarkup` is the product. Preview is `usetrmnl/trmnlp`. The live device path is a Private Plugin webhook whose Full-tab Markup is `{{ html }}`; pasting the generated markup still works as a fallback. Alias is PNG-only and is not the path.
+`renderToMarkup` is the product. Preview is `usetrmnl/trmnlp`. The live device path is an archive upload of the compiled Liquid, not `merge_variables.html` and not a Full tab of `{{ html }}`. Alias is PNG-only and is not the path.
 
 One `.layout` per render. Never nested layouts. Nested `Row` / `Column` emit `flex`.
+
+TRMNL never calls this renderer. Something on our side wakes, renders, and pushes. The device just displays the last HTML.
 
 ---
 
@@ -37,6 +43,8 @@ Do not build, restore, or "complete" any of this:
 - Framework tags (`View`, `Layout`, `TitleBar`) as the public React API
 - Nested `.layout` roots
 - Nearest-token snapping for numeric sizes (numbers are exact pixels)
+- Spawning `trmnlp` to push markup (fish PATH is unreliable; the CLI posts the archive itself)
+- Using the webhook UUID as the archive plugin id (that 404s; use numeric `TRMNL_PLUGIN_ID`)
 
 TRMNL+ only lowers the device refresh floor. It does not change this architecture.
 
@@ -60,12 +68,14 @@ These are our host tags, not TRMNL Framework component names.
 
 ### Render — `@react-trmnl/core`
 
-- `renderToMarkup(element): string` — Framework HTML; the product
+- `renderToMarkup(element): string` — Framework HTML; the product. Sync today.
 - `renderToTree(element): ScreenNode` — serializable host tree for tests
 
 ### CLI — `@react-trmnl/cli`
 
-`react-trmnl render` writes Framework HTML. `react-trmnl dev` watches JSX and updates the plugin Liquid file, and optionally posts the primary Full markup to a Private Plugin webhook when `TRMNL_PLUGIN_UUID` is set.
+`react-trmnl render` writes Framework HTML. `react-trmnl dev` watches JSX, writes plugin Liquid, and when `TRMNL_PLUGIN_ID` plus `TRMNL_API_KEY` are set, zips the plugin `src` directory and POSTs it to `https://trmnl.com/api/plugin_settings/<id>/archive`. First render uploads immediately; later uploads debounce to at most once per 2 minutes. `render` never uploads.
+
+Read those values from the environment or the gitignored repo-root `.env`. Never log or commit the key, the webhook UUID, or the numeric plugin id.
 
 The entry default-exports a React component or element. html and liquid outputs both contain Framework HTML.
 
@@ -87,7 +97,6 @@ Named Framework tokens or a number meaning exact pixels. Never snap a number to 
 
 Serializer must emit ASCII only (Liquid encoding).
 
-
 ### Example emit
 
 A Screen wrapping a Column with a nested Row of two Texts becomes one layout
@@ -106,6 +115,7 @@ becomes p--[8px].
 - @react-trmnl/primitives: Screen, Box, Row, Column, Text, Image, Divider
 - @react-trmnl/cli: HTML-only render and dev commands
 - examples/*: JSX dashboards that compile to Framework HTML
+- examples/starter-dashboard/status.ts: source of truth for the device status screen
 
 ---
 
@@ -134,11 +144,15 @@ The compiler throws on illegal trees:
 
 Preview: usetrmnl/trmnlp. `react-trmnl dev` writes examples/plugin/src/full.liquid plus half_horizontal.liquid, half_vertical.liquid, and quadrant.liquid when the named starter-dashboard siblings exist. From examples/plugin run `trmnlp serve` (gem install trmnl_preview, Ruby 3.4+) or the trmnl/trmnlp Docker image. Preview is served at localhost port 4567.
 
-Device: the Private Plugin webhook is the live path. When `TRMNL_PLUGIN_UUID` is set, `react-trmnl dev` posts the primary Full markup as `merge_variables.html` after writing the Liquid files. The plugin's Full-tab Markup is `{{ html }}`. Pasting the generated markup remains a fallback. This is not Alias, PNG, or BYOS/direct-device HTTP.
+Device: `react-trmnl dev` uploads the plugin src zip to the Private Plugin archive API when `TRMNL_PLUGIN_ID` (numeric plugin_settings id) and `TRMNL_API_KEY` (user_ key from trmnl.com/account) are set. The plugin **must stay `strategy: webhook`**. A `static` upload degrades the plugin. Do not put `{{ html }}` in the Full tab; the uploaded `full.liquid` **is** the Full markup.
 
-TRMNL+ only lowers the refresh floor. Same HTML, same architecture.
+Webhook `merge_variables` can still carry JSON data later. It cannot replace the layout.
+
+TRMNL+ only lowers the refresh floor (about 5 minutes). Same HTML, same architecture. Force Refresh on the plugin page bakes a screen before the e-ink catches up.
 
 The four starter entries generate full, half-horizontal, half-vertical, and quadrant inner `.layout` templates from the same host primitives. Mashup chrome remains platform-owned and is never emitted.
+
+The device status screen reads `examples/starter-dashboard/status.ts`. When current work changes, update that file (and the dashboard if the layout needs it) so the e-ink stays honest.
 
 ---
 
@@ -148,7 +162,7 @@ Fat HTML snapshots, not screenshot goldens. Same idea as react-html-to-markdown.
 
 - Assert the exact Framework HTML string from renderToMarkup.
 - Compiler throws on illegal trees; one unit test per refusal (`illegal-tree.test.ts`).
-- Later: full unit coverage of serializer, prop hatches, invert, Image pass-through, CLI, and the compiler.
+- Unit coverage of serializer, prop hatches, invert, Image, CLI, compiler, and archive upload is already at 100%. Keep it there.
 - No SVG snapshots, no PNG goldens, no Yoga layout tests.
 
 ---
@@ -162,29 +176,32 @@ Do not re-implement these. They are the live system.
 - Host tree + reconciler (pre-d76acc5): Screen, Box, Row, Column, Text, Image, Divider build a serializable tree.
 - renderToMarkup (d76acc5): JSX to one .layout of Framework HTML. Nested Row/Column to flex.
 - Drop SVG/PNG (9d6150a): HTML is the only backend.
-- trmnlp plugin preview (92fc44b): react-trmnl dev writes examples/plugin/src/full.liquid; trmnlp serve reloads.
+- trmnlp plugin preview (92fc44b): react-trmnl dev writes examples/plugin/src/*.liquid; trmnlp serve reloads.
 - ASCII-only Liquid (8126320): serializer and starter dashboard stay 7-bit.
 - Named tokens + exact-px hatch (b0ff6b5, 87f607e): token names or exact pixels. Never nearest-token snap.
-- Leftover numeric pass (30e6b77): grow/flex/shrink boolean (0/1 hatch); margin = Gap; borderRadius names+px; weight regular or bold plus 100-900. Number-only: maxLines, lineHeight, letterSpacing, top/left/right/bottom.
+- Leftover numeric pass (30e6b77): grow/flex/shrink boolean (0/1 hatch); margin = Gap; borderRadius names+px; weight regular or bold plus 100-900.
 - Invert (bc07920): Screen invert flips inks at serialize and emits inverse.
-- Illegal-tree compiler: refuse nested layouts, Screen not at the root, title_bar inside the layout, and leaking view / mashup wrappers. Nested Row/Column stay flex.
-- Mashup sizes (this commit): named half-horizontal, half-vertical, and quadrant React entries generate the extra plugin Liquid templates; dev writes all four sizes while each render still emits one inner `.layout`.
-- Title bar (this commit): optional Screen title, subtitle, and titleIcon props emit legal host-owned title_bar markup as a sibling after the single layout. There is no public TitleBar tag.
-- Private Plugin webhook push (this commit): react-trmnl dev optionally posts the primary Full layout as merge_variables.html when TRMNL_PLUGIN_UUID is set, with a two-minute trailing debounce. Unset keeps local-only behavior.
-
-Also done in practice: render scripts write starter HTML; CLI render and dev exist; fat HTML tests live under packages/core/src/__tests__/markup.test.ts.
+- Illegal-tree compiler (61c156d): refuse nested layouts, Screen not at the root, title_bar inside the layout, leaking view / mashup wrappers.
+- Mashup sizes (49f411a): named half-horizontal, half-vertical, and quadrant React entries.
+- Title bar (0c8d824): optional Screen title, subtitle, and titleIcon as a sibling after the single layout.
+- 100% unit coverage (6927271 and follow-ups).
+- Archive upload from `dev` (9a3dc8e): zip plugin src, POST archive, no paste. Plugin stays webhook (9482969). Physical OG has shown this markup.
 
 ### Next
 
-Full unit test coverage. Serializer, every token/hatch/boolean path, invert, Image, CLI parse/render. Keep fat HTML snapshots as the source of truth.
+Async server-component-style fetches on each render. `renderToMarkup` is sync today. The e-ink has no client JS, so the whole tree is already a server tree: `async function Dashboard() { const data = await fetch(...); return <Screen>...`. Then the same archive upload. TRMNL still never calls us.
+
+Do not implement the React Flight protocol unless we need it. Async function components that await before returning host elements are enough for the talk.
+
+Do not start Liquid `{{ vars }}` as the data layer. Fetches belong in React.
 
 ### Later
 
-Liquid {{ vars }}. Only when a plugin actually needs them. Default emit remains static Framework HTML.
+Liquid `{{ vars }}` only if a plugin actually needs TRMNL-side merge without a re-render from us. Default emit remains finished Framework HTML.
 
 ### Human
 
-Enable Private Plugin Debug Logs while iterating and allow about five minutes for a physical TRMNL refresh. Pasting a real screen remains the manual fallback. Agents cannot do this.
+Force Refresh (or wait the plugin interval) after an upload. If the plugin degrades, Reset Health and confirm strategy is webhook. Short click on the OG back button skips playlist items; do not hold it during an OTA. A failed firmware update that "will restart" often needs the power switch off 15 seconds, then on.
 
 ---
 
@@ -193,5 +210,6 @@ Enable Private Plugin Debug Logs while iterating and allow about five minutes fo
 - After each completed slice: commit and push to origin/main. Do not leave a finished slice unpushed.
 - Do not launch Cursor cloud agents.
 - Prefer Codex on Erik's Mac. Use `codex exec -C /Users/erik/projects/react-trmnl --approve-for-me`. Do not pass --sandbox with that flag. Stdin closed. If a codex exec is already running, do not start another; wait or edit the files yourself.
-- Never commit .agent/, out/, node_modules, dist, .render, or generated watcher output (examples/plugin/src/*.liquid, local Dashboard tweaks) unless the slice is specifically about those templates.
+- Never commit .agent/, out/, node_modules, dist, .render, `.env`, secrets, or generated watcher output (examples/plugin/src/*.liquid) unless the slice is specifically about those templates.
+- When the current task changes, update `examples/starter-dashboard/status.ts` so the device status screen stays true.
 - Follow this file. Ignore any cached Yoga / SVG / PNG / Alias plan.

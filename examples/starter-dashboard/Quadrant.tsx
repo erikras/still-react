@@ -1,35 +1,18 @@
-import { Box, Column, Divider, Row, Screen, Text } from "@react-trmnl/primitives";
+import { Column, Divider, Screen, Text } from "@react-trmnl/primitives";
+import { projectStatus } from "./status.js";
 
 export default function Quadrant() {
   return (
-    <Screen background="white" gap={8} padding={12}>
-      <Row align="center" justify="space-between">
-        <Text size="base" weight={700}>
-          REACT TRMNL
-        </Text>
-        <Text size="small">QUADRANT</Text>
-      </Row>
-
+    <Screen background="white" padding={12} gap="small">
+      <Text size="small" weight={700} letterSpacing={2}>
+        NOW
+      </Text>
       <Divider color="black" thickness={2} />
-
-      <Row align="stretch" gap={8} grow={1}>
-        <Column grow={1} justify="center">
-          <Text size="small" color="dark">
-            STATUS
-          </Text>
-          <Text size="xlarge" weight={700}>
-            READY
-          </Text>
-        </Column>
-        <Box background="light" borderRadius="small" padding={8}>
-          <Column align="end" justify="center">
-            <Text size="small">STARTER</Text>
-            <Text size="base" weight={700}>
-              400 x 240
-            </Text>
-          </Column>
-        </Box>
-      </Row>
+      <Column grow={1} justify="center">
+        <Text size="base" weight={700}>
+          {projectStatus.now}
+        </Text>
+      </Column>
     </Screen>
   );
 }

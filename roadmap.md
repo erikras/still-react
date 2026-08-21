@@ -84,7 +84,11 @@ Completed:
 
 Next work:
 
-None. M3 publishable packages is later; do not start it unless Erik names more work.
+Current: make the four `@still` packages packable with metadata and consumer-clean
+`dist` builds, without a registry upload.
+
+Next: consumer docs / package READMEs / changelog, then pack CI. Scoped registry
+upload waits on Erik.
 
 ---
 
@@ -173,9 +177,11 @@ Do not invent a second IR unless a future target cannot express itself from the 
 Shipped: config, dev, preview, local `trmnlp`, archive upload, build, validate,
 doctor, and a clean-machine quickstart verified with an empty dependency store.
 
-### M3 — publishable packages: later
+### M3 — publishable packages: in progress
 
-Publishable npm packages, polished examples, and documentation. Do not publish during the rename.
+In progress: package metadata, consumer-clean `dist` builds, and packed-tarball
+verification. Next comes consumer docs / package READMEs / changelog, then pack
+CI. Do not upload to the scoped registry until Erik starts that work.
 
 ### Later OSS work
 

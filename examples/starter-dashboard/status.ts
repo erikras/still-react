@@ -1,8 +1,8 @@
 export const projectStatus = {
   updated: "21 Aug 2026",
-  now: "Verified the clean-machine Still quickstart.",
-  next: "M3 publishable packages later; loop pauses unless Erik names more work.",
-  later: "Keep Still Cloud in a later private repo; add target features only when a real screen needs them.",
+  now: "Making @still packages packable (metadata plus dist; no registry upload).",
+  next: "Consumer docs / package READMEs / changelog, then pack CI.",
+  later: "Still Cloud stays a later private repo; scoped registry upload waits on Erik.",
   shipped: [
     "JSX to Framework HTML, no PNG or SVG",
     "dev uploads compiled Liquid to the plugin",

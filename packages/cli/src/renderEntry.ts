@@ -25,7 +25,10 @@ export async function renderEntry(
   await assertEntryFile(entryPath);
   const entryLabel = relative(cwd, entryPath) || entryPath;
   const request: WorkerRequest = { entryPath };
-  const workerPath = fileURLToPath(new URL("./render-worker.ts", import.meta.url));
+  const moduleExtension = extname(fileURLToPath(import.meta.url));
+  const workerPath = fileURLToPath(
+    new URL(`./render-worker${moduleExtension}`, import.meta.url),
+  );
   const require = createRequire(import.meta.url);
   const tsxLoader = pathToFileURL(require.resolve("tsx")).href;
   const tsconfigPath =

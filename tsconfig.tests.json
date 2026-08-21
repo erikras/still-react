@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "noEmit": true,
+    "rootDir": "."
+  },
+  "include": [
+    "packages/*/src/**/__tests__/**/*.ts",
+    "packages/*/src/**/__tests__/**/*.tsx"
+  ]
+}

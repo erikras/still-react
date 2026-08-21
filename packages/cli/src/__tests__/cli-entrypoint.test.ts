@@ -19,9 +19,15 @@ describe("CLI entrypoint", () => {
   it("exposes only the still binary", async () => {
     const packageJson = JSON.parse(
       await readFile(new URL("../../package.json", import.meta.url), "utf8"),
-    ) as { bin?: Record<string, string> };
+    ) as {
+      bin?: Record<string, string>;
+      publishConfig?: { bin?: Record<string, string> };
+    };
 
     expect(packageJson.bin).toEqual({ still: "./src/cli.ts" });
+    expect(packageJson.publishConfig?.bin).toEqual({
+      still: "./dist/cli.js",
+    });
   });
 
   it("assigns the command result to the process exit code", async () => {

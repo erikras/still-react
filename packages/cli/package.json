@@ -2,6 +2,23 @@
   "name": "@still/cli",
   "version": "0.0.0",
   "private": true,
+  "description": "the still executable and its commands",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/erikras/react-trmnl.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/erikras/react-trmnl",
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "dist",
+    "package.json",
+    "LICENSE"
+  ],
+  "sideEffects": false,
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
@@ -13,6 +30,19 @@
   },
   "bin": {
     "still": "./src/cli.ts"
+  },
+  "publishConfig": {
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    },
+    "bin": {
+      "still": "./dist/cli.js"
+    }
   },
   "dependencies": {
     "@still/trmnl": "workspace:*",

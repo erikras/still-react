@@ -31,18 +31,18 @@ describe("starter dashboard GitHub fetch", () => {
   <div class="flex flex--row gap--large grow">
     <div class="flex flex--col gap--small grow">
       <span class="text--small text--gray-30 text--bold">NOW</span>
-      <span class="text--xlarge text--bold">Verified the clean-machine Still quickstart.</span>
+      <span class="text--xlarge text--bold">Making @still packages packable (metadata plus dist; no registry upload).</span>
     </div>
     <div class="divider--v"></div>
     <div class="flex flex--col gap--small grow">
       <span class="text--small text--gray-30 text--bold">NEXT</span>
-      <span class="text--xlarge text--bold">M3 publishable packages later; loop pauses unless Erik names more work.</span>
+      <span class="text--xlarge text--bold">Consumer docs / package READMEs / changelog, then pack CI.</span>
     </div>
   </div>
   <div class="divider"></div>
   <div class="flex flex--col gap--[6px]">
     <span class="text--small text--gray-30 text--bold">LATER</span>
-    <span class="text--base text--gray-30">Keep Still Cloud in a later private repo; add target features only when a real screen needs them.</span>
+    <span class="text--base text--gray-30">Still Cloud stays a later private repo; scoped registry upload waits on Erik.</span>
   </div>
   <div class="flex flex--row flex--between gap--small">
     <span class="text--small text--gray-30">JSX to Framework HTML, no PNG or SVG</span>
@@ -73,10 +73,10 @@ describe("starter dashboard GitHub fetch", () => {
     const html = await renderToMarkup(<Dashboard />);
 
     expect(html).toContain(
-      "Verified the clean-machine Still quickstart.",
+      "Making @still packages packable (metadata plus dist; no registry upload).",
     );
     expect(html).toContain(
-      "M3 publishable packages later; loop pauses unless Erik names more work.",
+      "Consumer docs / package READMEs / changelog, then pack CI.",
     );
     expect(html).toContain("github: offline");
     expect(html).toContain("PROJECT STATUS");

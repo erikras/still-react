@@ -1,7 +1,7 @@
 export const projectStatus = {
   updated: "21 Aug 2026",
-  now: "Implemented useful still doctor environment checks.",
-  next: "Verify a clean-machine quickstart.",
+  now: "Verified the clean-machine Still quickstart.",
+  next: "M3 publishable packages later; loop pauses unless Erik names more work.",
   later: "Keep Still Cloud in a later private repo; add target features only when a real screen needs them.",
   shipped: [
     "JSX to Framework HTML, no PNG or SVG",

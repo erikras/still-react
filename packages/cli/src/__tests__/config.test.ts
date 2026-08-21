@@ -237,7 +237,7 @@ describe("parseStillConfig", () => {
 
 describe("loadStillConfig", () => {
   it("uses relative defaults when no config file exists", async () => {
-    expect(await loadStillConfig()).toMatchInlineSnapshot(`
+    expect(await loadStillConfig(configDirectory)).toMatchInlineSnapshot(`
       {
         "configFile": undefined,
         "entry": "src/Dashboard.tsx",

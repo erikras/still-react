@@ -81,6 +81,7 @@ describe("runDoctor", () => {
 
   it("accepts the default minimum and supported engines.node forms", async () => {
     const defaultDirectory = await repositoryTemporaryDirectory();
+    await writeFile(join(defaultDirectory, "package.json"), "{}", "utf8");
     const defaultReport = await runDoctor({
       cwd: defaultDirectory,
       env: configuredEnvironment(),
@@ -239,6 +240,7 @@ describe("runDoctor", () => {
 
   it("accepts a major-only current Node version", async () => {
     const directory = await repositoryTemporaryDirectory();
+    await writeFile(join(directory, "package.json"), "{}", "utf8");
 
     const report = await runDoctor({
       cwd: directory,
@@ -388,7 +390,7 @@ describe("runDoctor", () => {
       {
         "exitCode": 1,
         "output": "[still] doctor
-      [still] ok Node: v20.0.0 meets default requirement >=20.0.0 (no engines.node found)
+      [still] ok Node: v20.0.0 meets package.json engines.node >=20
       [still] ok packages: resolved @still/core, @still/react, @still/trmnl, @still/cli
       [still] fail config: Unknown Still config keys: unknown.
       [still] warn TRMNL_PLUGIN_ID: not set; archive upload needs the numeric plugin_settings id

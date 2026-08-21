@@ -31,12 +31,26 @@ See [roadmap.md](./roadmap.md) for the live engineering plan.
 
 ## Start
 
+You need Git, Node.js 20 or newer, and pnpm 9.15.9. The pnpm version is
+pinned in `package.json`; if it is not already installed, install that exact
+version with npm:
+
 ```bash
-pnpm install
+npm install --global pnpm@9.15.9
+```
+
+Then start from a fresh clone:
+
+```bash
+git clone https://github.com/erikras/react-trmnl.git
+cd react-trmnl
+pnpm install --frozen-lockfile
 pnpm preview:html
 ```
 
-`pnpm preview:html` writes `out/starter-dashboard.html`. The examples are React components and do not need a DOM or browser runtime to compile.
+`pnpm preview:html` writes `out/starter-dashboard.html`. Open that file to
+inspect the generated TRMNL Framework markup. The examples are React
+components and do not need a DOM or browser runtime to compile.
 
 ## Packages
 

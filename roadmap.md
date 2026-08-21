@@ -80,12 +80,11 @@ Completed:
 
 - [x] Audit and close leftover rename seams (21 August 2026).
 - [x] Implement useful `still doctor` checks (21 August 2026).
+- [x] Verify a clean-machine quickstart (21 August 2026).
 
 Next work:
 
-1. Verify a clean-machine quickstart.
-
-Do not implement extra devices while completing these steps.
+None. M3 publishable packages is later; do not start it unless Erik names more work.
 
 ---
 
@@ -169,11 +168,10 @@ The stable host tree is target-independent. The reconciler and `renderToTree` li
 
 Do not invent a second IR unless a future target cannot express itself from the host tree.
 
-### M2 — CLI loop: in progress
+### M2 — CLI loop: done
 
-Shipped: config, dev, preview, local `trmnlp`, archive upload, build, validate, and doctor.
-
-Next: verify a clean-machine quickstart.
+Shipped: config, dev, preview, local `trmnlp`, archive upload, build, validate,
+doctor, and a clean-machine quickstart verified with an empty dependency store.
 
 ### M3 — publishable packages: later
 

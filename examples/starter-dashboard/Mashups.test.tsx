@@ -34,8 +34,8 @@ describe("starter dashboard mashup markup", () => {
   </div>
   <div class="divider"></div>
   <div class="flex flex--col flex--center-y gap--[6px] grow">
-    <span class="text--large text--bold">Implemented useful still doctor environment checks.</span>
-    <span class="text--small text--gray-30">Next: Verify a clean-machine quickstart.</span>
+    <span class="text--large text--bold">Verified the clean-machine Still quickstart.</span>
+    <span class="text--small text--gray-30">Next: M3 publishable packages later; loop pauses unless Erik names more work.</span>
   </div>
 </div>
 <div class="title_bar">
@@ -52,7 +52,7 @@ describe("starter dashboard mashup markup", () => {
   <span class="text--small text--gray-30 text--bold">NEXT</span>
   <div class="divider"></div>
   <div class="flex flex--col flex--center-y gap--[8px] grow">
-    <span class="text--large text--bold">Verify a clean-machine quickstart.</span>
+    <span class="text--large text--bold">M3 publishable packages later; loop pauses unless Erik names more work.</span>
     <span class="text--small text--gray-30">21 Aug 2026</span>
   </div>
 </div>
@@ -70,7 +70,7 @@ describe("starter dashboard mashup markup", () => {
   <span class="text--small text--bold">NOW</span>
   <div class="divider"></div>
   <div class="flex flex--col flex--center-y grow">
-    <span class="text--base text--bold">Implemented useful still doctor environment checks.</span>
+    <span class="text--base text--bold">Verified the clean-machine Still quickstart.</span>
   </div>
 </div>`);
     expectLegalMashupMarkup(html);

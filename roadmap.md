@@ -214,21 +214,22 @@ Next (work these in order):
 3. react-trmnl validate: same illegal-tree / layout checks, CI-friendly exit codes.
 4. react-trmnl doctor: Node, packages, config, env (never print secrets).
 5. README quickstart that works from a clean machine.
+
 ### Phase 1 / M3 Publishable packages
 
-Ship three polished examples, public packages, and docs that are not a Cloud sales funnel.
+Publishable npm packages, three polished examples, and docs that are not a Cloud sales funnel.
 
-### Phase 2 later in this repo
+### Phase 2 — later in this repo
 
 Extra primitives only when a real screen needs them. Testing helpers. Changesets.
 
-Typed variable.number nodes only if a plugin needs TRMNL-side merge. Default emit remains finished Framework HTML.
+Typed `variable.number` nodes only if a plugin needs TRMNL-side merge. Default emit remains finished Framework HTML.
 
-### Phase 3+ other private repo
+### Phase 3+ — other private repo
 
-trmnl-cloud on Cloudflare. Do not scaffold it from this repo.
+`trmnl-cloud` on Cloudflare. Do not scaffold it from this repo.
 
-Async fetch during renderToMarkup stays OSS / talk. Cloud refresh prefers cached artifacts.
+Async fetch during `renderToMarkup` stays OSS / talk. Cloud refresh prefers cached artifacts.
 
 ### Done — already on origin/main
 
@@ -264,5 +265,5 @@ Force Refresh (or wait the plugin interval) after an upload. If the plugin degra
 - Never commit .agent/, out/, node_modules, dist, .render, `.env`, secrets, or generated watcher output (examples/plugin/src/*.liquid) unless the slice is specifically about those templates.
 - When the current task changes, update `examples/starter-dashboard/status.ts` so the device status screen stays true.
 - Follow this file. Ignore any cached Yoga / SVG / PNG / Alias plan.
-- Do not start trmnl-cloud from this repo.
-- One slice at a time. First defineConfig, then build plus manifest, then validate, then doctor.
+- Do not start `trmnl-cloud` from this repo.
+- One slice at a time, starting with defineConfig.

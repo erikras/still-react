@@ -1,5 +1,5 @@
 {
-  "name": "@react-trmnl/cli",
+  "name": "@still/cli",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -12,10 +12,10 @@
     }
   },
   "bin": {
-    "react-trmnl": "./src/cli.ts"
+    "still": "./src/cli.ts"
   },
   "dependencies": {
-    "@react-trmnl/core": "workspace:*",
+    "@still/trmnl": "workspace:*",
     "react": "19.0.0",
     "tsx": "^4.19.3"
   }

@@ -214,7 +214,7 @@ async function runWorker(options: {
 
   let serializedRequest = options.serializedRequest;
   if (options.entrySource !== undefined) {
-    const directory = await mkdtemp(join(tmpdir(), "react-trmnl-worker-"));
+    const directory = await mkdtemp(join(tmpdir(), "still-worker-"));
     temporaryDirectories.push(directory);
     const entryPath = join(directory, `Dashboard-${entryIndex++}.mjs`);
     await writeFile(entryPath, options.entrySource, "utf8");

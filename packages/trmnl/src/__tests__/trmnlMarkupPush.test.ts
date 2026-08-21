@@ -124,7 +124,7 @@ describe("createTrmnlMarkupPush", () => {
         {
           "fileReads": [],
           "logs": [
-            "[react-trmnl] set TRMNL_API_KEY to push markup to the device",
+            "[still] set TRMNL_API_KEY to push markup to the device",
           ],
           "results": [
             {
@@ -204,7 +204,7 @@ describe("createTrmnlMarkupPush", () => {
         {
           "fetchCalls": [],
           "logs": [
-            "[react-trmnl] set TRMNL_API_KEY to push markup to the device",
+            "[still] set TRMNL_API_KEY to push markup to the device",
           ],
           "push": undefined,
         }
@@ -290,7 +290,7 @@ describe("createTrmnlMarkupPush", () => {
           ],
         ],
         "logs": [
-          "[react-trmnl] uploaded markup to TRMNL (204)",
+          "[still] uploaded markup to TRMNL (204)",
         ],
         "request": {
           "archive": [
@@ -364,9 +364,9 @@ describe("createTrmnlMarkupPush", () => {
         {
           "fetchCount": 3,
           "logs": [
-            "[react-trmnl] TRMNL API key was rejected (401)",
-            "[react-trmnl] TRMNL API key was rejected (403)",
-            "[react-trmnl] could not upload markup to TRMNL (503)",
+            "[still] TRMNL API key was rejected (401)",
+            "[still] TRMNL API key was rejected (403)",
+            "[still] could not upload markup to TRMNL (503)",
           ],
         }
       `);
@@ -413,11 +413,11 @@ describe("createTrmnlMarkupPush", () => {
       {
         "archiveFetchCount": 0,
         "archiveLogs": [
-          "[react-trmnl] could not upload markup to TRMNL",
+          "[still] could not upload markup to TRMNL",
         ],
         "networkFetchCount": 1,
         "networkLogs": [
-          "[react-trmnl] could not upload markup to TRMNL",
+          "[still] could not upload markup to TRMNL",
         ],
       }
     `);
@@ -570,7 +570,7 @@ async function requestSnapshot(call: Parameters<typeof fetch> | undefined) {
 async function inspectZip(
   contents: Buffer,
 ): Promise<{ name: string; contents: string }[]> {
-  const directory = await mkdtemp(join(tmpdir(), "react-trmnl-test-"));
+  const directory = await mkdtemp(join(tmpdir(), "still-test-"));
   const archivePath = join(directory, "plugin.zip");
   try {
     await writeFile(archivePath, contents);

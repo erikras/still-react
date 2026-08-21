@@ -21,7 +21,7 @@ import { runCli } from "../runCli.js";
 
 const repositoryRoot = fileURLToPath(new URL("../../../../", import.meta.url));
 const primitivesUrl = pathToFileURL(
-  join(repositoryRoot, "packages/primitives/src/index.ts"),
+  join(repositoryRoot, "packages/react/src/index.ts"),
 ).href;
 const temporaryDirectories: string[] = [];
 
@@ -216,7 +216,7 @@ describe("buildArtifact", () => {
     }
   });
 
-  it("builds the custom entry and layouts loaded from trmnl.config.ts", async () => {
+  it("builds the custom entry and layouts loaded from still.config.ts", async () => {
     const directory = await temporaryDirectory();
     await Promise.all([
       mkdir(join(directory, "dashboards"), { recursive: true }),
@@ -224,7 +224,7 @@ describe("buildArtifact", () => {
     ]);
     await Promise.all([
       writeFile(
-        join(directory, "trmnl.config.ts"),
+        join(directory, "still.config.ts"),
         `export default { entry: "dashboards/Main.tsx", layouts: { "half-horizontal": "layouts/Wide.tsx", quadrant: "layouts/Small.tsx" } };\n`,
         "utf8",
       ),
@@ -337,7 +337,7 @@ describe("buildArtifact", () => {
       "utf8",
     );
     await writeFile(
-      join(directory, "trmnl.config.ts"),
+      join(directory, "still.config.ts"),
       `export default { layouts: { "half-horizontal": "src/Dashboard.tsx/Nested.tsx" } };\n`,
       "utf8",
     );
@@ -352,7 +352,7 @@ describe("buildArtifact", () => {
   });
 });
 
-describe("react-trmnl build", () => {
+describe("still build", () => {
   it("runs from the CLI with a custom output directory and never starts a watcher", async () => {
     const directory = await temporaryDirectory();
     await writeDefaultLayouts(directory, "CLI full");
@@ -415,8 +415,8 @@ describe("react-trmnl build", () => {
           "schemaVersion": 1,
         },
         "stderr": "",
-        "stdout": "[react-trmnl] Wrote artifact to artifacts/release
-      [react-trmnl] Manifest: artifacts/release/manifest.json
+        "stdout": "[still] Wrote artifact to artifacts/release
+      [still] Manifest: artifacts/release/manifest.json
       ",
       }
     `);
@@ -436,7 +436,7 @@ describe("react-trmnl build", () => {
       .toMatchInlineSnapshot(`
         {
           "exitCode": 1,
-          "stderr": "[react-trmnl] Dashboard entry does not exist: <project>/src/Dashboard.tsx
+          "stderr": "[still] Dashboard entry does not exist: <project>/src/Dashboard.tsx
         Hint: Pass the path to a .tsx, .ts, .jsx, or .js module.
         ",
           "stdout": "",
@@ -580,7 +580,7 @@ describe("atomic artifact replacement failures", () => {
 });
 
 async function temporaryDirectory(): Promise<string> {
-  const directory = await mkdtemp(join(tmpdir(), "react-trmnl-build-"));
+  const directory = await mkdtemp(join(tmpdir(), "still-build-"));
   temporaryDirectories.push(directory);
   return directory;
 }

@@ -248,7 +248,7 @@ export async function watchEntry(
     return new CliError(`Could not continue watching ${JSON.stringify(path)}.`, {
       cause: error,
       detail: error instanceof Error ? error.message : String(error),
-      hint: "Restart react-trmnl dev after checking the watched path.",
+      hint: "Restart still dev after checking the watched path.",
     });
   }
 

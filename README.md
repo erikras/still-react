@@ -1,143 +1,167 @@
-# react-trmnl
+# Still
 
-A custom React renderer that turns JSX host primitives into TRMNL Framework 3.2 HTML. `react-reconciler` builds a browserless host tree, then `renderToMarkup` serializes it for a Private Plugin's `.layout` template.
+> **Still — React for displays that do not move.**
+
+Still is an open-source framework for writing ambient-display applications with React and TypeScript. React is the frontend, Still's serializable host tree is the target-independent intermediate representation (IR), and TRMNL is the first and currently implemented target.
 
 ```tsx
-import { renderToMarkup } from "@react-trmnl/core";
-import { Screen, Text } from "@react-trmnl/primitives";
+import { Screen, Text } from "@still/react";
+import { renderToMarkup } from "@still/trmnl";
 
 const html = renderToMarkup(
   <Screen>
-    <Text>Hello TRMNL</Text>
+    <Text>Hello from Still</Text>
   </Screen>,
 );
 ```
 
-The render path is deliberately small:
+The current pipeline is:
 
 ```text
-React JSX → react-reconciler host tree → TRMNL Framework HTML
+React + TypeScript
+  -> @still/react host primitives
+  -> @still/core target-independent tree
+  -> @still/trmnl
+  -> TRMNL Framework HTML / plugin Liquid
 ```
 
-There is no DOM, browser runtime, Yoga layout pass, SVG backend, or PNG backend. MIT licensed, not necessarily maintained.
+Future display targets are an architectural direction, not a promise of supported hardware. This repository does not include extra device adapters, image backends, a Yoga layout engine, or Still Cloud.
 
-See [roadmap.md](./roadmap.md) for the live engineering spec.
+See [roadmap.md](./roadmap.md) for the live engineering plan.
 
 ## Start
 
 ```bash
 pnpm install
-pnpm render
+pnpm preview:html
 ```
 
-`pnpm render` writes `out/starter-dashboard.html` for local inspection. Use `pnpm dev` with the TRMNL credentials described below to update a Private Plugin directly from the generated Liquid files.
+`pnpm preview:html` writes `out/starter-dashboard.html`. The examples are React components and do not need a DOM or browser runtime to compile.
 
-## Local preview
+## Packages
 
-The included `trmnlp` plugin turns JSX edits into a live Framework HTML preview. Install the preview server with Ruby 3.4 or newer:
+- `@still/core` — the host tree IR, reconciler, host types, and `renderToTree`
+- `@still/react` — `Screen`, `Box`, `Row`, `Column`, `Text`, `Image`, and `Divider`
+- `@still/trmnl` — `renderToMarkup`, TRMNL Framework HTML emission, and Private Plugin archive upload
+- `@still/cli` — the `still` command-line interface
+
+`renderToMarkup` is intentionally not exported from `@still/core`:
+
+```tsx
+import { renderToTree } from "@still/core";
+import { Screen, Text } from "@still/react";
+import { renderToMarkup } from "@still/trmnl";
+
+const dashboard = (
+  <Screen>
+    <Text>System ready</Text>
+  </Screen>
+);
+
+const tree = renderToTree(dashboard);
+const markup = renderToMarkup(dashboard);
+```
+
+The public primitives deliberately remain small. `Stack` and `Metric` are future API ideas, not current exports.
+
+## CLI
+
+The only executable is `still`:
+
+```bash
+# Print TRMNL Framework HTML to stdout
+pnpm exec still preview examples/starter-dashboard/Dashboard.tsx
+
+# Write a one-off HTML or Liquid preview
+pnpm exec still preview examples/starter-dashboard/Dashboard.tsx \
+  --output out/starter-dashboard.html
+
+# Watch source files and update the plugin Liquid templates
+pnpm exec still dev examples/starter-dashboard/Dashboard.tsx \
+  --output examples/plugin/src/full.liquid
+
+# Build an immutable artifact directory and manifest
+pnpm exec still build --output dist
+
+# Validate the config and configured layouts without writing or uploading
+pnpm exec still validate
+
+# Environment checks; currently an exit-0 stub
+pnpm exec still doctor
+```
+
+`preview` never uploads. `dev` requires `--output`; when the entry is `Dashboard.tsx` and the named mashup siblings exist, it also writes `half_horizontal.liquid`, `half_vertical.liquid`, and `quadrant.liquid` beside the full template. `build` reads the Still config, writes Framework HTML plus `manifest.json`, and never uploads. `validate` renders configured layouts to catch config and structural errors.
+
+## Configuration
+
+Still discovers `still.config.ts`, `still.config.mts`, `still.config.js`, or `still.config.mjs` at the project root. The default entry is `src/Dashboard.tsx`; the TRMNL layout names remain `full`, `half-horizontal`, `half-vertical`, and `quadrant`.
+
+```ts
+import { defineConfig } from "@still/cli";
+
+export default defineConfig({
+  entry: "src/Dashboard.tsx",
+  layouts: {
+    "half-horizontal": "src/HalfHorizontal.tsx",
+    "half-vertical": "src/HalfVertical.tsx",
+    quadrant: "src/Quadrant.tsx",
+  },
+});
+```
+
+## Local TRMNL preview
+
+The included plugin works with [`trmnlp`](https://github.com/usetrmnl/trmnlp). Install its preview server with Ruby 3.4 or newer:
 
 ```bash
 gem install trmnl_preview
 ```
 
-Then run two terminals. In the first, from the repository root:
-
-```bash
-pnpm dev
-```
-
-In the second, start `trmnlp` from the plugin directory:
+Run `pnpm dev` from the repository root. In another terminal:
 
 ```bash
 cd examples/plugin
 trmnlp serve
 ```
 
-Open <http://localhost:4567>. The `react-trmnl dev` watcher renders changes from the starter dashboard entries into the four Liquid templates under `examples/plugin/src`; `trmnlp` watches that plugin source and reloads the page.
+Open <http://localhost:4567>. As a Ruby-free alternative, run the `trmnl/trmnlp` Docker image from `examples/plugin`.
 
-As a Ruby-free alternative, run the preview server through Docker from `examples/plugin`:
-
-```bash
-docker run \
-  --pull always \
-  --publish 4567:4567 \
-  --volume "$(pwd):/plugin" \
-  trmnl/trmnlp serve \
-  --bind 0.0.0.0
-```
-
-All four plugin sizes are generated from named React entries using the same host primitives:
+The four starter entries map to TRMNL's existing layouts:
 
 - `Dashboard.tsx` -> `full.liquid`
 - `HalfHorizontal.tsx` -> `half_horizontal.liquid`
 - `HalfVertical.tsx` -> `half_vertical.liquid`
 - `Quadrant.tsx` -> `quadrant.liquid`
 
-The entries live in `examples/starter-dashboard`, and their generated templates live in `examples/plugin/src`.
+## TRMNL archive upload
 
-## CLI
-
-The package provides `react-trmnl render` for one-off HTML generation and `react-trmnl dev` for watched output:
-
-```bash
-# Print Framework HTML to stdout
-pnpm exec react-trmnl render examples/starter-dashboard/Dashboard.tsx
-
-# Write Framework HTML to a file
-pnpm exec react-trmnl render examples/starter-dashboard/Dashboard.tsx \
-  --output dashboard.html
-
-# Watch source changes and keep a Liquid template updated
-pnpm exec react-trmnl dev examples/starter-dashboard/Dashboard.tsx \
-  --output examples/plugin/src/full.liquid
-```
-
-The entry module must default-export a React component or React element. Output files may use `.html` or `.liquid`; both contain Framework HTML. The `dev` command requires `--output`, watches the entry file and JavaScript or TypeScript files within its directory, and keeps using a fresh render worker after each change. When the entry is `Dashboard.tsx` and the three named mashup siblings exist, `dev` also writes `half_horizontal.liquid`, `half_vertical.liquid`, and `quadrant.liquid` beside the requested output. `render` always writes only its requested output.
-
-`react-trmnl build` writes an immutable `dist/` artifact plus `manifest.json`; it never uploads to TRMNL.
-
-To make `dev` upload the generated Liquid as a Private Plugin's real markup, set both variables in the environment or the gitignored repository-root `.env`:
+`still dev` can upload the generated templates to a TRMNL Private Plugin. Set these in the environment or the gitignored repository-root `.env`:
 
 ```dotenv
 TRMNL_PLUGIN_ID=your_numeric_plugin_settings_id
 TRMNL_API_KEY=user_your_api_key
 ```
 
-`TRMNL_PLUGIN_ID` is the numeric `plugin_settings` id, not the webhook UUID. Create the User API key at [trmnl.com/account](https://trmnl.com/account); it starts with `user_`.
+`TRMNL_PLUGIN_ID` is the numeric `plugin_settings` id, not the webhook UUID. The plugin must keep `strategy: webhook`.
 
-After each successful dev render, `react-trmnl` uploads a flat ZIP containing `settings.yml`, `full.liquid`, the three mashup templates, and `shared.liquid` from the plugin source directory. The first upload in a dev session starts immediately; later renders are coalesced to at most one upload every two minutes, with the latest files winning. The Private Plugin reads these files directly, so its Full markup does not need pasted HTML or a Liquid `html` yield. `render` remains local and never uploads.
-
-Convenience scripts target the included dashboards:
-
-```bash
-pnpm dev             # watches JSX and writes all four plugin Liquid files
-pnpm preview         # one-off write of all four plugin Liquid files
-pnpm render          # writes out/starter-dashboard.html
-pnpm render:desk     # writes out/desk-dashboard.html
-pnpm test
-pnpm typecheck
-```
+After a successful dev render, `@still/trmnl` creates a flat `plugin.zip` from the supported files in the plugin source directory and posts it to `https://trmnl.com/api/plugin_settings/<id>/archive`. The first upload starts immediately; later renders are coalesced to at most one upload every two minutes. Credentials are never logged. The uploaded Liquid files are the plugin markup, so the Full tab does not need a pasted `{{ html }}` yield.
 
 ## Renderer behavior
 
-The public primitives are `Screen`, `Box`, `Row`, `Column`, `Text`, `Image`, and `Divider`. Container, spacing, alignment, typography, border, and ink props are translated to TRMNL Framework utility classes where supported.
+The host tree contains display concepts, not Liquid tags or TRMNL Framework classes. The TRMNL emitter translates supported spacing, alignment, typography, border, image, divider, title-bar, and ink props to Framework HTML.
 
-`Screen`'s `invert` prop maps to the Framework `inverse` class. Visual colors use the named `Ink` values `"black"`, `"dark"`, `"light"`, and `"white"`; border and divider widths use the `Thickness` values `1`, `2`, and `4`. Text size, gap, padding, margin, and `borderRadius` accept Framework token names or a numeric pixel hatch. `grow`, `shrink`, and `flex` are booleans (with a `0` | `1` hatch). Text `weight` is `"regular"` | `"bold"` or `100`–`900`.
+Each result contains one `.layout`. A top-level `Row` or `Column` sets its direction; nested rows and columns emit flex containers. Optional `Screen` title props emit a sibling `.title_bar`. `Image` passes its `src` through and is not loaded, embedded, or rasterized. Output stays ASCII-safe for Liquid.
 
-Optional `Screen` `title`, `subtitle`, and `titleIcon` props emit a Framework `.title_bar` after the single `.layout` as its sibling, never inside it.
+## Convenience scripts
 
-`Image` passes its `src` through to the generated `<img>` element. The renderer does not load, embed, rasterize, or otherwise transform image files.
-
-Use `renderToTree(element)` when you need the serializable reconciler host tree and `renderToMarkup(element)` for the final Framework HTML.
-
-Illegal Framework trees throw during rendering instead of emitting markup the device would ignore.
-
-## Packages
-
-- `@react-trmnl/core` — custom reconciler host tree and Framework HTML serializer
-- `@react-trmnl/primitives` — Screen, Box, Row, Column, Text, Image, and Divider components
-- `@react-trmnl/cli` — HTML-only `render` and `dev` commands
-- `examples/*` — JSX dashboards that compile to Framework HTML
+```bash
+pnpm dev             # watch JSX and write all four plugin Liquid files
+pnpm preview         # one-off write of all four plugin Liquid files
+pnpm preview:html    # write out/starter-dashboard.html
+pnpm preview:desk    # write out/desk-dashboard.html
+pnpm test
+pnpm typecheck
+```
 
 ## License
 

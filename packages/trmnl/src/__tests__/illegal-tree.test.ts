@@ -101,14 +101,16 @@ describe("illegal Framework trees", () => {
     );
   });
 
-  it("rethrows errors captured while React renders a component", () => {
-    function BrokenDashboard(): never {
+  it("rethrows errors captured while React renders a nested component", () => {
+    function BrokenWidget(): never {
       throw new Error("dashboard render exploded");
     }
 
-    expect(() => renderToMarkup(createElement(BrokenDashboard))).toThrow(
-      "dashboard render exploded",
-    );
+    expect(() =>
+      renderToMarkup(
+        createElement("screen", null, createElement(BrokenWidget)),
+      ),
+    ).toThrow("dashboard render exploded");
   });
 
   it("rejects nested layout classes in emitted HTML", () => {

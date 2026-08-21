@@ -5,15 +5,15 @@ import { afterEach, beforeEach, describe, expect, expectTypeOf, it } from "vites
 import {
   CONFIG_SCHEMA_VERSION,
   defineConfig,
-  loadReactTrmnlConfig,
-  parseReactTrmnlConfig,
-  type LoadedReactTrmnlConfig,
+  loadStillConfig,
+  parseStillConfig,
+  type LoadedStillConfig,
 } from "../index.js";
 
 let configDirectory: string;
 
 beforeEach(async () => {
-  configDirectory = await mkdtemp(join(tmpdir(), "react-trmnl-config-"));
+  configDirectory = await mkdtemp(join(tmpdir(), "still-config-"));
   await writeFile(
     join(configDirectory, "package.json"),
     JSON.stringify({ type: "module" }),
@@ -40,11 +40,11 @@ describe("defineConfig", () => {
   });
 });
 
-describe("parseReactTrmnlConfig", () => {
+describe("parseStillConfig", () => {
   it("applies the versioned defaults for null and undefined input", () => {
     expect({
-      fromNull: parseReactTrmnlConfig(null),
-      fromUndefined: parseReactTrmnlConfig(undefined),
+      fromNull: parseStillConfig(null),
+      fromUndefined: parseStillConfig(undefined),
       schemaVersionConstant: CONFIG_SCHEMA_VERSION,
     }).toMatchInlineSnapshot(`
       {
@@ -75,7 +75,7 @@ describe("parseReactTrmnlConfig", () => {
 
   it("merges a custom entry, layouts, and refresh", () => {
     expect(
-      parseReactTrmnlConfig({
+      parseStillConfig({
         entry: "dashboards/Main.mts",
         layouts: {
           full: "layouts/Full.mts",
@@ -103,7 +103,7 @@ describe("parseReactTrmnlConfig", () => {
 
   it("defaults omitted layouts and schemaVersion from a custom entry", () => {
     expect(
-      parseReactTrmnlConfig({ entry: "Dashboard.jsx" }),
+      parseStillConfig({ entry: "Dashboard.jsx" }),
     ).toMatchInlineSnapshot(`
       {
         "entry": "Dashboard.jsx",
@@ -128,14 +128,14 @@ describe("parseReactTrmnlConfig", () => {
     ];
 
     expect(
-      invalidInputs.map((input) => captureError(() => parseReactTrmnlConfig(input))),
+      invalidInputs.map((input) => captureError(() => parseStillConfig(input))),
     ).toMatchInlineSnapshot(`
       [
-        "CliError: React TRMNL config must be an object.",
-        "CliError: React TRMNL config must be an object.",
-        "CliError: React TRMNL config must be an object.",
-        "CliError: React TRMNL config must be an object.",
-        "CliError: React TRMNL config must be an object.",
+        "CliError: Still config must be an object.",
+        "CliError: Still config must be an object.",
+        "CliError: Still config must be an object.",
+        "CliError: Still config must be an object.",
+        "CliError: Still config must be an object.",
       ]
     `);
   });
@@ -143,31 +143,31 @@ describe("parseReactTrmnlConfig", () => {
   it("rejects unknown top-level and layout keys", () => {
     expect({
       layouts: captureError(() =>
-        parseReactTrmnlConfig({
+        parseStillConfig({
           layouts: { full: "Full.tsx", portrait: "Portrait.tsx" },
         }),
       ),
       topLevel: captureError(() =>
-        parseReactTrmnlConfig({ entry: "Dashboard.tsx", mode: "dark", port: 3 }),
+        parseStillConfig({ entry: "Dashboard.tsx", mode: "dark", port: 3 }),
       ),
     }).toMatchInlineSnapshot(`
       {
-        "layouts": "CliError: Unknown React TRMNL layout keys: portrait.",
-        "topLevel": "CliError: Unknown React TRMNL config keys: mode, port.",
+        "layouts": "CliError: Unknown Still layout keys: portrait.",
+        "topLevel": "CliError: Unknown Still config keys: mode, port.",
       }
     `);
   });
 
   it("rejects unsupported schema versions", () => {
     expect([
-      captureError(() => parseReactTrmnlConfig({ schemaVersion: 2 })),
-      captureError(() => parseReactTrmnlConfig({ schemaVersion: "1" })),
-      captureError(() => parseReactTrmnlConfig({ schemaVersion: null })),
+      captureError(() => parseStillConfig({ schemaVersion: 2 })),
+      captureError(() => parseStillConfig({ schemaVersion: "1" })),
+      captureError(() => parseStillConfig({ schemaVersion: null })),
     ]).toMatchInlineSnapshot(`
       [
-        "CliError: Unsupported React TRMNL config schemaVersion. Supported schemaVersion: 1.",
-        "CliError: Unsupported React TRMNL config schemaVersion. Supported schemaVersion: 1.",
-        "CliError: Unsupported React TRMNL config schemaVersion. Supported schemaVersion: 1.",
+        "CliError: Unsupported Still config schemaVersion. Supported schemaVersion: 1.",
+        "CliError: Unsupported Still config schemaVersion. Supported schemaVersion: 1.",
+        "CliError: Unsupported Still config schemaVersion. Supported schemaVersion: 1.",
       ]
     `);
   });
@@ -175,32 +175,32 @@ describe("parseReactTrmnlConfig", () => {
   it("rejects invalid entries and layouts", () => {
     expect({
       entries: ["", "   ", 12, null].map((entry) =>
-        captureError(() => parseReactTrmnlConfig({ entry })),
+        captureError(() => parseStillConfig({ entry })),
       ),
       layoutObjects: [[], "layouts", null].map((layouts) =>
-        captureError(() => parseReactTrmnlConfig({ layouts })),
+        captureError(() => parseStillConfig({ layouts })),
       ),
       layoutValues: ["", "   ", 12, null].map((full) =>
-        captureError(() => parseReactTrmnlConfig({ layouts: { full } })),
+        captureError(() => parseStillConfig({ layouts: { full } })),
       ),
     }).toMatchInlineSnapshot(`
       {
         "entries": [
-          "CliError: React TRMNL config entry must be a non-empty string.",
-          "CliError: React TRMNL config entry must be a non-empty string.",
-          "CliError: React TRMNL config entry must be a non-empty string.",
-          "CliError: React TRMNL config entry must be a non-empty string.",
+          "CliError: Still config entry must be a non-empty string.",
+          "CliError: Still config entry must be a non-empty string.",
+          "CliError: Still config entry must be a non-empty string.",
+          "CliError: Still config entry must be a non-empty string.",
         ],
         "layoutObjects": [
-          "CliError: React TRMNL config layouts must be an object.",
-          "CliError: React TRMNL config layouts must be an object.",
-          "CliError: React TRMNL config layouts must be an object.",
+          "CliError: Still config layouts must be an object.",
+          "CliError: Still config layouts must be an object.",
+          "CliError: Still config layouts must be an object.",
         ],
         "layoutValues": [
-          "CliError: React TRMNL config layout full must be a non-empty string.",
-          "CliError: React TRMNL config layout full must be a non-empty string.",
-          "CliError: React TRMNL config layout full must be a non-empty string.",
-          "CliError: React TRMNL config layout full must be a non-empty string.",
+          "CliError: Still config layout full must be a non-empty string.",
+          "CliError: Still config layout full must be a non-empty string.",
+          "CliError: Still config layout full must be a non-empty string.",
+          "CliError: Still config layout full must be a non-empty string.",
         ],
       }
     `);
@@ -219,25 +219,25 @@ describe("parseReactTrmnlConfig", () => {
 
     expect(
       invalidRefreshValues.map((refresh) =>
-        captureError(() => parseReactTrmnlConfig({ refresh })),
+        captureError(() => parseStillConfig({ refresh })),
       ),
     ).toMatchInlineSnapshot(`
       [
-        "CliError: React TRMNL config refresh must be a positive integer in minutes.",
-        "CliError: React TRMNL config refresh must be a positive integer in minutes.",
-        "CliError: React TRMNL config refresh must be a positive integer in minutes.",
-        "CliError: React TRMNL config refresh must be a positive integer in minutes.",
-        "CliError: React TRMNL config refresh must be a positive integer in minutes.",
-        "CliError: React TRMNL config refresh must be a positive integer in minutes.",
-        "CliError: React TRMNL config refresh must be a positive integer in minutes.",
+        "CliError: Still config refresh must be a positive integer in minutes.",
+        "CliError: Still config refresh must be a positive integer in minutes.",
+        "CliError: Still config refresh must be a positive integer in minutes.",
+        "CliError: Still config refresh must be a positive integer in minutes.",
+        "CliError: Still config refresh must be a positive integer in minutes.",
+        "CliError: Still config refresh must be a positive integer in minutes.",
+        "CliError: Still config refresh must be a positive integer in minutes.",
       ]
     `);
   });
 });
 
-describe("loadReactTrmnlConfig", () => {
+describe("loadStillConfig", () => {
   it("uses relative defaults when no config file exists", async () => {
-    expect(await loadReactTrmnlConfig()).toMatchInlineSnapshot(`
+    expect(await loadStillConfig()).toMatchInlineSnapshot(`
       {
         "configFile": undefined,
         "entry": "src/Dashboard.tsx",
@@ -252,16 +252,16 @@ describe("loadReactTrmnlConfig", () => {
     `);
   });
 
-  it("loads a trmnl.config.ts default export", async () => {
+  it("loads a still.config.ts default export", async () => {
     await writeConfig(
-      "trmnl.config.ts",
+      "still.config.ts",
       'export default { entry: "source/Primary.tsx" };',
     );
 
-    expect(normalizeLoaded(await loadReactTrmnlConfig(configDirectory)))
+    expect(normalizeLoaded(await loadStillConfig(configDirectory)))
       .toMatchInlineSnapshot(`
         {
-          "configFile": "trmnl.config.ts",
+          "configFile": "still.config.ts",
           "entry": "source/Primary.tsx",
           "layouts": {
             "full": "source/Primary.tsx",
@@ -274,16 +274,16 @@ describe("loadReactTrmnlConfig", () => {
       `);
   });
 
-  it("loads react-trmnl.config.js when trmnl.config names are absent", async () => {
+  it("loads the still.config.js variant", async () => {
     await writeConfig(
-      "react-trmnl.config.js",
+      "still.config.js",
       'export default { entry: "fallback/Dashboard.js", refresh: 5 };',
     );
 
-    expect(normalizeLoaded(await loadReactTrmnlConfig(configDirectory)))
+    expect(normalizeLoaded(await loadStillConfig(configDirectory)))
       .toMatchInlineSnapshot(`
         {
-          "configFile": "react-trmnl.config.js",
+          "configFile": "still.config.js",
           "entry": "fallback/Dashboard.js",
           "layouts": {
             "full": "fallback/Dashboard.js",
@@ -297,24 +297,24 @@ describe("loadReactTrmnlConfig", () => {
       `);
   });
 
-  it("uses the first match when both config name families exist", async () => {
+  it("uses the first supported extension when multiple config files exist", async () => {
     await writeConfig(
-      "trmnl.config.ts",
+      "still.config.ts",
       'export default { entry: "first/Dashboard.tsx" };',
     );
     await writeConfig(
-      "react-trmnl.config.ts",
+      "still.config.js",
       'export default { entry: "second/Dashboard.tsx" };',
     );
 
-    const loaded = await loadReactTrmnlConfig(configDirectory);
+    const loaded = await loadStillConfig(configDirectory);
 
     expect({
       configFile: basename(loaded.configFile ?? ""),
       entry: relative(configDirectory, loaded.entry),
     }).toMatchInlineSnapshot(`
       {
-        "configFile": "trmnl.config.ts",
+        "configFile": "still.config.ts",
         "entry": "first/Dashboard.tsx",
       }
     `);
@@ -322,7 +322,7 @@ describe("loadReactTrmnlConfig", () => {
 
   it("resolves custom relative paths against the config directory", async () => {
     await writeConfig(
-      "trmnl.config.mts",
+      "still.config.mts",
       `export default {
         entry: "source/Main.tsx",
         layouts: {
@@ -335,10 +335,10 @@ describe("loadReactTrmnlConfig", () => {
       };`,
     );
 
-    expect(normalizeLoaded(await loadReactTrmnlConfig(configDirectory)))
+    expect(normalizeLoaded(await loadStillConfig(configDirectory)))
       .toMatchInlineSnapshot(`
         {
-          "configFile": "trmnl.config.mts",
+          "configFile": "still.config.mts",
           "entry": "source/Main.tsx",
           "layouts": {
             "full": "custom/Full.tsx",
@@ -355,26 +355,26 @@ describe("loadReactTrmnlConfig", () => {
   it("reports import, missing default export, and invalid default export failures", async () => {
     const cases = [
       {
-        fileName: "trmnl.config.ts",
+        fileName: "still.config.ts",
         source: 'throw new Error("module exploded");',
       },
       {
-        fileName: "trmnl.config.mts",
+        fileName: "still.config.mts",
         source: "export const config = {};",
       },
       {
-        fileName: "trmnl.config.mjs",
+        fileName: "still.config.mjs",
         source: "export default null;",
       },
     ] as const;
     const failures: string[] = [];
 
     for (const testCase of cases) {
-      const directory = await mkdtemp(join(tmpdir(), "react-trmnl-invalid-config-"));
+      const directory = await mkdtemp(join(tmpdir(), "still-invalid-config-"));
       try {
         await writeFile(join(directory, testCase.fileName), testCase.source, "utf8");
         failures.push(
-          await captureAsyncError(() => loadReactTrmnlConfig(directory)),
+          await captureAsyncError(() => loadStillConfig(directory)),
         );
       } finally {
         await rm(directory, { recursive: true, force: true });
@@ -382,12 +382,12 @@ describe("loadReactTrmnlConfig", () => {
     }
 
     expect(
-      failures.map((failure) => failure.replace(/: \/.*trmnl\.config/, ": trmnl.config")),
+      failures.map((failure) => failure.replace(/: \/.*still\.config/, ": still.config")),
     ).toMatchInlineSnapshot(`
       [
-        "CliError: Could not import React TRMNL config: trmnl.config.ts.",
-        "CliError: React TRMNL config must have a default export: trmnl.config.mts.",
-        "CliError: React TRMNL config default export must be an object: trmnl.config.mjs.",
+        "CliError: Could not import Still config: still.config.ts.",
+        "CliError: Still config must have a default export: still.config.mts.",
+        "CliError: Still config default export must be an object: still.config.mjs.",
       ]
     `);
   });
@@ -397,7 +397,7 @@ async function writeConfig(fileName: string, source: string): Promise<void> {
   await writeFile(join(configDirectory, fileName), source, "utf8");
 }
 
-function normalizeLoaded(config: LoadedReactTrmnlConfig) {
+function normalizeLoaded(config: LoadedStillConfig) {
   return {
     ...config,
     entry: relative(configDirectory, config.entry),

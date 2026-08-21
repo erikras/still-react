@@ -46,9 +46,7 @@ export async function createTrmnlMarkupPush(options: {
     return undefined;
   }
   if (configuration.apiKey === undefined) {
-    options.log(
-      "[react-trmnl] set TRMNL_API_KEY to push markup to the device",
-    );
+    options.log("[still] set TRMNL_API_KEY to push markup to the device");
     return undefined;
   }
 
@@ -109,21 +107,19 @@ export async function createTrmnlMarkupPush(options: {
       });
       if (response.status === 401 || response.status === 403) {
         options.log(
-          `[react-trmnl] TRMNL API key was rejected (${response.status})`,
+          `[still] TRMNL API key was rejected (${response.status})`,
         );
         return;
       }
       if (!response.ok) {
         options.log(
-          `[react-trmnl] could not upload markup to TRMNL (${response.status})`,
+          `[still] could not upload markup to TRMNL (${response.status})`,
         );
         return;
       }
-      options.log(
-        `[react-trmnl] uploaded markup to TRMNL (${response.status})`,
-      );
+      options.log(`[still] uploaded markup to TRMNL (${response.status})`);
     } catch {
-      options.log("[react-trmnl] could not upload markup to TRMNL");
+      options.log("[still] could not upload markup to TRMNL");
     }
   }
 }
@@ -186,9 +182,7 @@ async function createPluginArchive(
   const filenames = PLUGIN_FILENAMES.filter((name) =>
     sourceFilenames.has(name),
   );
-  const temporaryDirectory = await mkdtemp(
-    join(tmpdir(), "react-trmnl-plugin-"),
-  );
+  const temporaryDirectory = await mkdtemp(join(tmpdir(), "still-plugin-"));
   const archivePath = join(temporaryDirectory, "plugin.zip");
 
   try {

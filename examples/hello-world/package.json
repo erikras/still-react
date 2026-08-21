@@ -1,10 +1,14 @@
 {
-  "name": "@react-trmnl/example-hello-world",
+  "name": "@still/example-hello-world",
   "private": true,
   "type": "module",
   "dependencies": {
-    "@react-trmnl/core": "workspace:*",
-    "@react-trmnl/primitives": "workspace:*",
+    "@still/react": "workspace:*",
+    "@still/trmnl": "workspace:*",
     "react": "19.0.0"
+  },
+  "devDependencies": {
+    "@still/core": "workspace:*",
+    "vitest": "^3.0.9"
   }
 }

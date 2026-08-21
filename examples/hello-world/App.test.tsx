@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
-import { renderToMarkup, renderToTree } from "@react-trmnl/core";
+import { renderToTree } from "@still/core";
+import { renderToMarkup } from "@still/trmnl";
 import {
   Box,
   Column,
@@ -9,7 +10,7 @@ import {
   Row,
   Screen,
   Text,
-} from "@react-trmnl/primitives";
+} from "@still/react";
 import App from "./App.js";
 
 describe("hello-world example", () => {
@@ -19,18 +20,18 @@ describe("hello-world example", () => {
         createElement(
           Screen,
           null,
-          createElement(Text, null, "Hello TRMNL"),
+          createElement(Text, null, "Hello Still"),
         ),
       ),
     ).toBe(`<div class="layout layout--col">
-  <span class="text--base">Hello TRMNL</span>
+  <span class="text--base">Hello Still</span>
 </div>`);
   });
 
   it("renders the public Screen and Text primitives through the custom reconciler", () => {
     expect(renderToTree(createElement(App))).toEqual({
       kind: "screen",
-      children: [{ kind: "text", text: "Hello TRMNL" }],
+      children: [{ kind: "text", text: "Hello Still" }],
     });
   });
 

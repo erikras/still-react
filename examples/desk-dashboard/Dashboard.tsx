@@ -7,7 +7,7 @@ import {
   Text,
   type Ink,
   type Thickness,
-} from "@react-trmnl/primitives";
+} from "@still/react";
 import {
   mockDeskDashboardData,
   type CalendarEvent,

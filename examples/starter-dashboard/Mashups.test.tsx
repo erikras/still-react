@@ -1,4 +1,4 @@
-import { renderToMarkup } from "@react-trmnl/core";
+import { renderToMarkup } from "@still/trmnl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import HalfHorizontal from "./HalfHorizontal.js";
 import HalfVertical from "./HalfVertical.js";
@@ -34,12 +34,12 @@ describe("starter dashboard mashup markup", () => {
   </div>
   <div class="divider"></div>
   <div class="flex flex--col flex--center-y gap--[6px] grow">
-    <span class="text--large text--bold">validate runs structural / device / layout checks with CI exit codes.</span>
-    <span class="text--small text--gray-30">Next: react-trmnl doctor: Node / packages / config / env.</span>
+    <span class="text--large text--bold">Renamed the framework to Still. TRMNL is the first target.</span>
+    <span class="text--small text--gray-30">Next: Leftover seams, then still doctor and a clean-machine quickstart.</span>
   </div>
 </div>
 <div class="title_bar">
-  <span class="title">react-trmnl</span>
+  <span class="title">Still</span>
 </div>`);
     expectLegalMashupMarkup(html);
   });
@@ -52,12 +52,12 @@ describe("starter dashboard mashup markup", () => {
   <span class="text--small text--gray-30 text--bold">NEXT</span>
   <div class="divider"></div>
   <div class="flex flex--col flex--center-y gap--[8px] grow">
-    <span class="text--large text--bold">react-trmnl doctor: Node / packages / config / env.</span>
+    <span class="text--large text--bold">Leftover seams, then still doctor and a clean-machine quickstart.</span>
     <span class="text--small text--gray-30">21 Aug 2026</span>
   </div>
 </div>
 <div class="title_bar">
-  <span class="title">react-trmnl</span>
+  <span class="title">Still</span>
 </div>`);
     expectLegalMashupMarkup(html);
   });
@@ -70,7 +70,7 @@ describe("starter dashboard mashup markup", () => {
   <span class="text--small text--bold">NOW</span>
   <div class="divider"></div>
   <div class="flex flex--col flex--center-y grow">
-    <span class="text--base text--bold">validate runs structural / device / layout checks with CI exit codes.</span>
+    <span class="text--base text--bold">Renamed the framework to Still. TRMNL is the first target.</span>
   </div>
 </div>`);
     expectLegalMashupMarkup(html);

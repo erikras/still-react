@@ -4,7 +4,7 @@ import type { Thickness } from "./thickness.js";
 
 export type LayoutDimension = number | `${number}%`;
 
-/** Framework grow/shrink is on/off; 0 | 1 remains a numeric hatch. */
+/** Flex grow/shrink is on/off; 0 | 1 remains a numeric hatch. */
 export type FlexFlag = boolean | 0 | 1;
 
 export type BorderRadius =
@@ -19,7 +19,7 @@ export type BorderRadius =
   | "full"
   | number;
 
-/** Host layout properties translated to TRMNL Framework utility classes when supported. */
+/** Host layout properties interpreted by target renderers when supported. */
 export interface LayoutProps {
   width?: LayoutDimension;
   height?: LayoutDimension;

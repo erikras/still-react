@@ -20,11 +20,11 @@ describe("CLI errors", () => {
       object: formatError({ reason: "object failure" }),
     }).toMatchInlineSnapshot(`
       {
-        "object": "[react-trmnl] [object Object]",
-        "string": "[react-trmnl] string failure",
-        "withStack": "[react-trmnl] Error: native failure
+        "object": "[still] [object Object]",
+        "string": "[still] string failure",
+        "withStack": "[still] Error: native failure
           at dashboard.tsx:1:1",
-        "withoutStack": "[react-trmnl] stackless failure",
+        "withoutStack": "[still] stackless failure",
       }
     `);
   });
@@ -39,7 +39,7 @@ describe("CLI errors", () => {
     }));
     const { parseCliArgs } = await import("../parseArgs.js");
 
-    expect(() => parseCliArgs(["render", "Dashboard.tsx"], "/repo"))
+    expect(() => parseCliArgs(["preview", "Dashboard.tsx"], "/repo"))
       .toThrowErrorMatchingInlineSnapshot(
         `[CliError: Could not parse command options.]`,
       );

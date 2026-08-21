@@ -1,11 +1,11 @@
 import type {
   ContainerChildNode,
+  Gap,
   HostProps,
+  Ink,
   ScreenNode,
-} from "../host/types.js";
-import type { Gap } from "../gap.js";
-import type { Ink } from "../ink.js";
-import { isThickness } from "../thickness.js";
+  Thickness,
+} from "@still/core";
 import { validateFrameworkMarkup } from "./validate.js";
 
 type Direction = "row" | "col";
@@ -432,6 +432,10 @@ function isNonNegativeInteger(value: unknown): value is number {
     Number.isInteger(value) &&
     value >= 0
   );
+}
+
+function isThickness(value: unknown): value is Thickness {
+  return value === 1 || value === 2 || value === 4;
 }
 
 function isNumericFontWeight(

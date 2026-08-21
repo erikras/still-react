@@ -20,7 +20,7 @@ vi.mock("node:fs/promises", async (importOriginal) => ({
   writeFile: mocks.writeFile,
 }));
 vi.mock("../renderEntry.js", () => ({ renderEntry: mocks.renderEntry }));
-vi.mock("../trmnlMarkupPush.js", () => ({
+vi.mock("@still/trmnl", () => ({
   createTrmnlMarkupPush: mocks.createTrmnlMarkupPush,
 }));
 vi.mock("../validate.js", () => ({ validateProject: mocks.validateProject }));
@@ -65,8 +65,8 @@ describe("runCommand", () => {
         ],
         "markupPushCreateCalls": [],
         "stderr": "",
-        "stdout": "[react-trmnl] Wrote artifact to dist
-      [react-trmnl] Manifest: dist/manifest.json
+        "stdout": "[still] Wrote artifact to dist
+      [still] Manifest: dist/manifest.json
       ",
         "watchCalls": [],
       }
@@ -83,8 +83,8 @@ describe("runCommand", () => {
     );
 
     expect(output.stdout).toMatchInlineSnapshot(`
-      "[react-trmnl] Wrote artifact to .
-      [react-trmnl] Manifest: manifest.json
+      "[still] Wrote artifact to .
+      [still] Manifest: manifest.json
       "
     `);
   });
@@ -107,7 +107,7 @@ describe("runCommand", () => {
         "markupPushCreateCalls": [],
         "mkdirCalls": [],
         "stderr": "",
-        "stdout": "[react-trmnl] Validated full, half-horizontal, half-vertical, quadrant.
+        "stdout": "[still] Validated full, half-horizontal, half-vertical, quadrant.
       ",
         "validateCalls": [
           [
@@ -122,7 +122,29 @@ describe("runCommand", () => {
     `);
   });
 
-  it("writes markup and dashboard logs when render has no output path", async () => {
+  it("reports that doctor is a successful stub without running other commands", async () => {
+    const output = captureOutput();
+
+    await runCommand({ command: "doctor" }, "/repo", output.io);
+
+    expect({
+      stdout: output.stdout,
+      stderr: output.stderr,
+      buildCalls: mocks.buildArtifact.mock.calls,
+      validateCalls: mocks.validateProject.mock.calls,
+      watchCalls: mocks.watchEntry.mock.calls,
+      markupPushCreateCalls: mocks.createTrmnlMarkupPush.mock.calls,
+    }).toEqual({
+      stdout: "[still] doctor checks are not implemented yet (TODO).\n",
+      stderr: "",
+      buildCalls: [],
+      validateCalls: [],
+      watchCalls: [],
+      markupPushCreateCalls: [],
+    });
+  });
+
+  it("writes markup and dashboard logs when preview has no output path", async () => {
     mocks.renderEntry.mockResolvedValue({
       durationMs: 11,
       logs: "dashboard log\nsecond line",
@@ -131,7 +153,7 @@ describe("runCommand", () => {
     const output = captureOutput();
 
     await runCommand(
-      { command: "render", entryPath: "/repo/Dashboard.tsx" },
+      { command: "preview", entryPath: "/repo/Dashboard.tsx" },
       "/repo",
       output.io,
     );
@@ -151,7 +173,7 @@ describe("runCommand", () => {
             "/repo",
           ],
         ],
-        "stderr": "[react-trmnl] Dashboard output:
+        "stderr": "[still] Dashboard output:
       dashboard log
       second line
       ",
@@ -171,7 +193,7 @@ describe("runCommand", () => {
 
     await runCommand(
       {
-        command: "render",
+        command: "preview",
         entryPath: "/repo/src/Dashboard.tsx",
         outputPath: "/repo/plugin/src/full.liquid",
       },
@@ -197,8 +219,8 @@ describe("runCommand", () => {
           ],
         ],
         "stderr": "",
-        "stdout": "[react-trmnl] Rendered Framework HTML in 7 ms
-      [react-trmnl] Output: plugin/src/full.liquid
+        "stdout": "[still] Rendered Framework HTML in 7 ms
+      [still] Output: plugin/src/full.liquid
       ",
         "writeCalls": [
           [
@@ -221,7 +243,7 @@ describe("runCommand", () => {
 
     await runCommand(
       {
-        command: "render",
+        command: "preview",
         entryPath: "/repo/Dashboard.tsx",
         outputPath: "/repo",
       },
@@ -230,8 +252,8 @@ describe("runCommand", () => {
     );
 
     expect(output.stdout).toMatchInlineSnapshot(`
-      "[react-trmnl] Rendered Framework HTML in 3 ms
-      [react-trmnl] Output: .
+      "[still] Rendered Framework HTML in 3 ms
+      [still] Output: .
       "
     `);
   });
@@ -273,7 +295,7 @@ describe("runCommand", () => {
       logs: "dev dashboard log",
       markup: "<div>ignored by command</div>",
     });
-    writeMarkupPushLog?.("[react-trmnl] uploaded markup to TRMNL (204)");
+    writeMarkupPushLog?.("[still] uploaded markup to TRMNL (204)");
     watchOptions?.onError?.(
       new CliError("Could not rerender.", {
         detail: "SyntaxError: unexpected token",
@@ -322,18 +344,18 @@ describe("runCommand", () => {
             "cwd": "/repo",
           },
         ],
-        "stderr": "[react-trmnl] Dashboard output:
+        "stderr": "[still] Dashboard output:
       dev dashboard log
-      [react-trmnl] Could not rerender.
+      [still] Could not rerender.
         SyntaxError: unexpected token
       Hint: Fix the dashboard module.
       ",
-        "stdout": "[react-trmnl] Watching src/Dashboard.tsx
-      [react-trmnl] In another terminal: cd examples/plugin && trmnlp serve
-      [react-trmnl] Then open http://localhost:4567
-      [react-trmnl] Rendered Framework HTML in 13 ms
-      [react-trmnl] Output: plugin/src/full.liquid
-      [react-trmnl] uploaded markup to TRMNL (204)
+        "stdout": "[still] Watching src/Dashboard.tsx
+      [still] In another terminal: cd examples/plugin && trmnlp serve
+      [still] Then open http://localhost:4567
+      [still] Rendered Framework HTML in 13 ms
+      [still] Output: plugin/src/full.liquid
+      [still] uploaded markup to TRMNL (204)
       ",
         "watchOptions": {
           "cwd": "/repo",
@@ -392,9 +414,9 @@ describe("runCommand", () => {
           "closeCalls": [
             [],
           ],
-          "stdout": "[react-trmnl] Watching Dashboard.tsx
-        [react-trmnl] In another terminal: cd examples/plugin && trmnlp serve
-        [react-trmnl] Then open http://localhost:4567
+          "stdout": "[still] Watching Dashboard.tsx
+        [still] In another terminal: cd examples/plugin && trmnlp serve
+        [still] Then open http://localhost:4567
         ",
         }
       `);

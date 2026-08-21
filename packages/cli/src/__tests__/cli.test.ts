@@ -21,7 +21,7 @@ afterEach(async () => {
   );
 });
 
-describe("react-trmnl CLI", () => {
+describe("still CLI", () => {
   it.each(["html", "liquid"])(
     "loads a TSX entry and writes Framework HTML to .%s",
     async (extension) => {
@@ -30,7 +30,7 @@ describe("react-trmnl CLI", () => {
       const output = captureOutput();
 
       const exitCode = await runCli(
-        ["render", dashboardPath, "--output", outputPath],
+        ["preview", dashboardPath, "--output", outputPath],
         repositoryRoot,
         output.io,
       );
@@ -51,7 +51,7 @@ describe("react-trmnl CLI", () => {
     const output = captureOutput();
 
     const exitCode = await runCli(
-      ["render", dashboardPath],
+      ["preview", dashboardPath],
       repositoryRoot,
       output.io,
     );
@@ -65,7 +65,7 @@ describe("react-trmnl CLI", () => {
     const directory = await temporaryDirectory();
     const entryPath = join(directory, "Dashboard.tsx");
     const primitivesUrl = pathToFileURL(
-      join(repositoryRoot, "packages/primitives/src/index.ts"),
+      join(repositoryRoot, "packages/react/src/index.ts"),
     ).href;
     await writeFile(
       entryPath,
@@ -73,7 +73,7 @@ describe("react-trmnl CLI", () => {
     );
     const output = captureOutput();
 
-    const exitCode = await runCli(["render", entryPath], directory, output.io);
+    const exitCode = await runCli(["preview", entryPath], directory, output.io);
 
     expect(exitCode, output.stderr).toBe(0);
     expect(output.stdout).toContain(">No config</span>");
@@ -83,7 +83,7 @@ describe("react-trmnl CLI", () => {
   it("returns actionable errors for missing entries and image output paths", async () => {
     const missing = captureOutput();
     const missingExitCode = await runCli(
-      ["render", "missing-dashboard.tsx"],
+      ["preview", "missing-dashboard.tsx"],
       repositoryRoot,
       missing.io,
     );
@@ -94,7 +94,7 @@ describe("react-trmnl CLI", () => {
     for (const extension of ["png", "svg"]) {
       const image = captureOutput();
       const imageExitCode = await runCli(
-        ["render", dashboardPath, "--output", `dashboard.${extension}`],
+        ["preview", dashboardPath, "--output", `dashboard.${extension}`],
         repositoryRoot,
         image.io,
       );
@@ -107,10 +107,11 @@ describe("react-trmnl CLI", () => {
     const help = captureOutput();
     const helpExitCode = await runCli(["--help"], repositoryRoot, help.io);
     expect(helpExitCode).toBe(0);
-    expect(help.stdout).toContain("react-trmnl render <entry>");
-    expect(help.stdout).toContain("react-trmnl dev <entry> --output <path>");
-    expect(help.stdout).toContain("react-trmnl build [options]");
-    expect(help.stdout).toContain("react-trmnl validate");
+    expect(help.stdout).toContain("still preview <entry>");
+    expect(help.stdout).toContain("still dev <entry> --output <path>");
+    expect(help.stdout).toContain("still build [options]");
+    expect(help.stdout).toContain("still validate");
+    expect(help.stdout).toContain("still doctor");
 
     const output = captureOutput();
 
@@ -121,13 +122,25 @@ describe("react-trmnl CLI", () => {
     expect(output.stderr).toContain("plugin/src/full.liquid");
   });
 
+  it("runs the doctor stub successfully", async () => {
+    const output = captureOutput();
+
+    const exitCode = await runCli(["doctor"], repositoryRoot, output.io);
+
+    expect(exitCode).toBe(0);
+    expect(output.stdout).toBe(
+      "[still] doctor checks are not implemented yet (TODO).\n",
+    );
+    expect(output.stderr).toBe("");
+  });
+
   it("rerenders when a TSX file in the entry directory changes", async () => {
     const directory = await temporaryDirectory();
     const entryPath = join(directory, "Dashboard.tsx");
     const contentPath = join(directory, "Content.tsx");
     const outputPath = join(directory, "full.liquid");
     const primitivesUrl = pathToFileURL(
-      join(repositoryRoot, "packages/primitives/src/index.ts"),
+      join(repositoryRoot, "packages/react/src/index.ts"),
     ).href;
     const abortController = new AbortController();
     await writeFile(entryPath, dashboardSource(primitivesUrl));
@@ -155,7 +168,7 @@ describe("react-trmnl CLI", () => {
   it("writes and updates named mashup siblings while watching Dashboard.tsx", async () => {
     const directory = await temporaryDirectory();
     const primitivesUrl = pathToFileURL(
-      join(repositoryRoot, "packages/primitives/src/index.ts"),
+      join(repositoryRoot, "packages/react/src/index.ts"),
     ).href;
     const entryPath = join(directory, "Dashboard.tsx");
     const halfHorizontalPath = join(directory, "HalfHorizontal.tsx");
@@ -259,7 +272,7 @@ describe("react-trmnl CLI", () => {
 });
 
 async function temporaryDirectory(): Promise<string> {
-  const directory = await mkdtemp(join(tmpdir(), "react-trmnl-cli-"));
+  const directory = await mkdtemp(join(tmpdir(), "still-cli-"));
   temporaryDirectories.push(directory);
   return directory;
 }

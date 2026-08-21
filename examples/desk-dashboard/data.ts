@@ -59,7 +59,7 @@ export const mockDeskDashboardData: DeskDashboardData = {
     {
       number: 1842,
       title: "Tighten dashboard cache headers",
-      repository: "react-trmnl",
+      repository: "Still",
       state: "review",
     },
     {

@@ -8,7 +8,7 @@ importers:
 
   .:
     devDependencies:
-      '@react-trmnl/cli':
+      '@still/cli':
         specifier: workspace:*
         version: link:packages/cli
       '@types/node':
@@ -35,53 +35,63 @@ importers:
 
   examples/desk-dashboard:
     dependencies:
-      '@react-trmnl/primitives':
+      '@still/react':
         specifier: workspace:*
-        version: link:../../packages/primitives
+        version: link:../../packages/react
       react:
         specifier: 19.0.0
         version: 19.0.0
     devDependencies:
-      '@react-trmnl/core':
+      '@still/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@still/trmnl':
+        specifier: workspace:*
+        version: link:../../packages/trmnl
       vitest:
         specifier: ^3.0.9
         version: 3.2.7(@types/node@22.20.1)(tsx@4.23.12)
 
   examples/hello-world:
     dependencies:
-      '@react-trmnl/core':
+      '@still/react':
         specifier: workspace:*
-        version: link:../../packages/core
-      '@react-trmnl/primitives':
+        version: link:../../packages/react
+      '@still/trmnl':
         specifier: workspace:*
-        version: link:../../packages/primitives
-      react:
-        specifier: 19.0.0
-        version: 19.0.0
-
-  examples/starter-dashboard:
-    dependencies:
-      '@react-trmnl/primitives':
-        specifier: workspace:*
-        version: link:../../packages/primitives
+        version: link:../../packages/trmnl
       react:
         specifier: 19.0.0
         version: 19.0.0
     devDependencies:
-      '@react-trmnl/core':
+      '@still/core':
         specifier: workspace:*
         version: link:../../packages/core
       vitest:
         specifier: ^3.0.9
         version: 3.2.7(@types/node@22.20.1)(tsx@4.23.12)
 
+  examples/starter-dashboard:
+    dependencies:
+      '@still/react':
+        specifier: workspace:*
+        version: link:../../packages/react
+      react:
+        specifier: 19.0.0
+        version: 19.0.0
+    devDependencies:
+      '@still/trmnl':
+        specifier: workspace:*
+        version: link:../../packages/trmnl
+      vitest:
+        specifier: ^3.0.9
+        version: 3.2.7(@types/node@22.20.1)(tsx@4.23.12)
+
   packages/cli:
     dependencies:
-      '@react-trmnl/core':
+      '@still/trmnl':
         specifier: workspace:*
-        version: link:../core
+        version: link:../trmnl
       react:
         specifier: 19.0.0
         version: 19.0.0
@@ -102,14 +112,27 @@ importers:
         specifier: ^3.0.9
         version: 3.2.7(@types/node@22.20.1)(tsx@4.23.12)
 
-  packages/primitives:
+  packages/react:
     dependencies:
-      '@react-trmnl/core':
+      '@still/core':
         specifier: workspace:*
         version: link:../core
       react:
         specifier: 19.0.0
         version: 19.0.0
+
+  packages/trmnl:
+    dependencies:
+      '@still/core':
+        specifier: workspace:*
+        version: link:../core
+      react:
+        specifier: 19.0.0
+        version: 19.0.0
+    devDependencies:
+      vitest:
+        specifier: ^3.0.9
+        version: 3.2.7(@types/node@22.20.1)(tsx@4.23.12)
 
 packages:
 

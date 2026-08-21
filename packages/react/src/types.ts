@@ -4,7 +4,7 @@ import type {
   LayoutProps,
   ScreenLayoutProps,
   ScreenVisualProps,
-} from "@react-trmnl/core";
+} from "@still/core";
 import type { ReactNode } from "react";
 
 export interface ContainerProps extends LayoutProps, ContainerVisualProps {

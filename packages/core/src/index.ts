@@ -1,7 +1,7 @@
 export type { Gap } from "./gap.js";
 export type { Ink } from "./ink.js";
 export type { Thickness } from "./thickness.js";
-export { renderToTree, renderToMarkup } from "./render.js";
+export { renderToTree } from "./render.js";
 export type {
   BoxNode,
   ColumnNode,

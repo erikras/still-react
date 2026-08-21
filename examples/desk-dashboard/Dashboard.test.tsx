@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
-import { renderToMarkup, renderToTree, type HostNode } from "@react-trmnl/core";
+import { renderToTree, type HostNode } from "@still/core";
+import { renderToMarkup } from "@still/trmnl";
 import Dashboard from "./Dashboard.js";
 import { mockDeskDashboardData } from "./data.js";
 

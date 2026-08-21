@@ -244,7 +244,7 @@ describe("hostConfig mutations", () => {
     const defaultPriority = hostConfig.resolveUpdatePriority();
     hostConfig.setCurrentUpdatePriority(7);
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    hostConfig.bindToConsole("error", ["react-trmnl"])("message");
+    hostConfig.bindToConsole("error", ["still"])("message");
 
     hostConfig.hideInstance();
     hostConfig.hideTextInstance();
@@ -278,7 +278,7 @@ describe("hostConfig mutations", () => {
         "childContextIsRoot": true,
         "consoleCalls": [
           [
-            "react-trmnl",
+            "still",
             "message",
           ],
         ],

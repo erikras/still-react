@@ -1,9 +1,9 @@
-import { Column, Divider, Row, Screen, Text } from "@react-trmnl/primitives";
+import { Column, Divider, Row, Screen, Text } from "@still/react";
 import { projectStatus } from "./status.js";
 
 export default function HalfHorizontal() {
   return (
-    <Screen background="white" padding={16} gap="small" title="react-trmnl">
+    <Screen background="white" padding={16} gap="small" title="Still">
       <Row align="center" justify="space-between">
         <Text size="base" weight={700} letterSpacing={2}>
           NOW

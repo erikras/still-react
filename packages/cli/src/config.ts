@@ -7,51 +7,45 @@ import { CliError } from "./errors.js";
 
 export const CONFIG_SCHEMA_VERSION = 1 as const;
 
-export type ReactTrmnlLayoutName =
+export type StillLayoutName =
   | "full"
   | "half-horizontal"
   | "half-vertical"
   | "quadrant";
 
-export type ReactTrmnlLayouts = Partial<
-  Record<ReactTrmnlLayoutName, string>
->;
+export type StillLayouts = Partial<Record<StillLayoutName, string>>;
 
-export interface ReactTrmnlConfig {
+export interface StillConfig {
   entry?: string;
-  layouts?: ReactTrmnlLayouts;
+  layouts?: StillLayouts;
   refresh?: number;
   schemaVersion?: typeof CONFIG_SCHEMA_VERSION;
 }
 
-export interface ResolvedReactTrmnlConfig {
+export interface ResolvedStillConfig {
   entry: string;
-  layouts: Record<ReactTrmnlLayoutName, string>;
+  layouts: Record<StillLayoutName, string>;
   refresh?: number;
   schemaVersion: typeof CONFIG_SCHEMA_VERSION;
 }
 
-export interface LoadedReactTrmnlConfig extends ResolvedReactTrmnlConfig {
+export interface LoadedStillConfig extends ResolvedStillConfig {
   configFile: string | undefined;
 }
 
 const DEFAULT_ENTRY = "src/Dashboard.tsx";
 const CONFIG_FILE_NAMES = [
-  "trmnl.config.ts",
-  "trmnl.config.mts",
-  "trmnl.config.js",
-  "trmnl.config.mjs",
-  "react-trmnl.config.ts",
-  "react-trmnl.config.mts",
-  "react-trmnl.config.js",
-  "react-trmnl.config.mjs",
+  "still.config.ts",
+  "still.config.mts",
+  "still.config.js",
+  "still.config.mjs",
 ] as const;
 const LAYOUT_NAMES = [
   "full",
   "half-horizontal",
   "half-vertical",
   "quadrant",
-] as const satisfies readonly ReactTrmnlLayoutName[];
+] as const satisfies readonly StillLayoutName[];
 const TOP_LEVEL_KEYS = new Set([
   "entry",
   "layouts",
@@ -59,22 +53,18 @@ const TOP_LEVEL_KEYS = new Set([
   "schemaVersion",
 ]);
 
-export function defineConfig(): ReactTrmnlConfig;
-export function defineConfig<const Config extends ReactTrmnlConfig>(
+export function defineConfig(): StillConfig;
+export function defineConfig<const Config extends StillConfig>(
   config: Config,
 ): Config;
-export function defineConfig(
-  config: ReactTrmnlConfig = {},
-): ReactTrmnlConfig {
+export function defineConfig(config: StillConfig = {}): StillConfig {
   return config;
 }
 
-export function parseReactTrmnlConfig(
-  input: unknown,
-): ResolvedReactTrmnlConfig {
+export function parseStillConfig(input: unknown): ResolvedStillConfig {
   const config = input ?? {};
   if (!isObject(config)) {
-    throw new CliError("React TRMNL config must be an object.");
+    throw new CliError("Still config must be an object.");
   }
 
   const unknownKeys = Object.keys(config).filter(
@@ -82,13 +72,13 @@ export function parseReactTrmnlConfig(
   );
   if (unknownKeys.length > 0) {
     throw new CliError(
-      `Unknown React TRMNL config keys: ${unknownKeys.join(", ")}.`,
+      `Unknown Still config keys: ${unknownKeys.join(", ")}.`,
     );
   }
 
   const entry = config.entry === undefined ? DEFAULT_ENTRY : config.entry;
   if (!isNonEmptyString(entry)) {
-    throw new CliError("React TRMNL config entry must be a non-empty string.");
+    throw new CliError("Still config entry must be a non-empty string.");
   }
 
   const layouts = parseLayouts(config.layouts, entry);
@@ -101,7 +91,7 @@ export function parseReactTrmnlConfig(
       refresh < 1)
   ) {
     throw new CliError(
-      "React TRMNL config refresh must be a positive integer in minutes.",
+      "Still config refresh must be a positive integer in minutes.",
     );
   }
 
@@ -111,7 +101,7 @@ export function parseReactTrmnlConfig(
       : config.schemaVersion;
   if (schemaVersion !== CONFIG_SCHEMA_VERSION) {
     throw new CliError(
-      `Unsupported React TRMNL config schemaVersion. Supported schemaVersion: ${CONFIG_SCHEMA_VERSION}.`,
+      `Unsupported Still config schemaVersion. Supported schemaVersion: ${CONFIG_SCHEMA_VERSION}.`,
     );
   }
 
@@ -123,9 +113,9 @@ export function parseReactTrmnlConfig(
   };
 }
 
-export async function loadReactTrmnlConfig(
+export async function loadStillConfig(
   cwd = process.cwd(),
-): Promise<LoadedReactTrmnlConfig> {
+): Promise<LoadedStillConfig> {
   const fileNames = await readdir(cwd);
   const configFileName = CONFIG_FILE_NAMES.find((fileName) =>
     fileNames.includes(fileName),
@@ -133,7 +123,7 @@ export async function loadReactTrmnlConfig(
 
   if (configFileName === undefined) {
     return {
-      ...parseReactTrmnlConfig(undefined),
+      ...parseStillConfig(undefined),
       configFile: undefined,
     };
   }
@@ -146,25 +136,25 @@ export async function loadReactTrmnlConfig(
       unknown
     >;
   } catch (cause) {
-    throw new CliError(`Could not import React TRMNL config: ${configFile}.`, {
+    throw new CliError(`Could not import Still config: ${configFile}.`, {
       cause,
     });
   }
 
   if (!Object.hasOwn(importedConfig, "default")) {
     throw new CliError(
-      `React TRMNL config must have a default export: ${configFile}.`,
+      `Still config must have a default export: ${configFile}.`,
     );
   }
 
   const defaultExport = importedConfig.default;
   if (!isObject(defaultExport)) {
     throw new CliError(
-      `React TRMNL config default export must be an object: ${configFile}.`,
+      `Still config default export must be an object: ${configFile}.`,
     );
   }
 
-  const config = parseReactTrmnlConfig(defaultExport);
+  const config = parseStillConfig(defaultExport);
   const configDirectory = dirname(configFile);
 
   return {
@@ -189,22 +179,22 @@ export async function loadReactTrmnlConfig(
 function parseLayouts(
   input: unknown,
   entry: string,
-): Record<ReactTrmnlLayoutName, string> {
+): Record<StillLayoutName, string> {
   const layouts = input === undefined ? {} : input;
   if (!isObject(layouts)) {
-    throw new CliError("React TRMNL config layouts must be an object.");
+    throw new CliError("Still config layouts must be an object.");
   }
 
   const unknownKeys = Object.keys(layouts).filter(
-    (key) => !LAYOUT_NAMES.includes(key as ReactTrmnlLayoutName),
+    (key) => !LAYOUT_NAMES.includes(key as StillLayoutName),
   );
   if (unknownKeys.length > 0) {
     throw new CliError(
-      `Unknown React TRMNL layout keys: ${unknownKeys.join(", ")}.`,
+      `Unknown Still layout keys: ${unknownKeys.join(", ")}.`,
     );
   }
 
-  const parsedLayouts: ReactTrmnlLayouts = {};
+  const parsedLayouts: StillLayouts = {};
   for (const layoutName of LAYOUT_NAMES) {
     const value = layouts[layoutName];
     if (value === undefined) {
@@ -212,7 +202,7 @@ function parseLayouts(
     }
     if (!isNonEmptyString(value)) {
       throw new CliError(
-        `React TRMNL config layout ${layoutName} must be a non-empty string.`,
+        `Still config layout ${layoutName} must be a non-empty string.`,
       );
     }
     parsedLayouts[layoutName] = value;

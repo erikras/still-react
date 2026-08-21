@@ -1,4 +1,4 @@
-import { renderToMarkup } from "@react-trmnl/core";
+import { renderToMarkup } from "@still/trmnl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Dashboard from "./Dashboard.js";
 
@@ -31,18 +31,18 @@ describe("starter dashboard GitHub fetch", () => {
   <div class="flex flex--row gap--large grow">
     <div class="flex flex--col gap--small grow">
       <span class="text--small text--gray-30 text--bold">NOW</span>
-      <span class="text--xlarge text--bold">validate runs structural / device / layout checks with CI exit codes.</span>
+      <span class="text--xlarge text--bold">Renamed the framework to Still. TRMNL is the first target.</span>
     </div>
     <div class="divider--v"></div>
     <div class="flex flex--col gap--small grow">
       <span class="text--small text--gray-30 text--bold">NEXT</span>
-      <span class="text--xlarge text--bold">react-trmnl doctor: Node / packages / config / env.</span>
+      <span class="text--xlarge text--bold">Leftover seams, then still doctor and a clean-machine quickstart.</span>
     </div>
   </div>
   <div class="divider"></div>
   <div class="flex flex--col gap--[6px]">
     <span class="text--small text--gray-30 text--bold">LATER</span>
-    <span class="text--base text--gray-30">keep Cloud as a later repo; typed variable nodes only if a plugin needs TRMNL-side merge.</span>
+    <span class="text--base text--gray-30">Keep Still Cloud in a later private repo; add target features only when a real screen needs them.</span>
   </div>
   <div class="flex flex--row flex--between gap--small">
     <span class="text--small text--gray-30">JSX to Framework HTML, no PNG or SVG</span>
@@ -55,7 +55,7 @@ describe("starter dashboard GitHub fetch", () => {
   </div>
 </div>
 <div class="title_bar">
-  <span class="title">react-trmnl</span>
+  <span class="title">Still</span>
   <span class="instance">21 Aug 2026</span>
 </div>`);
     expect([...html].every((character) => character.charCodeAt(0) <= 0x7f)).toBe(true);
@@ -73,10 +73,10 @@ describe("starter dashboard GitHub fetch", () => {
     const html = await renderToMarkup(<Dashboard />);
 
     expect(html).toContain(
-      "validate runs structural / device / layout checks with CI exit codes.",
+      "Renamed the framework to Still. TRMNL is the first target.",
     );
     expect(html).toContain(
-      "react-trmnl doctor: Node / packages / config / env.",
+      "Leftover seams, then still doctor and a clean-machine quickstart.",
     );
     expect(html).toContain("github: offline");
     expect(html).toContain("PROJECT STATUS");

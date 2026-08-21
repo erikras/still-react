@@ -5,7 +5,6 @@ import {
   type ReactNode,
 } from "react";
 import type { ScreenNode } from "./host/types.js";
-import { serializeMarkup } from "./markup/serialize.js";
 import { renderWithReconciler } from "./reconciler/renderer.js";
 
 type AsyncFunctionComponent = (props: unknown) => Promise<ReactNode>;
@@ -21,11 +20,6 @@ export function renderToTree(
   return isPromise(resolved)
     ? resolved.then((node) => renderWithReconciler(asElement(node)))
     : renderWithReconciler(asElement(resolved));
-}
-
-export function renderToMarkup(element: ReactElement): string | Promise<string> {
-  const tree = renderToTree(element);
-  return tree instanceof Promise ? tree.then(serializeMarkup) : serializeMarkup(tree);
 }
 
 function asElement(node: ReactNode): ReactElement {

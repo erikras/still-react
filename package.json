@@ -1,17 +1,17 @@
 {
-  "name": "react-trmnl",
+  "name": "still",
   "private": true,
   "packageManager": "pnpm@9.15.9",
   "scripts": {
-    "dev": "react-trmnl dev examples/starter-dashboard/Dashboard.tsx --output examples/plugin/src/full.liquid",
-    "preview": "react-trmnl render examples/starter-dashboard/Dashboard.tsx --output examples/plugin/src/full.liquid && react-trmnl render examples/starter-dashboard/HalfHorizontal.tsx --output examples/plugin/src/half_horizontal.liquid && react-trmnl render examples/starter-dashboard/HalfVertical.tsx --output examples/plugin/src/half_vertical.liquid && react-trmnl render examples/starter-dashboard/Quadrant.tsx --output examples/plugin/src/quadrant.liquid",
+    "dev": "still dev examples/starter-dashboard/Dashboard.tsx --output examples/plugin/src/full.liquid",
+    "preview": "still preview examples/starter-dashboard/Dashboard.tsx --output examples/plugin/src/full.liquid && still preview examples/starter-dashboard/HalfHorizontal.tsx --output examples/plugin/src/half_horizontal.liquid && still preview examples/starter-dashboard/HalfVertical.tsx --output examples/plugin/src/half_vertical.liquid && still preview examples/starter-dashboard/Quadrant.tsx --output examples/plugin/src/quadrant.liquid",
     "test": "vitest run",
     "typecheck": "tsc -b",
-    "render": "react-trmnl render examples/starter-dashboard/Dashboard.tsx --output out/starter-dashboard.html",
-    "render:desk": "react-trmnl render examples/desk-dashboard/Dashboard.tsx --output out/desk-dashboard.html"
+    "preview:html": "still preview examples/starter-dashboard/Dashboard.tsx --output out/starter-dashboard.html",
+    "preview:desk": "still preview examples/desk-dashboard/Dashboard.tsx --output out/desk-dashboard.html"
   },
   "devDependencies": {
-    "@react-trmnl/cli": "workspace:*",
+    "@still/cli": "workspace:*",
     "@types/node": "^22.13.10",
     "@types/react": "^19.0.0",
     "@types/react-reconciler": "^0.31.0",

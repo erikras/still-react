@@ -1,6 +1,7 @@
 import { Fragment, createElement, type ReactNode } from "react";
+import { renderToTree } from "@still/core";
 import { describe, expect, it } from "vitest";
-import { renderToMarkup, renderToTree } from "../render.js";
+import { renderToMarkup } from "../render.js";
 
 describe("async root rendering", () => {
   it("awaits an async Dashboard before emitting Framework HTML", async () => {

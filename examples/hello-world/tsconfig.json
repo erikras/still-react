@@ -13,7 +13,10 @@
       "path": "../../packages/core"
     },
     {
-      "path": "../../packages/primitives"
+      "path": "../../packages/react"
+    },
+    {
+      "path": "../../packages/trmnl"
     }
   ]
 }

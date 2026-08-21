@@ -4,8 +4,8 @@ import { CliError } from "./errors.js";
 
 export const CLI_VERSION = "0.0.0";
 
-export interface RenderCommandOptions {
-  command: "render";
+export interface PreviewCommandOptions {
+  command: "preview";
   entryPath: string;
   outputPath?: string;
 }
@@ -25,10 +25,15 @@ export interface ValidateCommandOptions {
   command: "validate";
 }
 
+export interface DoctorCommandOptions {
+  command: "doctor";
+}
+
 export type CommandOptions =
   | BuildCommandOptions
   | DevCommandOptions
-  | RenderCommandOptions
+  | DoctorCommandOptions
+  | PreviewCommandOptions
   | ValidateCommandOptions;
 
 export type ParseResult =
@@ -47,33 +52,37 @@ export function parseCliArgs(
     return { type: "message", message: CLI_VERSION };
   }
   if (
-    command !== "render" &&
+    command !== "preview" &&
     command !== "dev" &&
     command !== "build" &&
-    command !== "validate"
+    command !== "validate" &&
+    command !== "doctor"
   ) {
     throw new CliError(`Unknown command ${JSON.stringify(command)}.`, {
-      hint: "Run react-trmnl --help to list the available commands.",
+      hint: "Run still --help to list the available commands.",
     });
   }
 
   try {
-    if (command === "render") {
-      return parseRender(commandArgs, cwd);
+    if (command === "preview") {
+      return parsePreview(commandArgs, cwd);
     }
     if (command === "dev") {
       return parseDev(commandArgs, cwd);
     }
-    return command === "build"
-      ? parseBuild(commandArgs, cwd)
-      : parseValidate(commandArgs);
+    if (command === "build") {
+      return parseBuild(commandArgs, cwd);
+    }
+    return command === "validate"
+      ? parseValidate(commandArgs)
+      : parseDoctor(commandArgs);
   } catch (error) {
     if (error instanceof CliError) {
       throw error;
     }
     throw new CliError(
       error instanceof Error ? error.message : "Could not parse command options.",
-      { hint: `Run react-trmnl ${command} --help for usage.` },
+      { hint: `Run still ${command} --help for usage.` },
     );
   }
 }
@@ -97,6 +106,25 @@ function parseValidate(args: readonly string[]): ParseResult {
   }
 
   return { type: "command", options: { command: "validate" } };
+}
+
+function parseDoctor(args: readonly string[]): ParseResult {
+  const parsed = parseArgs({
+    args,
+    allowPositionals: true,
+    strict: true,
+    options: {
+      help: { type: "boolean", short: "h", default: false },
+    },
+  });
+  if (parsed.positionals.length > 0) {
+    throw new CliError("The doctor command does not accept an entry argument.");
+  }
+  if (parsed.values.help) {
+    return { type: "message", message: doctorHelp() };
+  }
+
+  return { type: "command", options: { command: "doctor" } };
 }
 
 function parseBuild(args: readonly string[], cwd: string): ParseResult {
@@ -132,7 +160,7 @@ function parseBuild(args: readonly string[], cwd: string): ParseResult {
   };
 }
 
-function parseRender(args: readonly string[], cwd: string): ParseResult {
+function parsePreview(args: readonly string[], cwd: string): ParseResult {
   const parsed = parseArgs({
     args,
     allowPositionals: true,
@@ -143,16 +171,16 @@ function parseRender(args: readonly string[], cwd: string): ParseResult {
     },
   });
   if (parsed.values.help) {
-    return { type: "message", message: renderHelp() };
+    return { type: "message", message: previewHelp() };
   }
 
-  const entryPath = requiredEntry("render", parsed.positionals, cwd);
+  const entryPath = requiredEntry("preview", parsed.positionals, cwd);
   const outputPath = optionalOutputPath(parsed.values.output, cwd);
 
   return {
     type: "command",
     options: {
-      command: "render",
+      command: "preview",
       entryPath,
       ...(outputPath === undefined ? {} : { outputPath }),
     },
@@ -178,7 +206,7 @@ function parseDev(args: readonly string[], cwd: string): ParseResult {
   if (output === undefined) {
     throw new CliError("The dev command needs --output <path>.", {
       hint:
-        "Try react-trmnl dev src/Dashboard.tsx --output plugin/src/full.liquid.",
+        "Try still dev src/Dashboard.tsx --output plugin/src/full.liquid.",
     });
   }
 
@@ -193,7 +221,7 @@ function parseDev(args: readonly string[], cwd: string): ParseResult {
 }
 
 function requiredEntry(
-  command: "dev" | "render",
+  command: "dev" | "preview",
   positionals: readonly string[],
   cwd: string,
 ): string {
@@ -201,7 +229,7 @@ function requiredEntry(
     const outputExample =
       command === "dev" ? " --output plugin/src/full.liquid" : "";
     throw new CliError(`The ${command} command needs a dashboard entry file.`, {
-      hint: `Try react-trmnl ${command} src/Dashboard.tsx${outputExample}.`,
+      hint: `Try still ${command} src/Dashboard.tsx${outputExample}.`,
     });
   }
   if (positionals.length > 1) {
@@ -233,27 +261,29 @@ function requiredOutputPath(output: string, cwd: string): string {
 }
 
 function mainHelp(): string {
-  return `react-trmnl ${CLI_VERSION}
+  return `still ${CLI_VERSION}
 
-Render React dashboards to TRMNL Framework HTML.
+Build React applications for still displays. TRMNL is the first target.
 
 Usage:
-  react-trmnl render <entry> [options]
-  react-trmnl dev <entry> --output <path>
-  react-trmnl build [options]
-  react-trmnl validate
+  still preview <entry> [options]
+  still dev <entry> --output <path>
+  still build [options]
+  still validate
+  still doctor
 
 Commands:
-  render  Print Framework HTML or write it to a .html or .liquid file
-  dev     Render Framework HTML and update it when source files change
-  build   Write an immutable artifact directory plus manifest.json
+  preview   Print Framework HTML or write it to a .html or .liquid file
+  dev       Render Framework HTML and update it when source files change
+  build     Write an immutable artifact directory plus manifest.json
   validate  Check config schema and configured layouts without writing or uploading
+  doctor    Check the local Still environment (currently a stub)
 
-Run react-trmnl <command> --help for command options.`;
+Run still <command> --help for command options.`;
 }
 
 function buildHelp(): string {
-  return `Usage: react-trmnl build [options]
+  return `Usage: still build [options]
 
 Options:
   -o, --output <dir>  Write the artifact directory (default: dist)
@@ -263,7 +293,7 @@ Build reads defineConfig or its defaults and never uploads to TRMNL.`;
 }
 
 function validateHelp(): string {
-  return `Usage: react-trmnl validate
+  return `Usage: still validate
 
 Options:
   -h, --help  Show this help
@@ -271,8 +301,17 @@ Options:
 Validate reads defineConfig or its defaults, checks config schema and illegal trees, and never uploads to TRMNL.`;
 }
 
-function renderHelp(): string {
-  return `Usage: react-trmnl render <entry> [options]
+function doctorHelp(): string {
+  return `Usage: still doctor
+
+Options:
+  -h, --help  Show this help
+
+Doctor will check the local Still environment; the checks are not implemented yet.`;
+}
+
+function previewHelp(): string {
+  return `Usage: still preview <entry> [options]
 
 Options:
   -o, --output <path>  Write Framework HTML to a .html or .liquid file
@@ -282,7 +321,7 @@ Without --output, the generated HTML is written to stdout.`;
 }
 
 function devHelp(): string {
-  return `Usage: react-trmnl dev <entry> --output <path>
+  return `Usage: still dev <entry> --output <path>
 
 Options:
   -o, --output <path>  Write Framework HTML to a .html or .liquid file (required)

@@ -251,7 +251,7 @@ describe("watchEntry", () => {
           {
             "causeMessage": "directory disappeared",
             "detail": "directory disappeared",
-            "hint": "Restart react-trmnl dev after checking the watched path.",
+            "hint": "Restart still dev after checking the watched path.",
             "message": "Could not continue watching \"/repo/src\".",
             "name": "CliError",
           },
@@ -292,7 +292,7 @@ describe("watchEntry", () => {
           {
             "cause": "permission denied",
             "detail": "permission denied",
-            "hint": "Restart react-trmnl dev after checking the watched path.",
+            "hint": "Restart still dev after checking the watched path.",
             "message": "Could not continue watching \"/repo/src\".",
             "name": "CliError",
           },

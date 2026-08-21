@@ -1,22 +1,11 @@
 export {
-  ARTIFACT_SCHEMA_VERSION,
-  buildArtifact,
-  type ArtifactManifest,
-  type BuildArtifactOptions,
-} from "./build.js";
-export {
   CONFIG_SCHEMA_VERSION,
   defineConfig,
-  loadReactTrmnlConfig,
-  parseReactTrmnlConfig,
-  type LoadedReactTrmnlConfig,
-  type ReactTrmnlConfig,
-  type ReactTrmnlLayoutName,
-  type ReactTrmnlLayouts,
-  type ResolvedReactTrmnlConfig,
+  loadStillConfig,
+  parseStillConfig,
+  type LoadedStillConfig,
+  type StillConfig,
+  type StillLayoutName,
+  type StillLayouts,
+  type ResolvedStillConfig,
 } from "./config.js";
-export {
-  validateProject,
-  type ValidateProjectOptions,
-  type ValidateProjectResult,
-} from "./validate.js";

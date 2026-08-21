@@ -1,4 +1,4 @@
-import type { ImageProps as CoreImageProps } from "@react-trmnl/core";
+import type { ImageProps as CoreImageProps } from "@still/core";
 import { createElement, type ReactElement } from "react";
 
 export type ImageProps = CoreImageProps;

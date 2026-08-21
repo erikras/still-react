@@ -15,43 +15,47 @@ describe("parseCliArgs", () => {
     }).toMatchInlineSnapshot(`
       {
         "defaultHelp": {
-          "message": "react-trmnl 0.0.0
+          "message": "still 0.0.0
 
-      Render React dashboards to TRMNL Framework HTML.
+      Build React applications for still displays. TRMNL is the first target.
 
       Usage:
-        react-trmnl render <entry> [options]
-        react-trmnl dev <entry> --output <path>
-        react-trmnl build [options]
-        react-trmnl validate
+        still preview <entry> [options]
+        still dev <entry> --output <path>
+        still build [options]
+        still validate
+        still doctor
 
       Commands:
-        render  Print Framework HTML or write it to a .html or .liquid file
-        dev     Render Framework HTML and update it when source files change
-        build   Write an immutable artifact directory plus manifest.json
+        preview   Print Framework HTML or write it to a .html or .liquid file
+        dev       Render Framework HTML and update it when source files change
+        build     Write an immutable artifact directory plus manifest.json
         validate  Check config schema and configured layouts without writing or uploading
+        doctor    Check the local Still environment (currently a stub)
 
-      Run react-trmnl <command> --help for command options.",
+      Run still <command> --help for command options.",
           "type": "message",
         },
         "longHelp": {
-          "message": "react-trmnl 0.0.0
+          "message": "still 0.0.0
 
-      Render React dashboards to TRMNL Framework HTML.
+      Build React applications for still displays. TRMNL is the first target.
 
       Usage:
-        react-trmnl render <entry> [options]
-        react-trmnl dev <entry> --output <path>
-        react-trmnl build [options]
-        react-trmnl validate
+        still preview <entry> [options]
+        still dev <entry> --output <path>
+        still build [options]
+        still validate
+        still doctor
 
       Commands:
-        render  Print Framework HTML or write it to a .html or .liquid file
-        dev     Render Framework HTML and update it when source files change
-        build   Write an immutable artifact directory plus manifest.json
+        preview   Print Framework HTML or write it to a .html or .liquid file
+        dev       Render Framework HTML and update it when source files change
+        build     Write an immutable artifact directory plus manifest.json
         validate  Check config schema and configured layouts without writing or uploading
+        doctor    Check the local Still environment (currently a stub)
 
-      Run react-trmnl <command> --help for command options.",
+      Run still <command> --help for command options.",
           "type": "message",
         },
         "longVersion": {
@@ -59,23 +63,25 @@ describe("parseCliArgs", () => {
           "type": "message",
         },
         "shortHelp": {
-          "message": "react-trmnl 0.0.0
+          "message": "still 0.0.0
 
-      Render React dashboards to TRMNL Framework HTML.
+      Build React applications for still displays. TRMNL is the first target.
 
       Usage:
-        react-trmnl render <entry> [options]
-        react-trmnl dev <entry> --output <path>
-        react-trmnl build [options]
-        react-trmnl validate
+        still preview <entry> [options]
+        still dev <entry> --output <path>
+        still build [options]
+        still validate
+        still doctor
 
       Commands:
-        render  Print Framework HTML or write it to a .html or .liquid file
-        dev     Render Framework HTML and update it when source files change
-        build   Write an immutable artifact directory plus manifest.json
+        preview   Print Framework HTML or write it to a .html or .liquid file
+        dev       Render Framework HTML and update it when source files change
+        build     Write an immutable artifact directory plus manifest.json
         validate  Check config schema and configured layouts without writing or uploading
+        doctor    Check the local Still environment (currently a stub)
 
-      Run react-trmnl <command> --help for command options.",
+      Run still <command> --help for command options.",
           "type": "message",
         },
         "shortVersion": {
@@ -86,20 +92,22 @@ describe("parseCliArgs", () => {
     `);
   });
 
-  it("documents render, dev, build, and validate help", () => {
+  it("documents preview, dev, build, validate, and doctor help", () => {
     expect({
       build: parseCliArgs(["build", "--help"], cwd),
       buildShort: parseCliArgs(["build", "-h"], cwd),
-      render: parseCliArgs(["render", "--help"], cwd),
-      renderShort: parseCliArgs(["render", "-h"], cwd),
+      preview: parseCliArgs(["preview", "--help"], cwd),
+      previewShort: parseCliArgs(["preview", "-h"], cwd),
       dev: parseCliArgs(["dev", "--help"], cwd),
       devShort: parseCliArgs(["dev", "-h"], cwd),
       validate: parseCliArgs(["validate", "--help"], cwd),
       validateShort: parseCliArgs(["validate", "-h"], cwd),
+      doctor: parseCliArgs(["doctor", "--help"], cwd),
+      doctorShort: parseCliArgs(["doctor", "-h"], cwd),
     }).toMatchInlineSnapshot(`
       {
         "build": {
-          "message": "Usage: react-trmnl build [options]
+          "message": "Usage: still build [options]
 
       Options:
         -o, --output <dir>  Write the artifact directory (default: dist)
@@ -109,7 +117,7 @@ describe("parseCliArgs", () => {
           "type": "message",
         },
         "buildShort": {
-          "message": "Usage: react-trmnl build [options]
+          "message": "Usage: still build [options]
 
       Options:
         -o, --output <dir>  Write the artifact directory (default: dist)
@@ -119,7 +127,7 @@ describe("parseCliArgs", () => {
           "type": "message",
         },
         "dev": {
-          "message": "Usage: react-trmnl dev <entry> --output <path>
+          "message": "Usage: still dev <entry> --output <path>
 
       Options:
         -o, --output <path>  Write Framework HTML to a .html or .liquid file (required)
@@ -129,7 +137,7 @@ describe("parseCliArgs", () => {
           "type": "message",
         },
         "devShort": {
-          "message": "Usage: react-trmnl dev <entry> --output <path>
+          "message": "Usage: still dev <entry> --output <path>
 
       Options:
         -o, --output <path>  Write Framework HTML to a .html or .liquid file (required)
@@ -138,8 +146,26 @@ describe("parseCliArgs", () => {
       The entry file and JavaScript or TypeScript files in its directory are watched.",
           "type": "message",
         },
-        "render": {
-          "message": "Usage: react-trmnl render <entry> [options]
+        "doctor": {
+          "message": "Usage: still doctor
+
+      Options:
+        -h, --help  Show this help
+
+      Doctor will check the local Still environment; the checks are not implemented yet.",
+          "type": "message",
+        },
+        "doctorShort": {
+          "message": "Usage: still doctor
+
+      Options:
+        -h, --help  Show this help
+
+      Doctor will check the local Still environment; the checks are not implemented yet.",
+          "type": "message",
+        },
+        "preview": {
+          "message": "Usage: still preview <entry> [options]
 
       Options:
         -o, --output <path>  Write Framework HTML to a .html or .liquid file
@@ -148,8 +174,8 @@ describe("parseCliArgs", () => {
       Without --output, the generated HTML is written to stdout.",
           "type": "message",
         },
-        "renderShort": {
-          "message": "Usage: react-trmnl render <entry> [options]
+        "previewShort": {
+          "message": "Usage: still preview <entry> [options]
 
       Options:
         -o, --output <path>  Write Framework HTML to a .html or .liquid file
@@ -159,7 +185,7 @@ describe("parseCliArgs", () => {
           "type": "message",
         },
         "validate": {
-          "message": "Usage: react-trmnl validate
+          "message": "Usage: still validate
 
       Options:
         -h, --help  Show this help
@@ -168,7 +194,7 @@ describe("parseCliArgs", () => {
           "type": "message",
         },
         "validateShort": {
-          "message": "Usage: react-trmnl validate
+          "message": "Usage: still validate
 
       Options:
         -h, --help  Show this help
@@ -184,13 +210,13 @@ describe("parseCliArgs", () => {
     expect({
       buildDefault: parseCliArgs(["build"], cwd),
       buildCustom: parseCliArgs(["build", "-o", "artifacts/release"], cwd),
-      stdout: parseCliArgs(["render", "src/Dashboard.tsx"], cwd),
+      stdout: parseCliArgs(["preview", "src/Dashboard.tsx"], cwd),
       html: parseCliArgs(
-        ["render", "src/Dashboard.tsx", "-o", "output/dashboard.HTML"],
+        ["preview", "src/Dashboard.tsx", "-o", "output/dashboard.HTML"],
         cwd,
       ),
       liquid: parseCliArgs(
-        ["render", "src/Dashboard.tsx", "--output", "plugin/full.LIQUID"],
+        ["preview", "src/Dashboard.tsx", "--output", "plugin/full.LIQUID"],
         cwd,
       ),
       dev: parseCliArgs(
@@ -198,6 +224,7 @@ describe("parseCliArgs", () => {
         cwd,
       ),
       validate: parseCliArgs(["validate"], cwd),
+      doctor: parseCliArgs(["doctor"], cwd),
     }).toMatchInlineSnapshot(`
       {
         "buildCustom": {
@@ -222,9 +249,15 @@ describe("parseCliArgs", () => {
           },
           "type": "command",
         },
+        "doctor": {
+          "options": {
+            "command": "doctor",
+          },
+          "type": "command",
+        },
         "html": {
           "options": {
-            "command": "render",
+            "command": "preview",
             "entryPath": "/workspace/project/src/Dashboard.tsx",
             "outputPath": "/workspace/project/output/dashboard.HTML",
           },
@@ -232,7 +265,7 @@ describe("parseCliArgs", () => {
         },
         "liquid": {
           "options": {
-            "command": "render",
+            "command": "preview",
             "entryPath": "/workspace/project/src/Dashboard.tsx",
             "outputPath": "/workspace/project/plugin/full.LIQUID",
           },
@@ -240,7 +273,7 @@ describe("parseCliArgs", () => {
         },
         "stdout": {
           "options": {
-            "command": "render",
+            "command": "preview",
             "entryPath": "/workspace/project/src/Dashboard.tsx",
           },
           "type": "command",
@@ -257,14 +290,14 @@ describe("parseCliArgs", () => {
 
   it("returns actionable errors for invalid command shapes and paths", () => {
     expect([
-      captureError(["preview"]),
       captureError(["render"]),
+      captureError(["preview"]),
       captureError(["dev"]),
-      captureError(["render", "one.tsx", "two.tsx"]),
+      captureError(["preview", "one.tsx", "two.tsx"]),
       captureError(["dev", "Dashboard.tsx"]),
-      captureError(["render", "Dashboard.tsx", "--output", "   "]),
-      captureError(["render", "Dashboard.tsx", "--output", "frame.png"]),
-      captureError(["render", "Dashboard.tsx", "--unknown"]),
+      captureError(["preview", "Dashboard.tsx", "--output", "   "]),
+      captureError(["preview", "Dashboard.tsx", "--output", "frame.png"]),
+      captureError(["preview", "Dashboard.tsx", "--unknown"]),
       captureError(["build", "Dashboard.tsx"]),
       captureError(["build", "--output", "   "]),
       captureError(["build", "--unknown"]),
@@ -272,20 +305,22 @@ describe("parseCliArgs", () => {
       captureError(["validate", "Dashboard.tsx", "--help"]),
       captureError(["validate", "--output", "dist"]),
       captureError(["validate", "--unknown"]),
+      captureError(["doctor", "Dashboard.tsx"]),
+      captureError(["doctor", "--unknown"]),
     ]).toMatchInlineSnapshot(`
       [
         {
-          "hint": "Run react-trmnl --help to list the available commands.",
-          "message": "Unknown command "preview".",
+          "hint": "Run still --help to list the available commands.",
+          "message": "Unknown command "render".",
           "name": "CliError",
         },
         {
-          "hint": "Try react-trmnl render src/Dashboard.tsx.",
-          "message": "The render command needs a dashboard entry file.",
+          "hint": "Try still preview src/Dashboard.tsx.",
+          "message": "The preview command needs a dashboard entry file.",
           "name": "CliError",
         },
         {
-          "hint": "Try react-trmnl dev src/Dashboard.tsx --output plugin/src/full.liquid.",
+          "hint": "Try still dev src/Dashboard.tsx --output plugin/src/full.liquid.",
           "message": "The dev command needs a dashboard entry file.",
           "name": "CliError",
         },
@@ -295,7 +330,7 @@ describe("parseCliArgs", () => {
           "name": "CliError",
         },
         {
-          "hint": "Try react-trmnl dev src/Dashboard.tsx --output plugin/src/full.liquid.",
+          "hint": "Try still dev src/Dashboard.tsx --output plugin/src/full.liquid.",
           "message": "The dev command needs --output <path>.",
           "name": "CliError",
         },
@@ -310,7 +345,7 @@ describe("parseCliArgs", () => {
           "name": "CliError",
         },
         {
-          "hint": "Run react-trmnl render --help for usage.",
+          "hint": "Run still preview --help for usage.",
           "message": "Unknown option '--unknown'",
           "name": "CliError",
         },
@@ -325,7 +360,7 @@ describe("parseCliArgs", () => {
           "name": "CliError",
         },
         {
-          "hint": "Run react-trmnl build --help for usage.",
+          "hint": "Run still build --help for usage.",
           "message": "Unknown option '--unknown'",
           "name": "CliError",
         },
@@ -340,12 +375,22 @@ describe("parseCliArgs", () => {
           "name": "CliError",
         },
         {
-          "hint": "Run react-trmnl validate --help for usage.",
+          "hint": "Run still validate --help for usage.",
           "message": "Unknown option '--output'",
           "name": "CliError",
         },
         {
-          "hint": "Run react-trmnl validate --help for usage.",
+          "hint": "Run still validate --help for usage.",
+          "message": "Unknown option '--unknown'",
+          "name": "CliError",
+        },
+        {
+          "hint": undefined,
+          "message": "The doctor command does not accept an entry argument.",
+          "name": "CliError",
+        },
+        {
+          "hint": "Run still doctor --help for usage.",
           "message": "Unknown option '--unknown'",
           "name": "CliError",
         },

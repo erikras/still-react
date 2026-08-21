@@ -1,15 +1,15 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
+import { createTrmnlMarkupPush } from "@still/trmnl";
 import { buildArtifact } from "./build.js";
 import { formatError } from "./errors.js";
 import type {
   BuildCommandOptions,
   CommandOptions,
   DevCommandOptions,
-  RenderCommandOptions,
+  PreviewCommandOptions,
 } from "./parseArgs.js";
 import { renderEntry } from "./renderEntry.js";
-import { createTrmnlMarkupPush } from "./trmnlMarkupPush.js";
 import { validateProject } from "./validate.js";
 import { watchEntry, type EntryWatchHandle } from "./watchEntry.js";
 
@@ -33,10 +33,14 @@ export async function runCommand(
   }
   if (options.command === "validate") {
     const result = await validateProject({ cwd });
-    io.stdout.write(`[react-trmnl] Validated ${result.layouts.join(", ")}.\n`);
+    io.stdout.write(`[still] Validated ${result.layouts.join(", ")}.\n`);
     return;
   }
-  await runRenderCommand(options, cwd, io);
+  if (options.command === "doctor") {
+    io.stdout.write("[still] doctor checks are not implemented yet (TODO).\n");
+    return;
+  }
+  await runPreviewCommand(options, cwd, io);
 }
 
 async function runBuildCommand(
@@ -46,21 +50,21 @@ async function runBuildCommand(
 ): Promise<void> {
   await buildArtifact({ outputPath: options.outputPath, cwd });
   io.stdout.write(
-    `[react-trmnl] Wrote artifact to ${displayPath(options.outputPath, cwd)}\n`,
+    `[still] Wrote artifact to ${displayPath(options.outputPath, cwd)}\n`,
   );
   io.stdout.write(
-    `[react-trmnl] Manifest: ${displayPath(join(options.outputPath, "manifest.json"), cwd)}\n`,
+    `[still] Manifest: ${displayPath(join(options.outputPath, "manifest.json"), cwd)}\n`,
   );
 }
 
-async function runRenderCommand(
-  options: RenderCommandOptions,
+async function runPreviewCommand(
+  options: PreviewCommandOptions,
   cwd: string,
   io: CliIo,
 ): Promise<void> {
   const rendered = await renderEntry(options.entryPath, cwd);
   if (rendered.logs !== undefined) {
-    io.stderr.write(`[react-trmnl] Dashboard output:\n${rendered.logs}\n`);
+    io.stderr.write(`[still] Dashboard output:\n${rendered.logs}\n`);
   }
 
   if (options.outputPath === undefined) {
@@ -71,9 +75,9 @@ async function runRenderCommand(
   await mkdir(dirname(options.outputPath), { recursive: true });
   await writeFile(options.outputPath, `${rendered.markup}\n`, "utf8");
   io.stdout.write(
-    `[react-trmnl] Rendered Framework HTML in ${rendered.durationMs} ms\n`,
+    `[still] Rendered Framework HTML in ${rendered.durationMs} ms\n`,
   );
-  io.stdout.write(`[react-trmnl] Output: ${displayPath(options.outputPath, cwd)}\n`);
+  io.stdout.write(`[still] Output: ${displayPath(options.outputPath, cwd)}\n`);
 }
 
 async function runDevCommand(
@@ -104,24 +108,24 @@ async function runDevCommand(
       },
       onRender(rendered) {
         if (rendered.logs !== undefined) {
-          io.stderr.write(`[react-trmnl] Dashboard output:\n${rendered.logs}\n`);
+          io.stderr.write(`[still] Dashboard output:\n${rendered.logs}\n`);
         }
         io.stdout.write(
-          `[react-trmnl] Rendered Framework HTML in ${rendered.durationMs} ms\n`,
+          `[still] Rendered Framework HTML in ${rendered.durationMs} ms\n`,
         );
         io.stdout.write(
-          `[react-trmnl] Output: ${displayPath(options.outputPath, cwd)}\n`,
+          `[still] Output: ${displayPath(options.outputPath, cwd)}\n`,
         );
         markupPush?.push(dirname(options.outputPath));
       },
     });
     io.stdout.write(
-      `[react-trmnl] Watching ${displayPath(options.entryPath, cwd)}\n`,
+      `[still] Watching ${displayPath(options.entryPath, cwd)}\n`,
     );
     io.stdout.write(
-      "[react-trmnl] In another terminal: cd examples/plugin && trmnlp serve\n",
+      "[still] In another terminal: cd examples/plugin && trmnlp serve\n",
     );
-    io.stdout.write("[react-trmnl] Then open http://localhost:4567\n");
+    io.stdout.write("[still] Then open http://localhost:4567\n");
     await waitForAbort(abortController.signal);
   } finally {
     process.off("SIGINT", stop);

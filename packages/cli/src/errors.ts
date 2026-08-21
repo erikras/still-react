@@ -16,7 +16,7 @@ export class CliError extends Error {
 export function formatError(error: unknown): string {
   if (error instanceof CliError) {
     return [
-      `[react-trmnl] ${error.message}`,
+      `[still] ${error.message}`,
       error.detail === undefined ? undefined : indent(error.detail.trim()),
       error.hint === undefined ? undefined : `Hint: ${error.hint}`,
     ]
@@ -25,9 +25,9 @@ export function formatError(error: unknown): string {
   }
 
   if (error instanceof Error) {
-    return `[react-trmnl] ${error.stack ?? error.message}`;
+    return `[still] ${error.stack ?? error.message}`;
   }
-  return `[react-trmnl] ${String(error)}`;
+  return `[still] ${String(error)}`;
 }
 
 function indent(value: string): string {

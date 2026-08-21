@@ -10,8 +10,8 @@ import {
 import { basename, dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import {
-  loadReactTrmnlConfig,
-  type ReactTrmnlLayoutName,
+  loadStillConfig,
+  type StillLayoutName,
 } from "./config.js";
 import { CLI_VERSION } from "./parseArgs.js";
 import { renderEntry } from "./renderEntry.js";
@@ -24,13 +24,13 @@ const LAYOUT_FILES = {
   "half-horizontal": "half_horizontal.liquid",
   "half-vertical": "half_vertical.liquid",
   quadrant: "quadrant.liquid",
-} as const satisfies Record<ReactTrmnlLayoutName, string>;
+} as const satisfies Record<StillLayoutName, string>;
 
 export interface ArtifactManifest {
   schemaVersion: typeof ARTIFACT_SCHEMA_VERSION;
   frameworkVersion: typeof CLI_VERSION;
   commitSha: string | null;
-  layouts: Partial<Record<ReactTrmnlLayoutName, string>>;
+  layouts: Partial<Record<StillLayoutName, string>>;
   assets: [];
   runtimeVariables: [];
   createdAt: string;
@@ -50,11 +50,11 @@ export async function buildArtifact(
   const outputPath = resolve(cwd, options.outputPath);
   const now = options.now ?? (() => new Date());
   const commitShaResolver = options.resolveCommitSha ?? resolveGitCommitSha;
-  const config = await loadReactTrmnlConfig(cwd);
-  const renderedLayouts: Partial<Record<ReactTrmnlLayoutName, string>> = {};
+  const config = await loadStillConfig(cwd);
+  const renderedLayouts: Partial<Record<StillLayoutName, string>> = {};
   const markupFiles: Array<{ fileName: string; markup: string }> = [];
 
-  for (const layoutName of Object.keys(LAYOUT_FILES) as ReactTrmnlLayoutName[]) {
+  for (const layoutName of Object.keys(LAYOUT_FILES) as StillLayoutName[]) {
     const entryPath = resolve(cwd, config.layouts[layoutName]);
     if (layoutName !== "full" && !(await pathExists(entryPath))) {
       continue;

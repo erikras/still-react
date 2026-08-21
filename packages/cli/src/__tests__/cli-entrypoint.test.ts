@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -15,6 +16,14 @@ afterEach(() => {
 });
 
 describe("CLI entrypoint", () => {
+  it("exposes only the still binary", async () => {
+    const packageJson = JSON.parse(
+      await readFile(new URL("../../package.json", import.meta.url), "utf8"),
+    ) as { bin?: Record<string, string> };
+
+    expect(packageJson.bin).toEqual({ still: "./src/cli.ts" });
+  });
+
   it("assigns the command result to the process exit code", async () => {
     mocks.runCli.mockResolvedValue(7);
 

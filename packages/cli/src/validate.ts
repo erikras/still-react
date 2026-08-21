@@ -1,8 +1,8 @@
 import { stat } from "node:fs/promises";
 import { resolve } from "node:path";
 import {
-  loadReactTrmnlConfig,
-  type ReactTrmnlLayoutName,
+  loadStillConfig,
+  type StillLayoutName,
 } from "./config.js";
 import { renderEntry } from "./renderEntry.js";
 
@@ -11,22 +11,22 @@ const LAYOUT_NAMES = [
   "half-horizontal",
   "half-vertical",
   "quadrant",
-] as const satisfies readonly ReactTrmnlLayoutName[];
+] as const satisfies readonly StillLayoutName[];
 
 export interface ValidateProjectOptions {
   readonly cwd?: string;
 }
 
 export interface ValidateProjectResult {
-  readonly layouts: readonly ReactTrmnlLayoutName[];
+  readonly layouts: readonly StillLayoutName[];
 }
 
 export async function validateProject(
   options: ValidateProjectOptions = {},
 ): Promise<ValidateProjectResult> {
   const cwd = options.cwd ?? process.cwd();
-  const config = await loadReactTrmnlConfig(cwd);
-  const validatedLayouts: ReactTrmnlLayoutName[] = [];
+  const config = await loadStillConfig(cwd);
+  const validatedLayouts: StillLayoutName[] = [];
 
   for (const layoutName of LAYOUT_NAMES) {
     const entryPath = resolve(cwd, config.layouts[layoutName]);

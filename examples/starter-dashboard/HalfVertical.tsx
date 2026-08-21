@@ -1,9 +1,9 @@
-import { Column, Divider, Screen, Text } from "@react-trmnl/primitives";
+import { Column, Divider, Screen, Text } from "@still/react";
 import { projectStatus } from "./status.js";
 
 export default function HalfVertical() {
   return (
-    <Screen background="white" padding={16} gap="small" title="react-trmnl">
+    <Screen background="white" padding={16} gap="small" title="Still">
       <Text size="small" weight={700} letterSpacing={2} color="dark">
         NEXT
       </Text>

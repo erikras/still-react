@@ -10,10 +10,10 @@
   ],
   "references": [
     {
-      "path": "../../packages/core"
+      "path": "../../packages/trmnl"
     },
     {
-      "path": "../../packages/primitives"
+      "path": "../../packages/react"
     }
   ]
 }

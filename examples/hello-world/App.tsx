@@ -1,9 +1,9 @@
-import { Screen, Text } from "@react-trmnl/primitives";
+import { Screen, Text } from "@still/react";
 
 export default function App() {
   return (
     <Screen>
-      <Text>Hello TRMNL</Text>
+      <Text>Hello Still</Text>
     </Screen>
   );
 }

@@ -30,7 +30,7 @@ export function createTreeRenderer(): {
     null,
     false,
     null,
-    "react-trmnl-",
+    "still-",
     captureError,
     captureError,
     captureError,

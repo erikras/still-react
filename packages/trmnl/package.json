@@ -1,5 +1,5 @@
 {
-  "name": "@react-trmnl/primitives",
+  "name": "@still/trmnl",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -9,9 +9,12 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@react-trmnl/core": "workspace:*"
+    "@still/core": "workspace:*"
   },
   "peerDependencies": {
     "react": "19.0.0"
+  },
+  "devDependencies": {
+    "vitest": "^3.0.9"
   }
 }

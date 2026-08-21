@@ -9,12 +9,12 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import { validateProject } from "../index.js";
+import { validateProject } from "../validate.js";
 import { runCli } from "../runCli.js";
 
 const repositoryRoot = fileURLToPath(new URL("../../../../", import.meta.url));
 const primitivesUrl = pathToFileURL(
-  join(repositoryRoot, "packages/primitives/src/index.ts"),
+  join(repositoryRoot, "packages/react/src/index.ts"),
 ).href;
 const temporaryDirectories: string[] = [];
 
@@ -26,7 +26,7 @@ afterEach(async () => {
   );
 });
 
-describe("react-trmnl validate", () => {
+describe("still validate", () => {
   it("validates all default layouts without writing files", async () => {
     const directory = await temporaryDirectory();
     await Promise.all([
@@ -66,7 +66,7 @@ describe("react-trmnl validate", () => {
           "src/Quadrant.tsx",
         ],
         "stderr": "",
-        "stdout": "[react-trmnl] Validated full, half-horizontal, half-vertical, quadrant.
+        "stdout": "[still] Validated full, half-horizontal, half-vertical, quadrant.
       ",
       }
     `);
@@ -101,7 +101,7 @@ describe("react-trmnl validate", () => {
         },
         "exitCode": 0,
         "stderr": "",
-        "stdout": "[react-trmnl] Validated full.
+        "stdout": "[still] Validated full.
       ",
       }
     `);
@@ -111,7 +111,7 @@ describe("react-trmnl validate", () => {
     const directory = await temporaryDirectory();
     await Promise.all([
       writeFile(
-        join(directory, "trmnl.config.ts"),
+        join(directory, "still.config.ts"),
         `export default { entry: "dashboards/Main.tsx", layouts: { "half-horizontal": "layouts/Wide.tsx", quadrant: "layouts/Small.tsx" } };\n`,
         "utf8",
       ),
@@ -128,7 +128,7 @@ describe("react-trmnl validate", () => {
         {
           "exitCode": 0,
           "stderr": "",
-          "stdout": "[react-trmnl] Validated full, half-horizontal, quadrant.
+          "stdout": "[still] Validated full, half-horizontal, quadrant.
         ",
         }
       `);
@@ -173,13 +173,13 @@ describe("react-trmnl validate", () => {
       {
         "directory": {
           "exitCode": 1,
-          "stderr": "[react-trmnl] Dashboard entry is not a file: <project>/src/Dashboard.tsx
+          "stderr": "[still] Dashboard entry is not a file: <project>/src/Dashboard.tsx
       ",
           "stdout": "",
         },
         "missing": {
           "exitCode": 1,
-          "stderr": "[react-trmnl] Dashboard entry does not exist: <project>/src/Dashboard.tsx
+          "stderr": "[still] Dashboard entry does not exist: <project>/src/Dashboard.tsx
       Hint: Pass the path to a .tsx, .ts, .jsx, or .js module.
       ",
           "stdout": "",
@@ -192,16 +192,16 @@ describe("react-trmnl validate", () => {
     [
       "an unknown config key",
       "export default { unexpected: true };\n",
-      "Unknown React TRMNL config keys: unexpected.",
+      "Unknown Still config keys: unexpected.",
     ],
     [
       "an unsupported schema version",
       "export default { schemaVersion: 2 };\n",
-      "Unsupported React TRMNL config schemaVersion. Supported schemaVersion: 1.",
+      "Unsupported Still config schemaVersion. Supported schemaVersion: 1.",
     ],
   ])("rejects %s", async (_caseName, configSource, expectedError) => {
     const directory = await temporaryDirectory();
-    await writeFile(join(directory, "trmnl.config.ts"), configSource, "utf8");
+    await writeFile(join(directory, "still.config.ts"), configSource, "utf8");
     const output = captureOutput();
 
     const exitCode = await runCli(["validate"], directory, output.io);
@@ -239,7 +239,7 @@ describe("react-trmnl validate", () => {
     await Promise.all([
       writeDashboard(directory, "src/Dashboard.tsx", "Full"),
       writeFile(
-        join(directory, "trmnl.config.ts"),
+        join(directory, "still.config.ts"),
         `export default { layouts: { "half-horizontal": "src/Dashboard.tsx/Nested.tsx" } };\n`,
         "utf8",
       ),
@@ -252,7 +252,7 @@ describe("react-trmnl validate", () => {
 });
 
 async function temporaryDirectory(): Promise<string> {
-  const directory = await mkdtemp(join(tmpdir(), "react-trmnl-validate-"));
+  const directory = await mkdtemp(join(tmpdir(), "still-validate-"));
   temporaryDirectories.push(directory);
   return directory;
 }

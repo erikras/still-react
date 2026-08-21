@@ -1,4 +1,4 @@
-import { Column, Divider, Screen, Text } from "@react-trmnl/primitives";
+import { Column, Divider, Screen, Text } from "@still/react";
 import { projectStatus } from "./status.js";
 
 export default function Quadrant() {

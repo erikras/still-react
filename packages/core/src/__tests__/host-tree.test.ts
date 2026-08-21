@@ -3,13 +3,13 @@ import { createElement } from "react";
 import { renderToTree } from "../render.js";
 
 describe("host tree", () => {
-  it("has a Screen root with a Text child containing Hello TRMNL", () => {
+  it("has a Screen root with a Text child containing Hello Still", () => {
     const tree = renderToTree(
-      createElement("screen", null, createElement("text", null, "Hello TRMNL")),
+      createElement("screen", null, createElement("text", null, "Hello Still")),
     );
     expect(tree).toEqual({
       kind: "screen",
-      children: [{ kind: "text", text: "Hello TRMNL" }],
+      children: [{ kind: "text", text: "Hello Still" }],
     });
   });
 });

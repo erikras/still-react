@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createElement } from "react";
-import { renderToMarkup } from "@react-trmnl/core";
+import { renderToMarkup } from "@still/trmnl";
 import App from "./App.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));

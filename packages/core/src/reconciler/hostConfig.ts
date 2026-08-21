@@ -142,7 +142,7 @@ const rootHostContext = {};
  */
 export const hostConfig = {
   rendererVersion: "0.0.0",
-  rendererPackageName: "@react-trmnl/core",
+  rendererPackageName: "@still/core",
   extraDevToolsConfig: null,
 
   supportsMutation: true,

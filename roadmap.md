@@ -1,270 +1,222 @@
-# react-trmnl — Phase 1 OSS roadmap
+# Still — OSS roadmap
 
-This is the **live** engineering spec for the public `react-trmnl` repository. Follow this file.
+This is the live engineering spec for the public Still repository as of 21 August 2026.
 
-The 21 August 2026 master spec (react-trmnl + TRMNL Cloud) is the product plan. This repo is only the open-source framework. The commercial SaaS lives later in a separate private `trmnl-cloud` repository. Do not start Cloud here.
+> **Still — React for displays that do not move.**
 
-OSS must stay useful with no Cloud account. Do not describe paid value as "access to React on TRMNL."
+Still is the framework. React is a frontend. TRMNL is the first target.
 
-The previous Yoga -> SVG -> PNG -> Alias document is obsolete. Do not reintroduce Yoga, SVG, PNG, fontkit, a rasterizer, or Alias.
+The open-source repository must remain useful without a hosted account. A later commercial product may be called Still Cloud, but it belongs in a separate private repository. Do not scaffold or implement Cloud here.
 
-MIT talk-piece and also the top-of-funnel for Cloud. Snapshot pattern: erikras/react-html-to-markdown (fat HTML snapshots).
-
----
-
-## 1. Two products, one public repo
-
-| | OSS (`react-trmnl`) | Cloud (`trmnl-cloud`, later, private) |
-| --- | --- | --- |
-| Author TSX | Yes | Uses OSS |
-| Local preview | Yes (`trmnlp`) | Hosted preview too |
-| Git push deploy | Self-buildable | Managed |
-| Hosted TRMNL endpoint | No | Yes |
-| Secrets / OAuth / teams | User infrastructure | Managed |
-
-North star for this repo: write a React dashboard, compile it locally, see it on a TRMNL device. Cloud later makes `git push` do that without operating hosting.
-
-Default Cloud platform (when we get there): Cloudflare. OSS packages stay provider-neutral. Never depend on Cloud packages from core.
+The previous Yoga -> SVG -> PNG -> Alias direction is obsolete. Do not reintroduce Yoga, SVG/PNG emitters, rasterization, Alias, extra device packages, or speculative hardware support.
 
 ---
 
-## 2. Goal and pipeline
+## 1. Product boundary
 
-The **internal representation is target-agnostic**. Liquid is the first compilation target, not the core abstraction. Host components compile to a serializable host tree (`renderToTree`). That tree is the IR. Emitters compile the IR to a target. The first emitter is TRMNL Framework HTML written as plugin Liquid. Other emitters may come later. Do not put Liquid tags, `{{ }}`, or Framework class names into the host tree.
+This repository provides everything needed to author, reconcile, preview, compile, build, validate, and self-host a Still application.
+
+TRMNL is the only implemented target today. Future hardware support is a direction enabled by the target boundary, not a current promise and not work for this phase.
+
+Still Cloud is later work in a private repository. It may eventually add managed builds, deployments, hosting, secrets, integrations, scheduling, logs, monitoring, teams, and billing. OSS packages must not depend on it.
+
+---
+
+## 2. Architecture and pipeline
+
+The internal representation is target-agnostic. Liquid is the first compilation target, not the core abstraction.
 
 ```text
-JSX (Screen / Box / Row / Column / Text / Image / Divider)
-  -> react-reconciler host tree (IR, no DOM, no Liquid)
-  -> first target: renderToMarkup(element) -> Framework HTML
-  -> plugin Liquid files (one .layout per size)
-  -> react-trmnl dev zips examples/plugin/src
+React JSX
+  -> @still/react (Screen / Box / Row / Column / Text / Image / Divider)
+  -> @still/core (react-reconciler + serializable host tree IR)
+  -> @still/trmnl (Framework HTML emitter)
+  -> TRMNL plugin Liquid files
+  -> still dev creates plugin.zip
   -> POST /api/plugin_settings/$TRMNL_PLUGIN_ID/archive
-  -> device shows the last uploaded markup
+  -> the device shows the last uploaded markup
 ```
 
-`renderToTree` is the product IR. `renderToMarkup` is the first backend. Preview is `usetrmnl/trmnlp`. The live device path is an archive upload of the compiled Liquid, not `merge_variables.html` and not a Full tab of `{{ html }}`. Alias is PNG-only and is not the path.
+`renderToTree` is the product IR API and stays in `@still/core`. `renderToMarkup` is the first target backend and stays in `@still/trmnl`. The host tree must not contain Liquid tags, `{{ }}`, or TRMNL Framework classes.
 
-One `.layout` per render. Never nested layouts. Nested `Row` / `Column` emit `flex`.
+One `.layout` is emitted per render. A top-level `Row` or `Column` supplies its direction; nested rows and columns emit `flex`.
 
-TRMNL never calls this renderer. Something on our side wakes, renders, and pushes. The device just displays the last HTML.
-
-Phase 1 adds a second, immutable output: `react-trmnl build` writes an artifact directory plus a manifest. `dev` upload stays the live-device loop. `build` is what Cloud will consume later.
+TRMNL never calls the renderer. Still renders and uploads; the device displays the last generated HTML.
 
 ---
 
-## 3. Non-goals (this repo)
+## 3. Package boundaries
 
-Do not build, restore, or "complete" any of this:
+Keep exactly these four packages until real code earns another boundary:
 
-- Yoga, CSS layout engines, or a local box-model solver
-- SVG or PNG backends, fontkit, harfbuzz, e-paper dithering, 1-bit/2-bit pipelines
-- Alias plugins or Alias device HTTP push, BYOS adapters, marketplace packaging
-- `react-dom`, a browser, Playwright, or any DOM in the core render path
-- Framework tags (`View`, `Layout`, `TitleBar`) as the public React API
-- Nested `.layout` roots
-- Treating Liquid or Framework HTML as the IR (Liquid is a backend)
-- Nearest-token snapping for numeric sizes (numbers are exact pixels)
-- Spawning `trmnlp` to push markup (fish PATH is unreliable; the CLI posts the archive itself)
-- Using the webhook UUID as the archive plugin id (that 404s; use numeric `TRMNL_PLUGIN_ID`)
-- Private `trmnl-cloud` control plane, GitHub App, billing, sandboxes, R2, D1
-- Visual/no-code editor, marketplace, AI dashboard generation
-- Arbitrary long-running server functions as the Cloud refresh path
+- `@still/core` — target-independent IR, reconciler, host types, and `renderToTree`
+- `@still/react` — `Screen`, `Box`, `Row`, `Column`, `Text`, `Image`, and `Divider`
+- `@still/trmnl` — `renderToMarkup`, Framework HTML serialization/validation, and archive upload
+- `@still/cli` — the `still` executable and its commands
 
-TRMNL+ only lowers the device refresh floor. It does not change this architecture.
+Do not add `@still/testing`, `@still/image`, or unused packages. Do not revive `byos` or `device-trmnl` remnants.
 
-Leftover `packages/byos` and `packages/device-trmnl` trees are discarded raster/Alias remnants (no package.json). Do not revive them.
+The shipped primitives remain stable. `Stack` and `Metric` may be considered after a real display use case defines them; do not create empty APIs now.
+
+TRMNL layout names remain `full`, `half-horizontal`, `half-vertical`, and `quadrant`.
 
 ---
 
-## 4. Public API (keep these names)
+## 4. CLI and config
 
-Do not rename to the master spec proposed View / Stack / Metric soup. Those may arrive later as extra primitives. The shipped host API stays.
+The executable is `still`. The old executable and command names have no compatibility aliases because the scoped packages were not published.
 
-### Host primitives — `@react-trmnl/primitives`
+Shipped commands:
 
-- `Screen`: required root. Maps to the single `.layout`. `invert` maps to the `inverse` class and flipped inks. Optional `title`, `subtitle`, and `titleIcon` props emit host-owned title chrome after the layout.
-- `Box`: generic flex item / visual container.
-- `Row`: horizontal. Top-level unwraps into `layout--row`; nested emits `flex flex--row`.
-- `Column`: vertical. Top-level unwraps into `layout--col`; nested emits `flex flex--col`.
-- `Text`: typography. Size ladder `small` through `peta` (plus px hatch).
-- `Image`: pass-through img tag. Do not fetch, embed, or rasterize.
-- `Divider`: hairline. `Ink` plus `Thickness`.
+- `still preview` — print or write Framework HTML; never upload
+- `still dev` — watch JSX, write plugin Liquid, and optionally upload the archive
+- `still build` — write an immutable artifact directory plus `manifest.json`; never upload
+- `still validate` — validate config and configured layouts without writing or uploading
+- `still doctor` — currently an exit-0 TODO stub
 
-These are our host tags, not TRMNL Framework component names.
+Still discovers `still.config.ts`, `still.config.mts`, `still.config.js`, or `still.config.mjs`. The public config names are `StillConfig`, `loadStillConfig`, and `parseStillConfig`.
 
-### Render — `@react-trmnl/core`
+Next work, in order:
 
-- `renderToMarkup(element): string | Promise<string>` — Framework HTML; async trees return a Promise while sync trees stay sync.
-- `renderToTree(element): ScreenNode | Promise<ScreenNode>` — serializable host tree for tests. Unwraps a sync function root so nested async children run. Awaits AsyncFunction components anywhere in the tree.
+1. Audit and close leftover rename seams.
+2. Implement useful `still doctor` checks for Node, packages, config, and environment without exposing secrets.
+3. Verify a clean-machine quickstart.
 
-### CLI — `@react-trmnl/cli`
-
-Shipped:
-
-- `react-trmnl render` writes Framework HTML. Never uploads.
-- `react-trmnl dev` watches JSX, writes plugin Liquid, and when `TRMNL_PLUGIN_ID` plus `TRMNL_API_KEY` are set, zips the plugin `src` directory and POSTs it to `https://trmnl.com/api/plugin_settings/<id>/archive`. First render uploads immediately; later uploads debounce to at most once per 2 minutes.
-
-Phase 1 still needs:
-
-- `react-trmnl build` — immutable artifact directory plus manifest
-- `react-trmnl validate` — structural / device / layout checks, noninteractive, meaningful exit codes
-- `react-trmnl doctor` — Node / package / config / environment
-- `defineConfig` plus a versioned config schema (default entry `src/Dashboard.tsx` or the existing examples entry)
-
-Read `TRMNL_PLUGIN_ID` / `TRMNL_API_KEY` from the environment or the gitignored repo-root `.env`. Never log or commit the key, the webhook UUID, or the numeric plugin id. Optional `react-trmnl deploy` is Cloud-only and is not required.
-
-### Prop conventions
-
-Named Framework tokens or a number meaning exact pixels. Never snap a number to the nearest token.
-
-- size / gap / padding / margin: named tokens or number = exact pixels. Example: gap={12} becomes gap--[12px].
-- Text size ladder: small, base, large, xlarge, xxlarge, xxxlarge, mega, giga, tera, peta (plus px hatch).
-- Gap: none, xsmall, small, base, medium, large, xlarge, xxlarge (plus integer 0-50 px hatch).
-- grow / flex / shrink: boolean, with 0 or 1 hatch. true/1 grow emits grow; false/0 shrink emits shrink-0.
-- margin uses the Gap type (same as padding).
-- borderRadius: named tokens or exact px.
-- FontWeight: regular or bold, or 100-900.
-- Number-only: maxLines, lineHeight, letterSpacing, top, left, right, bottom.
-- Ink: black, dark, light, white.
-- Thickness: 1, 2, 4.
-- Screen invert flips paints at serialize and emits the inverse class.
-
-Serializer must emit ASCII only (Liquid encoding).
-
-### Packages
-
-- `@react-trmnl/core`: reconciler host tree and Framework HTML serializer
-- `@react-trmnl/primitives`: Screen, Box, Row, Column, Text, Image, Divider
-- `@react-trmnl/cli`: render, dev, and (Phase 1) build / validate / doctor
-- examples/*: JSX dashboards that compile to Framework HTML
-- examples/starter-dashboard/status.ts: source of truth for the device status screen
-
-Later OSS packages from the master spec (compiler, testing, config, eslint-plugin) can split out when the code earns it. Do not reshuffle packages just to match the spec tree.
+Do not implement extra devices while completing these steps.
 
 ---
 
-## 5. Framework emit rules
+## 5. TRMNL target rules
 
-1. One layout. Content is always a single div with class layout plus layout--row or layout--col. Never a second .layout.
-2. Unwrap the first Row/Column. A lone top-level Row or Column under Screen becomes the layout direction. Deeper Row/Column become flex flex--row or flex flex--col.
-3. Inverse. Screen invert={true} adds inverse and flips Ink paints at serialize (bc07920).
-4. Token classes. Named props become Framework utilities (gap--xsmall, text--mega, rounded--full, bg-black, border--h-black).
-5. Exact-px hatch. Numeric size/gap/padding/margin/radius emit bracket classes (gap--[12px], p--[8px], rounded--[4px], text--[18px]).
-6. Flex flags. grow/flex true emit grow; shrink false emits shrink-0.
-7. Image is a pass-through img with class image image--contain or image--cover. No loading or transforming files.
-8. ASCII. Output is 7-bit. Tests should catch regressions.
-9. Title bar. Optional Screen title, subtitle, and titleIcon emit one title_bar sibling after the layout, with title, instance, and image image--adaptive children as set. Never emit a view wrapper or a public TitleBar tag.
+The TRMNL-specific surface intentionally keeps these names and behaviors:
 
-The compiler throws on illegal trees:
+- `TRMNL_PLUGIN_ID` and `TRMNL_API_KEY`
+- `plugin.zip`
+- the Private Plugin archive URL
+- webhook strategy
+- Liquid filenames and layouts
+- TRMNL Framework class emission
+- `trmnlp`
+- the existing TRMNL archive helper filename
 
-- nested layouts
-- Screen not the root passed to renderToMarkup / renderToTree
-- title bar inside the layout; only a sibling title_bar after the single layout is legal
-- wrong-size mashup views if/when that API exists
+`still dev` reads credentials from the environment or the gitignored repository-root `.env`. Never log or commit the API key, webhook UUID, or numeric plugin id.
 
----
+The archive endpoint is `https://trmnl.com/api/plugin_settings/<id>/archive`. `TRMNL_PLUGIN_ID` must be the numeric `plugin_settings` id, not the webhook UUID. The plugin must stay `strategy: webhook`; a static upload degrades it.
 
-## 6. Preview and device
+Preview uses `usetrmnl/trmnlp`. The uploaded `full.liquid` is the Full markup; do not replace it with `merge_variables.html` or a `{{ html }}` yield.
 
-Preview: usetrmnl/trmnlp. `react-trmnl dev` writes examples/plugin/src/full.liquid plus half_horizontal.liquid, half_vertical.liquid, and quadrant.liquid when the named starter-dashboard siblings exist. From examples/plugin run `trmnlp serve` (gem install trmnl_preview, Ruby 3.4+) or the trmnl/trmnlp Docker image. Preview is served at localhost port 4567.
-
-Device: `react-trmnl dev` uploads the plugin src zip to the Private Plugin archive API when `TRMNL_PLUGIN_ID` (numeric plugin_settings id) and `TRMNL_API_KEY` (user_ key from trmnl.com/account) are set. The plugin **must stay `strategy: webhook`**. A `static` upload degrades the plugin. Do not put `{{ html }}` in the Full tab; the uploaded `full.liquid` **is** the Full markup.
-
-Webhook `merge_variables` can still carry JSON data later. It cannot replace the layout.
-
-TRMNL+ only lowers the refresh floor (about 5 minutes). Same HTML, same architecture. Force Refresh on the plugin page bakes a screen before the e-ink catches up.
-
-The four starter entries generate full, half-horizontal, half-vertical, and quadrant inner `.layout` templates from the same host primitives. Mashup chrome remains platform-owned and is never emitted.
-
-The device status screen reads `examples/starter-dashboard/status.ts`. When current work changes, update that file so the e-ink stays honest.
+The four starter entries generate full, half-horizontal, half-vertical, and quadrant inner layouts from the same host primitives. Mashup chrome remains platform-owned.
 
 ---
 
-## 7. Testing
+## 6. Framework emit contract
 
-Fat HTML snapshots, not screenshot goldens. Same idea as react-html-to-markdown.
+1. Emit one layout root: `layout layout--row` or `layout layout--col`.
+2. Unwrap one top-level `Row`/`Column`; nested rows and columns become flex containers.
+3. `Screen invert={true}` emits `inverse` and flips supported ink classes during serialization.
+4. Named props map to Framework tokens; numeric hatches remain exact pixels.
+5. `grow`/`flex` true emit `grow`; `shrink` false emits `shrink-0`.
+6. `Image` is a pass-through `<img>` with contain/cover classes; never load or transform it.
+7. Output remains ASCII-safe for Liquid.
+8. Optional title, subtitle, and title icon emit one sibling `title_bar` after the layout.
+9. Unknown props must not leak platform wrapper or arbitrary class names.
 
-- Assert the exact Framework HTML string from renderToMarkup.
-- Compiler throws on illegal trees; one unit test per refusal (`illegal-tree.test.ts`).
-- Unit coverage of serializer, prop hatches, invert, Image, CLI, compiler, archive upload, and async walk is at 100%. Keep it there.
-- No SVG snapshots, no PNG goldens, no Yoga layout tests.
-- Build artifacts must be deterministic for identical source, lockfile, config, and toolchain.
+The compiler rejects a missing or non-root `Screen`, nested `Screen` nodes, nested layouts, a title bar inside the layout, illegal host children, and emitted platform wrappers.
 
 ---
 
-## 8. Milestones
+## 7. Non-goals
 
-Master spec phases. Only Phase 1 is in scope for this loop.
+- Yoga, a browser, `react-dom`, Playwright, or a DOM in the core render path
+- SVG/PNG/image backends, fontkit, HarfBuzz, dithering, or raster pipelines
+- extra device adapters or capability implementations during this rename
+- Alias/BYOS/device packages or marketplace packaging
+- Framework tags such as `View`, `Layout`, or `TitleBar` as public React components
+- Liquid-shaped nodes in the core IR
+- nearest-token snapping for numeric values
+- spawning `trmnlp` to upload markup
+- using the webhook UUID as the archive plugin id
+- Still Cloud, hosted control-plane code, or Cloudflare resources in this repository
+- a visual editor, marketplace, or AI dashboard generator
 
-### M0 Contract spike — done
+---
 
-One TSX screen renders through the real TRMNL path. Physical OG has shown compiled JSX. Do not rebuild that path.
+## 8. Testing
 
-### Phase 1 / M1 Core IR — mostly done
+Use exact Framework HTML snapshots, not screenshot goldens.
 
-Stable primitives + serializer + fixtures. 20+ golden tests (far more than 20). The host tree is the target-agnostic IR. Liquid / Framework HTML is only the first emitter (`renderToMarkup`). Do not invent a second IR unless a future target cannot express itself from the host tree. Do not grow Liquid-shaped nodes on the host tree.
+- Cover `renderToTree` independently from the TRMNL emitter seam.
+- Assert exact `renderToMarkup` output in `@still/trmnl` and the examples.
+- Keep illegal-tree, async rendering, prop hatch, invert, image, CLI, config, build, validate, and archive upload coverage.
+- Keep output ASCII-safe and assert one layout root.
+- Keep build artifacts deterministic for identical inputs.
+- Do not add SVG snapshots, PNG goldens, or Yoga layout tests.
 
-### Phase 1 / M2 CLI dev loop - in progress
+---
 
-Shipped: dev, render, local trmnlp preview, archive upload.
+## 9. Milestones
 
-Next (work these in order):
+### M0 — contract spike: done
 
-1. defineConfig plus a versioned config schema (entry, layouts, refresh hint). Happy path stays tiny.
-2. react-trmnl build writes an immutable artifact directory and a manifest.json (schemaVersion, frameworkVersion, commitSha, layouts, assets, runtimeVariables, createdAt).
-3. react-trmnl validate: same illegal-tree / layout checks, CI-friendly exit codes.
-4. react-trmnl doctor: Node, packages, config, env (never print secrets).
-5. README quickstart that works from a clean machine.
+One TSX screen renders through the real TRMNL path. A physical TRMNL OG has shown the compiled JSX. Do not rebuild that path.
 
-### Phase 1 / M3 Publishable packages
+### M1 — Still IR and first target: done
 
-Publishable npm packages, three polished examples, and docs that are not a Cloud sales funnel.
+The stable host tree is target-independent. The reconciler and `renderToTree` live in `@still/core`; React primitives live in `@still/react`; TRMNL Framework HTML emission lives in `@still/trmnl`.
 
-### Phase 2 — later in this repo
+Do not invent a second IR unless a future target cannot express itself from the host tree.
 
-Extra primitives only when a real screen needs them. Testing helpers. Changesets.
+### M2 — CLI loop: in progress
 
-Typed `variable.number` nodes only if a plugin needs TRMNL-side merge. Default emit remains finished Framework HTML.
+Shipped: config, dev, preview, local `trmnlp`, archive upload, build, and validate. The rename leaves `doctor` as a stub.
 
-### Phase 3+ — other private repo
+Next: leftover seams, useful doctor checks, then a clean-machine quickstart.
 
-`trmnl-cloud` on Cloudflare. Do not scaffold it from this repo.
+### M3 — publishable packages: later
 
-Async fetch during `renderToMarkup` stays OSS / talk. Cloud refresh prefers cached artifacts.
+Publishable npm packages, polished examples, and documentation. Do not publish during the rename.
 
-### Done — already on origin/main
+### Later OSS work
 
-Do not re-implement these. They are the live system.
+Add primitives or testing helpers only when real usage earns them. Typed runtime-variable nodes are allowed only if a TRMNL plugin needs server-side merge behavior; default output remains finished Framework HTML.
 
-- Host tree + reconciler (pre-d76acc5): Screen, Box, Row, Column, Text, Image, Divider build a serializable tree.
-- renderToMarkup (d76acc5): JSX to one .layout of Framework HTML. Nested Row/Column to flex.
-- Drop SVG/PNG (9d6150a): HTML is the only backend.
-- trmnlp plugin preview (92fc44b): react-trmnl dev writes examples/plugin/src/*.liquid; trmnlp serve reloads.
-- ASCII-only Liquid (8126320): serializer and starter dashboard stay 7-bit.
-- Named tokens + exact-px hatch (b0ff6b5, 87f607e): token names or exact pixels. Never nearest-token snap.
-- Leftover numeric pass (30e6b77): grow/flex/shrink boolean (0/1 hatch); margin = Gap; borderRadius names+px; weight regular or bold plus 100-900.
-- Invert (bc07920): Screen invert flips inks at serialize and emits inverse.
-- Illegal-tree compiler (61c156d): refuse nested layouts, Screen not at the root, title_bar inside the layout, leaking view / mashup wrappers.
+### Later private work
+
+Still Cloud lives in a separate private repository. Do not scaffold it here.
+
+---
+
+## 10. Done history on origin/main
+
+Do not reimplement these; they are the live foundation, rewritten here in Still terms.
+
+- Host tree + reconciler (pre-d76acc5): `Screen`, `Box`, `Row`, `Column`, `Text`, `Image`, and `Divider` build a serializable IR.
+- TRMNL markup emit (d76acc5): JSX becomes one `.layout` of Framework HTML; nested rows/columns become flex.
+- Drop SVG/PNG (9d6150a): Framework HTML is the only backend.
+- `trmnlp` plugin preview (92fc44b): `still dev` writes `examples/plugin/src/*.liquid`; `trmnlp serve` reloads.
+- ASCII-only Liquid (8126320): the serializer and starter dashboard stay 7-bit.
+- Named tokens + exact-px hatch (b0ff6b5, 87f607e): token names or exact pixels, never nearest-token snapping.
+- Leftover numeric pass (30e6b77): boolean grow/flex/shrink with 0/1 hatch; margin uses `Gap`; border radius supports names and px; weight supports regular/bold and 100–900.
+- Invert (bc07920): `Screen` invert flips supported inks during serialization and emits `inverse`.
+- Illegal-tree compiler (61c156d): refuses nested layouts, non-root `Screen`, title bars inside layouts, and leaked view/mashup wrappers.
 - Mashup sizes (49f411a): named half-horizontal, half-vertical, and quadrant React entries.
-- Title bar (0c8d824): optional Screen title, subtitle, and titleIcon as a sibling after the single layout.
+- Title bar (0c8d824): optional title, subtitle, and title icon as a sibling after the layout.
 - 100% unit coverage (6927271 and follow-ups).
-- Archive upload from `dev` (9a3dc8e): zip plugin src, POST archive, no paste. Plugin stays webhook (9482969). Physical OG has shown this markup.
-- Nested async components (2dffef1 / 25fbf3c): resolve async function children inside Screen/Column before markup. Sync trees stay sync.
-- Starter Dashboard fetch example (4235ff0): nested async GitHub public JSON (stars / pushed_at) on each render, timeout fallback, same archive upload.
+- Archive upload from `dev` (9a3dc8e): flat plugin archive upload with no paste step. The plugin stays webhook (9482969), and a physical TRMNL OG has shown the markup.
+- Nested async components (2dffef1 / 25fbf3c): async function children resolve inside `Screen`/`Column`; sync trees remain sync.
+- Starter Dashboard fetch example (4235ff0): nested async public GitHub JSON for stars/pushed time with a timeout fallback and the same archive upload.
 
-### Human
+### Human device notes
 
-Force Refresh (or wait the plugin interval) after an upload. If the plugin degrades, Reset Health and confirm strategy is webhook. Short click on the OG back button skips playlist items; do not hold it during an OTA. A failed firmware update that "will restart" often needs the power switch off 15 seconds, then on.
+Force Refresh, or wait for the plugin interval, after an upload. If the plugin degrades, Reset Health and confirm `strategy: webhook`. A short click on the TRMNL OG back button skips playlist items; do not hold it during an OTA. A failed firmware update that says it will restart may need the power switch off for 15 seconds, then on.
 
 ---
 
-## 9. How agents work this repo
+## 11. Agent rules
 
-- After each completed slice: commit and push to origin/main. Do not leave a finished slice unpushed.
-- Do not launch Cursor cloud agents.
-- Prefer Codex on Erik's Mac. Use `codex exec -C /Users/erik/projects/react-trmnl --approve-for-me`. Do not pass --sandbox with that flag. Stdin closed. If a codex exec is already running, do not start another; wait or edit the files yourself.
-- Never commit .agent/, out/, node_modules, dist, .render, `.env`, secrets, or generated watcher output (examples/plugin/src/*.liquid) unless the slice is specifically about those templates.
-- When the current task changes, update `examples/starter-dashboard/status.ts` so the device status screen stays true.
-- Follow this file. Ignore any cached Yoga / SVG / PNG / Alias plan. The host tree is target-agnostic IR; Liquid is the first compilation target.
-- Do not start `trmnl-cloud` from this repo.
-- One slice at a time, starting with defineConfig.
+- Do not launch cloud agents. Use Codex on Erik's Mac or edit the files directly.
+- Follow the active task's commit/push instructions. Never commit secrets or generated watcher output.
+- Never commit `.agent/`, `out/`, `node_modules/`, `dist/`, `.render/`, `.env`, credentials, or `examples/plugin/src/*.liquid` unless a task explicitly targets those templates.
+- Update `examples/starter-dashboard/status.ts` when the current work changes; do not regenerate its Liquid unless explicitly asked.
+- The host tree is target-independent IR. Liquid is the first compilation target.
+- Do not start Still Cloud or add extra devices from this repository.

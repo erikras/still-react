@@ -30,19 +30,19 @@ Default Cloud platform (when we get there): Cloudflare. OSS packages stay provid
 
 ## 2. Goal and pipeline
 
-Custom React host components in, TRMNL Framework 3.2 HTML out. Nothing else.
+The **internal representation is target-agnostic**. Liquid is the first compilation target, not the core abstraction. Host components compile to a serializable host tree (`renderToTree`). That tree is the IR. Emitters compile the IR to a target. The first emitter is TRMNL Framework HTML written as plugin Liquid. Other emitters may come later. Do not put Liquid tags, `{{ }}`, or Framework class names into the host tree.
 
 ```text
 JSX (Screen / Box / Row / Column / Text / Image / Divider)
-  -> react-reconciler host tree (no DOM)
-  -> renderToMarkup(element): string | Promise<string>
+  -> react-reconciler host tree (IR, no DOM, no Liquid)
+  -> first target: renderToMarkup(element) -> Framework HTML
   -> plugin Liquid files (one .layout per size)
   -> react-trmnl dev zips examples/plugin/src
   -> POST /api/plugin_settings/$TRMNL_PLUGIN_ID/archive
   -> device shows the last uploaded markup
 ```
 
-`renderToMarkup` is the product. Preview is `usetrmnl/trmnlp`. The live device path is an archive upload of the compiled Liquid, not `merge_variables.html` and not a Full tab of `{{ html }}`. Alias is PNG-only and is not the path.
+`renderToTree` is the product IR. `renderToMarkup` is the first backend. Preview is `usetrmnl/trmnlp`. The live device path is an archive upload of the compiled Liquid, not `merge_variables.html` and not a Full tab of `{{ html }}`. Alias is PNG-only and is not the path.
 
 One `.layout` per render. Never nested layouts. Nested `Row` / `Column` emit `flex`.
 
@@ -62,6 +62,7 @@ Do not build, restore, or "complete" any of this:
 - `react-dom`, a browser, Playwright, or any DOM in the core render path
 - Framework tags (`View`, `Layout`, `TitleBar`) as the public React API
 - Nested `.layout` roots
+- Treating Liquid or Framework HTML as the IR (Liquid is a backend)
 - Nearest-token snapping for numeric sizes (numbers are exact pixels)
 - Spawning `trmnlp` to push markup (fish PATH is unreliable; the CLI posts the archive itself)
 - Using the webhook UUID as the archive plugin id (that 404s; use numeric `TRMNL_PLUGIN_ID`)
@@ -201,7 +202,7 @@ One TSX screen renders through the real TRMNL path. Physical OG has shown compil
 
 ### Phase 1 / M1 Core IR — mostly done
 
-Stable primitives + serializer + fixtures. 20+ golden tests (far more than 20). Host tree is the IR for now. Do not invent a second IR unless build needs a manifest that the host tree cannot express.
+Stable primitives + serializer + fixtures. 20+ golden tests (far more than 20). The host tree is the target-agnostic IR. Liquid / Framework HTML is only the first emitter (`renderToMarkup`). Do not invent a second IR unless a future target cannot express itself from the host tree. Do not grow Liquid-shaped nodes on the host tree.
 
 ### Phase 1 / M2 CLI dev loop - in progress
 
@@ -264,6 +265,6 @@ Force Refresh (or wait the plugin interval) after an upload. If the plugin degra
 - Prefer Codex on Erik's Mac. Use `codex exec -C /Users/erik/projects/react-trmnl --approve-for-me`. Do not pass --sandbox with that flag. Stdin closed. If a codex exec is already running, do not start another; wait or edit the files yourself.
 - Never commit .agent/, out/, node_modules, dist, .render, `.env`, secrets, or generated watcher output (examples/plugin/src/*.liquid) unless the slice is specifically about those templates.
 - When the current task changes, update `examples/starter-dashboard/status.ts` so the device status screen stays true.
-- Follow this file. Ignore any cached Yoga / SVG / PNG / Alias plan.
+- Follow this file. Ignore any cached Yoga / SVG / PNG / Alias plan. The host tree is target-agnostic IR; Liquid is the first compilation target.
 - Do not start `trmnl-cloud` from this repo.
 - One slice at a time, starting with defineConfig.

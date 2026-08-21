@@ -2,7 +2,7 @@ import { extname, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { CliError } from "./errors.js";
 
-const VERSION = "0.0.0";
+export const CLI_VERSION = "0.0.0";
 
 export interface RenderCommandOptions {
   command: "render";
@@ -16,7 +16,15 @@ export interface DevCommandOptions {
   outputPath: string;
 }
 
-export type CommandOptions = DevCommandOptions | RenderCommandOptions;
+export interface BuildCommandOptions {
+  command: "build";
+  outputPath: string;
+}
+
+export type CommandOptions =
+  | BuildCommandOptions
+  | DevCommandOptions
+  | RenderCommandOptions;
 
 export type ParseResult =
   | { type: "command"; options: CommandOptions }
@@ -31,18 +39,21 @@ export function parseCliArgs(
     return { type: "message", message: mainHelp() };
   }
   if (command === "--version" || command === "-V") {
-    return { type: "message", message: VERSION };
+    return { type: "message", message: CLI_VERSION };
   }
-  if (command !== "render" && command !== "dev") {
+  if (command !== "render" && command !== "dev" && command !== "build") {
     throw new CliError(`Unknown command ${JSON.stringify(command)}.`, {
       hint: "Run react-trmnl --help to list the available commands.",
     });
   }
 
   try {
-    return command === "render"
-      ? parseRender(commandArgs, cwd)
-      : parseDev(commandArgs, cwd);
+    if (command === "render") {
+      return parseRender(commandArgs, cwd);
+    }
+    return command === "dev"
+      ? parseDev(commandArgs, cwd)
+      : parseBuild(commandArgs, cwd);
   } catch (error) {
     if (error instanceof CliError) {
       throw error;
@@ -52,6 +63,39 @@ export function parseCliArgs(
       { hint: `Run react-trmnl ${command} --help for usage.` },
     );
   }
+}
+
+function parseBuild(args: readonly string[], cwd: string): ParseResult {
+  const parsed = parseArgs({
+    args,
+    allowPositionals: true,
+    strict: true,
+    options: {
+      help: { type: "boolean", short: "h", default: false },
+      output: { type: "string", short: "o" },
+    },
+  });
+  if (parsed.values.help) {
+    return { type: "message", message: buildHelp() };
+  }
+  if (parsed.positionals.length > 0) {
+    throw new CliError("The build command does not accept an entry argument.", {
+      hint: "Build reads defineConfig or its defaults, not a CLI entry.",
+    });
+  }
+
+  const output = parsed.values.output ?? "dist";
+  if (output.trim().length === 0) {
+    throw new CliError("Output path must not be empty.");
+  }
+
+  return {
+    type: "command",
+    options: {
+      command: "build",
+      outputPath: resolve(cwd, output),
+    },
+  };
 }
 
 function parseRender(args: readonly string[], cwd: string): ParseResult {
@@ -155,19 +199,31 @@ function requiredOutputPath(output: string, cwd: string): string {
 }
 
 function mainHelp(): string {
-  return `react-trmnl ${VERSION}
+  return `react-trmnl ${CLI_VERSION}
 
 Render React dashboards to TRMNL Framework HTML.
 
 Usage:
   react-trmnl render <entry> [options]
   react-trmnl dev <entry> --output <path>
+  react-trmnl build [options]
 
 Commands:
   render  Print Framework HTML or write it to a .html or .liquid file
   dev     Render Framework HTML and update it when source files change
+  build   Write an immutable artifact directory plus manifest.json
 
 Run react-trmnl <command> --help for command options.`;
+}
+
+function buildHelp(): string {
+  return `Usage: react-trmnl build [options]
+
+Options:
+  -o, --output <dir>  Write the artifact directory (default: dist)
+  -h, --help          Show this help
+
+Build reads defineConfig or its defaults and never uploads to TRMNL.`;
 }
 
 function renderHelp(): string {

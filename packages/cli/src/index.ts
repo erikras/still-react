@@ -1,4 +1,10 @@
 export {
+  ARTIFACT_SCHEMA_VERSION,
+  buildArtifact,
+  type ArtifactManifest,
+  type BuildArtifactOptions,
+} from "./build.js";
+export {
   CONFIG_SCHEMA_VERSION,
   defineConfig,
   loadReactTrmnlConfig,

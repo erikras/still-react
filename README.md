@@ -94,6 +94,8 @@ pnpm exec react-trmnl dev examples/starter-dashboard/Dashboard.tsx \
 
 The entry module must default-export a React component or React element. Output files may use `.html` or `.liquid`; both contain Framework HTML. The `dev` command requires `--output`, watches the entry file and JavaScript or TypeScript files within its directory, and keeps using a fresh render worker after each change. When the entry is `Dashboard.tsx` and the three named mashup siblings exist, `dev` also writes `half_horizontal.liquid`, `half_vertical.liquid`, and `quadrant.liquid` beside the requested output. `render` always writes only its requested output.
 
+`react-trmnl build` writes an immutable `dist/` artifact plus `manifest.json`; it never uploads to TRMNL.
+
 To make `dev` upload the generated Liquid as a Private Plugin's real markup, set both variables in the environment or the gitignored repository-root `.env`:
 
 ```dotenv

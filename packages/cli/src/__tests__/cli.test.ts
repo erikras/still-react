@@ -109,6 +109,7 @@ describe("react-trmnl CLI", () => {
     expect(helpExitCode).toBe(0);
     expect(help.stdout).toContain("react-trmnl render <entry>");
     expect(help.stdout).toContain("react-trmnl dev <entry> --output <path>");
+    expect(help.stdout).toContain("react-trmnl build [options]");
 
     const output = captureOutput();
 

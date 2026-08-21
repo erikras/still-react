@@ -4,6 +4,7 @@ import { CliError } from "../errors.js";
 import type { WatchEntryOptions } from "../watchEntry.js";
 
 const mocks = vi.hoisted(() => ({
+  buildArtifact: vi.fn(),
   mkdir: vi.fn(),
   writeFile: vi.fn(),
   renderEntry: vi.fn(),
@@ -11,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   watchEntry: vi.fn(),
 }));
 
+vi.mock("../build.js", () => ({ buildArtifact: mocks.buildArtifact }));
 vi.mock("node:fs/promises", async (importOriginal) => ({
   ...(await importOriginal<typeof import("node:fs/promises")>()),
   mkdir: mocks.mkdir,
@@ -26,10 +28,62 @@ beforeEach(() => {
   vi.resetAllMocks();
   mocks.mkdir.mockResolvedValue(undefined);
   mocks.writeFile.mockResolvedValue(undefined);
+  mocks.buildArtifact.mockResolvedValue({});
   mocks.createTrmnlMarkupPush.mockResolvedValue(undefined);
 });
 
 describe("runCommand", () => {
+  it("builds locally and reports the artifact and manifest paths", async () => {
+    const output = captureOutput();
+
+    await runCommand(
+      { command: "build", outputPath: "/repo/dist" },
+      "/repo",
+      output.io,
+    );
+
+    expect({
+      buildCalls: mocks.buildArtifact.mock.calls,
+      markupPushCreateCalls: mocks.createTrmnlMarkupPush.mock.calls,
+      watchCalls: mocks.watchEntry.mock.calls,
+      stdout: output.stdout,
+      stderr: output.stderr,
+    }).toMatchInlineSnapshot(`
+      {
+        "buildCalls": [
+          [
+            {
+              "cwd": "/repo",
+              "outputPath": "/repo/dist",
+            },
+          ],
+        ],
+        "markupPushCreateCalls": [],
+        "stderr": "",
+        "stdout": "[react-trmnl] Wrote artifact to dist
+      [react-trmnl] Manifest: dist/manifest.json
+      ",
+        "watchCalls": [],
+      }
+    `);
+  });
+
+  it("reports the working directory artifact as a dot", async () => {
+    const output = captureOutput();
+
+    await runCommand(
+      { command: "build", outputPath: "/repo" },
+      "/repo",
+      output.io,
+    );
+
+    expect(output.stdout).toMatchInlineSnapshot(`
+      "[react-trmnl] Wrote artifact to .
+      [react-trmnl] Manifest: manifest.json
+      "
+    `);
+  });
+
   it("writes markup and dashboard logs when render has no output path", async () => {
     mocks.renderEntry.mockResolvedValue({
       durationMs: 11,

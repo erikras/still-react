@@ -1,7 +1,9 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { dirname, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
+import { buildArtifact } from "./build.js";
 import { formatError } from "./errors.js";
 import type {
+  BuildCommandOptions,
   CommandOptions,
   DevCommandOptions,
   RenderCommandOptions,
@@ -20,11 +22,29 @@ export async function runCommand(
   cwd: string,
   io: CliIo,
 ): Promise<void> {
+  if (options.command === "build") {
+    await runBuildCommand(options, cwd, io);
+    return;
+  }
   if (options.command === "dev") {
     await runDevCommand(options, cwd, io);
     return;
   }
   await runRenderCommand(options, cwd, io);
+}
+
+async function runBuildCommand(
+  options: BuildCommandOptions,
+  cwd: string,
+  io: CliIo,
+): Promise<void> {
+  await buildArtifact({ outputPath: options.outputPath, cwd });
+  io.stdout.write(
+    `[react-trmnl] Wrote artifact to ${displayPath(options.outputPath, cwd)}\n`,
+  );
+  io.stdout.write(
+    `[react-trmnl] Manifest: ${displayPath(join(options.outputPath, "manifest.json"), cwd)}\n`,
+  );
 }
 
 async function runRenderCommand(

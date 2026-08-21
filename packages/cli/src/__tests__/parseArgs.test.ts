@@ -22,10 +22,12 @@ describe("parseCliArgs", () => {
       Usage:
         react-trmnl render <entry> [options]
         react-trmnl dev <entry> --output <path>
+        react-trmnl build [options]
 
       Commands:
         render  Print Framework HTML or write it to a .html or .liquid file
         dev     Render Framework HTML and update it when source files change
+        build   Write an immutable artifact directory plus manifest.json
 
       Run react-trmnl <command> --help for command options.",
           "type": "message",
@@ -38,10 +40,12 @@ describe("parseCliArgs", () => {
       Usage:
         react-trmnl render <entry> [options]
         react-trmnl dev <entry> --output <path>
+        react-trmnl build [options]
 
       Commands:
         render  Print Framework HTML or write it to a .html or .liquid file
         dev     Render Framework HTML and update it when source files change
+        build   Write an immutable artifact directory plus manifest.json
 
       Run react-trmnl <command> --help for command options.",
           "type": "message",
@@ -58,10 +62,12 @@ describe("parseCliArgs", () => {
       Usage:
         react-trmnl render <entry> [options]
         react-trmnl dev <entry> --output <path>
+        react-trmnl build [options]
 
       Commands:
         render  Print Framework HTML or write it to a .html or .liquid file
         dev     Render Framework HTML and update it when source files change
+        build   Write an immutable artifact directory plus manifest.json
 
       Run react-trmnl <command> --help for command options.",
           "type": "message",
@@ -74,14 +80,36 @@ describe("parseCliArgs", () => {
     `);
   });
 
-  it("documents render and dev help", () => {
+  it("documents render, dev, and build help", () => {
     expect({
+      build: parseCliArgs(["build", "--help"], cwd),
+      buildShort: parseCliArgs(["build", "-h"], cwd),
       render: parseCliArgs(["render", "--help"], cwd),
       renderShort: parseCliArgs(["render", "-h"], cwd),
       dev: parseCliArgs(["dev", "--help"], cwd),
       devShort: parseCliArgs(["dev", "-h"], cwd),
     }).toMatchInlineSnapshot(`
       {
+        "build": {
+          "message": "Usage: react-trmnl build [options]
+
+      Options:
+        -o, --output <dir>  Write the artifact directory (default: dist)
+        -h, --help          Show this help
+
+      Build reads defineConfig or its defaults and never uploads to TRMNL.",
+          "type": "message",
+        },
+        "buildShort": {
+          "message": "Usage: react-trmnl build [options]
+
+      Options:
+        -o, --output <dir>  Write the artifact directory (default: dist)
+        -h, --help          Show this help
+
+      Build reads defineConfig or its defaults and never uploads to TRMNL.",
+          "type": "message",
+        },
         "dev": {
           "message": "Usage: react-trmnl dev <entry> --output <path>
 
@@ -126,8 +154,10 @@ describe("parseCliArgs", () => {
     `);
   });
 
-  it("resolves render and dev paths without changing the command shape", () => {
+  it("resolves render, dev, and build paths without changing command shapes", () => {
     expect({
+      buildDefault: parseCliArgs(["build"], cwd),
+      buildCustom: parseCliArgs(["build", "-o", "artifacts/release"], cwd),
       stdout: parseCliArgs(["render", "src/Dashboard.tsx"], cwd),
       html: parseCliArgs(
         ["render", "src/Dashboard.tsx", "-o", "output/dashboard.HTML"],
@@ -143,6 +173,20 @@ describe("parseCliArgs", () => {
       ),
     }).toMatchInlineSnapshot(`
       {
+        "buildCustom": {
+          "options": {
+            "command": "build",
+            "outputPath": "/workspace/project/artifacts/release",
+          },
+          "type": "command",
+        },
+        "buildDefault": {
+          "options": {
+            "command": "build",
+            "outputPath": "/workspace/project/dist",
+          },
+          "type": "command",
+        },
         "dev": {
           "options": {
             "command": "dev",
@@ -188,11 +232,14 @@ describe("parseCliArgs", () => {
       captureError(["render", "Dashboard.tsx", "--output", "   "]),
       captureError(["render", "Dashboard.tsx", "--output", "frame.png"]),
       captureError(["render", "Dashboard.tsx", "--unknown"]),
+      captureError(["build", "Dashboard.tsx"]),
+      captureError(["build", "--output", "   "]),
+      captureError(["build", "--unknown"]),
     ]).toMatchInlineSnapshot(`
       [
         {
           "hint": "Run react-trmnl --help to list the available commands.",
-          "message": "Unknown command \"preview\".",
+          "message": "Unknown command "preview".",
           "name": "CliError",
         },
         {
@@ -222,11 +269,26 @@ describe("parseCliArgs", () => {
         },
         {
           "hint": undefined,
-          "message": "Output path must end in .html or .liquid; received \"frame.png\".",
+          "message": "Output path must end in .html or .liquid; received "frame.png".",
           "name": "CliError",
         },
         {
           "hint": "Run react-trmnl render --help for usage.",
+          "message": "Unknown option '--unknown'",
+          "name": "CliError",
+        },
+        {
+          "hint": "Build reads defineConfig or its defaults, not a CLI entry.",
+          "message": "The build command does not accept an entry argument.",
+          "name": "CliError",
+        },
+        {
+          "hint": undefined,
+          "message": "Output path must not be empty.",
+          "name": "CliError",
+        },
+        {
+          "hint": "Run react-trmnl build --help for usage.",
           "message": "Unknown option '--unknown'",
           "name": "CliError",
         },

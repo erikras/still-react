@@ -12,6 +12,9 @@
   },
   "devDependencies": {
     "@still/cli": "workspace:*",
+    "@still/core": "workspace:*",
+    "@still/react": "workspace:*",
+    "@still/trmnl": "workspace:*",
     "@types/node": "^22.13.10",
     "@types/react": "^19.0.0",
     "@types/react-reconciler": "^0.31.0",

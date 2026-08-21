@@ -13,8 +13,7 @@ export async function runCli(
       io.stdout.write(`${result.message}\n`);
       return 0;
     }
-    await runCommand(result.options, cwd, io);
-    return 0;
+    return await runCommand(result.options, cwd, io);
   } catch (error) {
     io.stderr.write(`${formatError(error)}\n`);
     return 1;

@@ -2,7 +2,7 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { runCli } from "../runCli.js";
 import { watchEntry } from "../watchEntry.js";
 
@@ -14,6 +14,7 @@ const dashboardPath = join(
 const temporaryDirectories: string[] = [];
 
 afterEach(async () => {
+  vi.unstubAllEnvs();
   await Promise.all(
     temporaryDirectories.splice(0).map((directory) =>
       rm(directory, { recursive: true, force: true }),
@@ -122,15 +123,23 @@ describe("still CLI", () => {
     expect(output.stderr).toContain("plugin/src/full.liquid");
   });
 
-  it("runs the doctor stub successfully", async () => {
+  it("runs doctor at the repository root without exposing credentials", async () => {
+    vi.stubEnv("TRMNL_PLUGIN_ID", "12345678");
+    vi.stubEnv("TRMNL_API_KEY", "user_super_secret_key_value");
     const output = captureOutput();
 
     const exitCode = await runCli(["doctor"], repositoryRoot, output.io);
 
     expect(exitCode).toBe(0);
-    expect(output.stdout).toBe(
-      "[still] doctor checks are not implemented yet (TODO).\n",
-    );
+    expect(output.stdout).toContain("Node");
+    expect(output.stdout).toContain("@still/core");
+    expect(output.stdout).toContain("@still/react");
+    expect(output.stdout).toContain("@still/trmnl");
+    expect(output.stdout).toContain("@still/cli");
+    expect(output.stdout).not.toContain("user_super_secret_key_value");
+    expect(output.stdout).not.toContain("12345678");
+    expect(output.stderr).not.toContain("user_super_secret_key_value");
+    expect(output.stderr).not.toContain("12345678");
     expect(output.stderr).toBe("");
   });
 

@@ -31,12 +31,12 @@ describe("starter dashboard GitHub fetch", () => {
   <div class="flex flex--row gap--large grow">
     <div class="flex flex--col gap--small grow">
       <span class="text--small text--gray-30 text--bold">NOW</span>
-      <span class="text--xlarge text--bold">Closed leftover Still rename seams.</span>
+      <span class="text--xlarge text--bold">Implemented useful still doctor environment checks.</span>
     </div>
     <div class="divider--v"></div>
     <div class="flex flex--col gap--small grow">
       <span class="text--small text--gray-30 text--bold">NEXT</span>
-      <span class="text--xlarge text--bold">Implement useful still doctor checks then clean-machine quickstart.</span>
+      <span class="text--xlarge text--bold">Verify a clean-machine quickstart.</span>
     </div>
   </div>
   <div class="divider"></div>
@@ -73,10 +73,10 @@ describe("starter dashboard GitHub fetch", () => {
     const html = await renderToMarkup(<Dashboard />);
 
     expect(html).toContain(
-      "Closed leftover Still rename seams.",
+      "Implemented useful still doctor environment checks.",
     );
     expect(html).toContain(
-      "Implement useful still doctor checks then clean-machine quickstart.",
+      "Verify a clean-machine quickstart.",
     );
     expect(html).toContain("github: offline");
     expect(html).toContain("PROJECT STATUS");

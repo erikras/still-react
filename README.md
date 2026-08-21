@@ -86,7 +86,7 @@ pnpm exec still build --output dist
 # Validate the config and configured layouts without writing or uploading
 pnpm exec still validate
 
-# Environment checks; currently an exit-0 stub
+# Check Node, packages, config, environment, zip, and trmnlp; never uploads
 pnpm exec still doctor
 ```
 

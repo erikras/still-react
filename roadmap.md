@@ -72,18 +72,18 @@ Shipped commands:
 - `still dev` — watch JSX, write plugin Liquid, and optionally upload the archive
 - `still build` — write an immutable artifact directory plus `manifest.json`; never upload
 - `still validate` — validate config and configured layouts without writing or uploading
-- `still doctor` — currently an exit-0 TODO stub
+- `still doctor` — check Node, packages, config, environment, zip, and trmnlp without uploading
 
 Still discovers `still.config.ts`, `still.config.mts`, `still.config.js`, or `still.config.mjs`. The public config names are `StillConfig`, `loadStillConfig`, and `parseStillConfig`.
 
 Completed:
 
 - [x] Audit and close leftover rename seams (21 August 2026).
+- [x] Implement useful `still doctor` checks (21 August 2026).
 
-Next work, in order:
+Next work:
 
-1. Implement useful `still doctor` checks for Node, packages, config, and environment without exposing secrets.
-2. Verify a clean-machine quickstart.
+1. Verify a clean-machine quickstart.
 
 Do not implement extra devices while completing these steps.
 
@@ -171,9 +171,9 @@ Do not invent a second IR unless a future target cannot express itself from the 
 
 ### M2 — CLI loop: in progress
 
-Shipped: config, dev, preview, local `trmnlp`, archive upload, build, and validate. The rename leaves `doctor` as a stub.
+Shipped: config, dev, preview, local `trmnlp`, archive upload, build, validate, and doctor.
 
-Next: useful doctor checks, then a clean-machine quickstart.
+Next: verify a clean-machine quickstart.
 
 ### M3 — publishable packages: later
 

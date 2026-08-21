@@ -5,7 +5,9 @@ import type { WatchEntryOptions } from "../watchEntry.js";
 
 const mocks = vi.hoisted(() => ({
   buildArtifact: vi.fn(),
+  formatDoctorReport: vi.fn(),
   mkdir: vi.fn(),
+  runDoctor: vi.fn(),
   writeFile: vi.fn(),
   renderEntry: vi.fn(),
   createTrmnlMarkupPush: vi.fn(),
@@ -14,6 +16,10 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("../build.js", () => ({ buildArtifact: mocks.buildArtifact }));
+vi.mock("../doctor.js", () => ({
+  formatDoctorReport: mocks.formatDoctorReport,
+  runDoctor: mocks.runDoctor,
+}));
 vi.mock("node:fs/promises", async (importOriginal) => ({
   ...(await importOriginal<typeof import("node:fs/promises")>()),
   mkdir: mocks.mkdir,
@@ -31,6 +37,8 @@ beforeEach(() => {
   mocks.mkdir.mockResolvedValue(undefined);
   mocks.writeFile.mockResolvedValue(undefined);
   mocks.buildArtifact.mockResolvedValue({});
+  mocks.formatDoctorReport.mockReturnValue("[still] mocked doctor report");
+  mocks.runDoctor.mockResolvedValue({ checks: [], exitCode: 0 });
   mocks.createTrmnlMarkupPush.mockResolvedValue(undefined);
   mocks.validateProject.mockResolvedValue({
     layouts: ["full", "half-horizontal", "half-vertical", "quadrant"],
@@ -122,26 +130,113 @@ describe("runCommand", () => {
     `);
   });
 
-  it("reports that doctor is a successful stub without running other commands", async () => {
+  it("prints a successful doctor report without running other commands", async () => {
     const output = captureOutput();
 
-    await runCommand({ command: "doctor" }, "/repo", output.io);
+    const exitCode = await runCommand(
+      { command: "doctor" },
+      "/repo",
+      output.io,
+    );
 
     expect({
+      exitCode,
       stdout: output.stdout,
       stderr: output.stderr,
       buildCalls: mocks.buildArtifact.mock.calls,
+      doctorCalls: mocks.runDoctor.mock.calls,
+      formatCalls: mocks.formatDoctorReport.mock.calls,
+      mkdirCalls: mocks.mkdir.mock.calls,
+      writeCalls: mocks.writeFile.mock.calls,
+      renderCalls: mocks.renderEntry.mock.calls,
       validateCalls: mocks.validateProject.mock.calls,
       watchCalls: mocks.watchEntry.mock.calls,
       markupPushCreateCalls: mocks.createTrmnlMarkupPush.mock.calls,
-    }).toEqual({
-      stdout: "[still] doctor checks are not implemented yet (TODO).\n",
-      stderr: "",
-      buildCalls: [],
-      validateCalls: [],
-      watchCalls: [],
-      markupPushCreateCalls: [],
-    });
+    }).toMatchInlineSnapshot(`
+      {
+        "buildCalls": [],
+        "doctorCalls": [
+          [
+            {
+              "cwd": "/repo",
+            },
+          ],
+        ],
+        "exitCode": 0,
+        "formatCalls": [
+          [
+            {
+              "checks": [],
+              "exitCode": 0,
+            },
+          ],
+        ],
+        "markupPushCreateCalls": [],
+        "mkdirCalls": [],
+        "renderCalls": [],
+        "stderr": "",
+        "stdout": "[still] mocked doctor report
+      ",
+        "validateCalls": [],
+        "watchCalls": [],
+        "writeCalls": [],
+      }
+    `);
+  });
+
+  it("returns a failed doctor report exit code without running other commands", async () => {
+    mocks.runDoctor.mockResolvedValue({ checks: [], exitCode: 1 });
+    const output = captureOutput();
+
+    const exitCode = await runCommand(
+      { command: "doctor" },
+      "/repo",
+      output.io,
+    );
+
+    expect({
+      exitCode,
+      stdout: output.stdout,
+      stderr: output.stderr,
+      buildCalls: mocks.buildArtifact.mock.calls,
+      doctorCalls: mocks.runDoctor.mock.calls,
+      formatCalls: mocks.formatDoctorReport.mock.calls,
+      mkdirCalls: mocks.mkdir.mock.calls,
+      writeCalls: mocks.writeFile.mock.calls,
+      renderCalls: mocks.renderEntry.mock.calls,
+      validateCalls: mocks.validateProject.mock.calls,
+      watchCalls: mocks.watchEntry.mock.calls,
+      markupPushCreateCalls: mocks.createTrmnlMarkupPush.mock.calls,
+    }).toMatchInlineSnapshot(`
+      {
+        "buildCalls": [],
+        "doctorCalls": [
+          [
+            {
+              "cwd": "/repo",
+            },
+          ],
+        ],
+        "exitCode": 1,
+        "formatCalls": [
+          [
+            {
+              "checks": [],
+              "exitCode": 1,
+            },
+          ],
+        ],
+        "markupPushCreateCalls": [],
+        "mkdirCalls": [],
+        "renderCalls": [],
+        "stderr": "",
+        "stdout": "[still] mocked doctor report
+      ",
+        "validateCalls": [],
+        "watchCalls": [],
+        "writeCalls": [],
+      }
+    `);
   });
 
   it("writes markup and dashboard logs when preview has no output path", async () => {

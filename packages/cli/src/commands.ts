@@ -2,6 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { createTrmnlMarkupPush } from "@still/trmnl";
 import { buildArtifact } from "./build.js";
+import { formatDoctorReport, runDoctor } from "./doctor.js";
 import { formatError } from "./errors.js";
 import type {
   BuildCommandOptions,
@@ -22,25 +23,27 @@ export async function runCommand(
   options: CommandOptions,
   cwd: string,
   io: CliIo,
-): Promise<void> {
+): Promise<number> {
   if (options.command === "build") {
     await runBuildCommand(options, cwd, io);
-    return;
+    return 0;
   }
   if (options.command === "dev") {
     await runDevCommand(options, cwd, io);
-    return;
+    return 0;
   }
   if (options.command === "validate") {
     const result = await validateProject({ cwd });
     io.stdout.write(`[still] Validated ${result.layouts.join(", ")}.\n`);
-    return;
+    return 0;
   }
   if (options.command === "doctor") {
-    io.stdout.write("[still] doctor checks are not implemented yet (TODO).\n");
-    return;
+    const report = await runDoctor({ cwd });
+    io.stdout.write(`${formatDoctorReport(report)}\n`);
+    return report.exitCode;
   }
   await runPreviewCommand(options, cwd, io);
+  return 0;
 }
 
 async function runBuildCommand(

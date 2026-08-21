@@ -31,7 +31,7 @@ describe("parseCliArgs", () => {
         dev       Render Framework HTML and update it when source files change
         build     Write an immutable artifact directory plus manifest.json
         validate  Check config schema and configured layouts without writing or uploading
-        doctor    Check the local Still environment (currently a stub)
+        doctor    Check Node, packages, config, and environment
 
       Run still <command> --help for command options.",
           "type": "message",
@@ -53,7 +53,7 @@ describe("parseCliArgs", () => {
         dev       Render Framework HTML and update it when source files change
         build     Write an immutable artifact directory plus manifest.json
         validate  Check config schema and configured layouts without writing or uploading
-        doctor    Check the local Still environment (currently a stub)
+        doctor    Check Node, packages, config, and environment
 
       Run still <command> --help for command options.",
           "type": "message",
@@ -79,7 +79,7 @@ describe("parseCliArgs", () => {
         dev       Render Framework HTML and update it when source files change
         build     Write an immutable artifact directory plus manifest.json
         validate  Check config schema and configured layouts without writing or uploading
-        doctor    Check the local Still environment (currently a stub)
+        doctor    Check Node, packages, config, and environment
 
       Run still <command> --help for command options.",
           "type": "message",
@@ -152,7 +152,9 @@ describe("parseCliArgs", () => {
       Options:
         -h, --help  Show this help
 
-      Doctor will check the local Still environment; the checks are not implemented yet.",
+      Doctor checks Node, Still packages, config, TRMNL environment keys, zip, and trmnlp.
+      Missing TRMNL keys, zip, or trmnlp are warnings and still exit 0.
+      Node, package, or config failures exit 1. Doctor never uploads.",
           "type": "message",
         },
         "doctorShort": {
@@ -161,7 +163,9 @@ describe("parseCliArgs", () => {
       Options:
         -h, --help  Show this help
 
-      Doctor will check the local Still environment; the checks are not implemented yet.",
+      Doctor checks Node, Still packages, config, TRMNL environment keys, zip, and trmnlp.
+      Missing TRMNL keys, zip, or trmnlp are warnings and still exit 0.
+      Node, package, or config failures exit 1. Doctor never uploads.",
           "type": "message",
         },
         "preview": {

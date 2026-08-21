@@ -84,11 +84,11 @@ Completed:
 
 Next work:
 
-Current: make the four `@still` packages packable with metadata and consumer-clean
-`dist` builds, without a registry upload.
+Current: consumer docs / package READMEs / changelog.
 
-Next: consumer docs / package READMEs / changelog, then pack CI. Scoped registry
-upload waits on Erik.
+Next after this: CI that typechecks, tests, and packs. A release workflow may be a
+later slice. Scoped registry upload waits on Erik. Never add a workflow that
+publishes without a token Erik adds.
 
 ---
 
@@ -179,9 +179,9 @@ doctor, and a clean-machine quickstart verified with an empty dependency store.
 
 ### M3 — publishable packages: in progress
 
-In progress: package metadata, consumer-clean `dist` builds, and packed-tarball
-verification. Next comes consumer docs / package READMEs / changelog, then pack
-CI. Do not upload to the scoped registry until Erik starts that work.
+The packages are already packable. This slice is consumer docs / package READMEs /
+changelog; next is pack CI. Do not upload to the scoped registry until Erik starts
+that work.
 
 ### Later OSS work
 

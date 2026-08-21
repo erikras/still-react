@@ -55,6 +55,30 @@ Doctor may warn about missing keys or trmnlp; that is ok, and it never uploads.
 The current GitHub repo is erikras/react-trmnl. The examples are React
 components and do not need a DOM or browser runtime to compile.
 
+## Install from the public registry
+
+The intended consumer install commands are:
+
+```bash
+pnpm add @still/react @still/trmnl
+pnpm add --save-dev @still/cli
+```
+
+```tsx
+import { Screen, Text } from "@still/react";
+import { renderToMarkup } from "@still/trmnl";
+
+const html = renderToMarkup(
+  <Screen>
+    <Text>Hello from Still</Text>
+  </Screen>,
+);
+```
+
+The packages are not published yet: they remain private at `0.0.0` until Erik
+publishes them. These registry commands do not work today; until publication,
+clone erikras/react-trmnl and use the workspace installation in [Start](#start).
+
 ## Packages
 
 - `@still/core` — the host tree IR, reconciler, host types, and `renderToTree`

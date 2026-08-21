@@ -31,18 +31,18 @@ describe("starter dashboard GitHub fetch", () => {
   <div class="flex flex--row gap--large grow">
     <div class="flex flex--col gap--small grow">
       <span class="text--small text--gray-30 text--bold">NOW</span>
-      <span class="text--xlarge text--bold">Starter Dashboard fetches GitHub on each render.</span>
+      <span class="text--xlarge text--bold">defineConfig and a versioned config schema landed.</span>
     </div>
     <div class="divider--v"></div>
     <div class="flex flex--col gap--small grow">
       <span class="text--small text--gray-30 text--bold">NEXT</span>
-      <span class="text--xlarge text--bold">Roadmap Next is done. Loop pauses unless Erik names more work.</span>
+      <span class="text--xlarge text--bold">react-trmnl build writes an immutable artifact directory plus manifest.json.</span>
     </div>
   </div>
   <div class="divider"></div>
   <div class="flex flex--col gap--[6px]">
     <span class="text--small text--gray-30 text--bold">LATER</span>
-    <span class="text--base text--gray-30">Liquid vars only if a plugin needs TRMNL-side merge. Default is finished HTML.</span>
+    <span class="text--base text--gray-30">keep Cloud as a later repo; typed variable nodes only if a plugin needs TRMNL-side merge.</span>
   </div>
   <div class="flex flex--row flex--between gap--small">
     <span class="text--small text--gray-30">JSX to Framework HTML, no PNG or SVG</span>
@@ -72,8 +72,10 @@ describe("starter dashboard GitHub fetch", () => {
 
     const html = await renderToMarkup(<Dashboard />);
 
-    expect(html).toContain("Starter Dashboard fetches GitHub on each render.");
-    expect(html).toContain("Roadmap Next is done. Loop pauses unless Erik names more work.");
+    expect(html).toContain("defineConfig and a versioned config schema landed.");
+    expect(html).toContain(
+      "react-trmnl build writes an immutable artifact directory plus manifest.json.",
+    );
     expect(html).toContain("github: offline");
     expect(html).toContain("PROJECT STATUS");
     expect([...html].every((character) => character.charCodeAt(0) <= 0x7f)).toBe(true);

@@ -1,19 +1,15 @@
-# @still/trmnl
+# @still-react/trmnl
 
 Still's first target backend, with `renderToMarkup`, TRMNL Framework HTML
 serialization and validation, and archive upload.
 
 ```bash
-pnpm add @still/react @still/trmnl
+pnpm add @still-react/react @still-react/trmnl
 ```
 
-These packages are not on the public registry yet: they remain private at `0.0.0`
-until Erik publishes them. For now, clone the repository and follow the
-[root README](../../README.md).
-
 ```tsx
-import { Screen, Text } from "@still/react";
-import { renderToMarkup } from "@still/trmnl";
+import { Screen, Text } from "@still-react/react";
+import { renderToMarkup } from "@still-react/trmnl";
 
 const html = renderToMarkup(
   <Screen>
@@ -22,8 +18,6 @@ const html = renderToMarkup(
 );
 ```
 
-`renderToMarkup` is exported by this target package, not `@still/core`.
+`renderToMarkup` is exported by this target package, not `@still-react/core`.
 
-See the [repository README](../../README.md) and
-[GitHub repository](https://github.com/erikras/react-trmnl). Licensed under
-[MIT](../../LICENSE).
+See the [GitHub repository](https://github.com/erikras/react-trmnl). Licensed under MIT.

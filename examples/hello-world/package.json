@@ -1,14 +1,14 @@
 {
-  "name": "@still/example-hello-world",
+  "name": "@still-react/example-hello-world",
   "private": true,
   "type": "module",
   "dependencies": {
-    "@still/react": "workspace:*",
-    "@still/trmnl": "workspace:*",
+    "@still-react/react": "workspace:*",
+    "@still-react/trmnl": "workspace:*",
     "react": "19.0.0"
   },
   "devDependencies": {
-    "@still/core": "workspace:*",
+    "@still-react/core": "workspace:*",
     "vitest": "^3.0.9"
   }
 }

@@ -1,18 +1,14 @@
-# @still/react
+# @still-react/react
 
 React is Still's frontend, providing `Screen`, `Box`, `Row`, `Column`, `Text`,
 `Image`, and `Divider` host components.
 
 ```bash
-pnpm add react @still/react
+pnpm add react @still-react/react
 ```
 
-These packages are not on the public registry yet: they remain private at `0.0.0`
-until Erik publishes them. For now, clone the repository and follow the
-[root README](../../README.md).
-
 ```tsx
-import { Column, Screen, Text } from "@still/react";
+import { Column, Screen, Text } from "@still-react/react";
 
 export function Dashboard() {
   return (
@@ -25,6 +21,4 @@ export function Dashboard() {
 }
 ```
 
-See the [repository README](../../README.md) and
-[GitHub repository](https://github.com/erikras/react-trmnl). Licensed under
-[MIT](../../LICENSE).
+See the [GitHub repository](https://github.com/erikras/react-trmnl). Licensed under MIT.

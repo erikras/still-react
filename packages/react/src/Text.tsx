@@ -1,4 +1,4 @@
-import type { TextProps as CoreTextProps } from "@still/core";
+import type { TextProps as CoreTextProps } from "@still-react/core";
 import { createElement, type ReactElement, type ReactNode } from "react";
 
 export interface TextProps extends CoreTextProps {

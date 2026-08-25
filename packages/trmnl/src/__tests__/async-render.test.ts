@@ -1,5 +1,5 @@
 import { Fragment, createElement, type ReactNode } from "react";
-import { renderToTree } from "@still/core";
+import { renderToTree } from "@still-react/core";
 import { describe, expect, it } from "vitest";
 import { renderToMarkup } from "../render.js";
 

@@ -1,13 +1,13 @@
 {
-  "name": "@still/example-starter-dashboard",
+  "name": "@still-react/example-starter-dashboard",
   "private": true,
   "type": "module",
   "dependencies": {
-    "@still/react": "workspace:*",
+    "@still-react/react": "workspace:*",
     "react": "19.0.0"
   },
   "devDependencies": {
-    "@still/trmnl": "workspace:*",
+    "@still-react/trmnl": "workspace:*",
     "vitest": "^3.0.9"
   }
 }

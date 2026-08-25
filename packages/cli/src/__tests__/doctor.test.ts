@@ -39,7 +39,7 @@ describe("runDoctor", () => {
         "exitCode": 1,
         "output": "[still] doctor
       [still] fail Node: v18.19.0 is below default requirement >=20.0.0 (no engines.node found)
-      [still] fail packages: missing from cwd: @still/core, @still/react, @still/trmnl, @still/cli
+      [still] fail packages: missing from cwd: @still-react/core, @still-react/react, @still-react/trmnl, @still-react/cli
       [still] ok config: using defaults (no still.config file found)
       [still] ok TRMNL_PLUGIN_ID: set from environment, ending in 0001
       [still] ok TRMNL_API_KEY: set from environment (value hidden)
@@ -69,7 +69,7 @@ describe("runDoctor", () => {
         "exitCode": 1,
         "output": "[still] doctor
       [still] fail Node: v20.0.0 is below package.json engines.node >=22
-      [still] ok packages: resolved @still/core, @still/react, @still/trmnl, @still/cli
+      [still] ok packages: resolved @still-react/core, @still-react/react, @still-react/trmnl, @still-react/cli
       [still] ok config: using defaults (no still.config file found)
       [still] ok TRMNL_PLUGIN_ID: set from environment, ending in 0001
       [still] ok TRMNL_API_KEY: set from environment (value hidden)
@@ -277,7 +277,7 @@ describe("runDoctor", () => {
         {
           "exitCode": 1,
           "packages": {
-            "message": "missing from cwd: @still/core, @still/react, @still/trmnl, @still/cli",
+            "message": "missing from cwd: @still-react/core, @still-react/react, @still-react/trmnl, @still-react/cli",
             "name": "packages",
             "status": "fail",
           },
@@ -298,7 +298,7 @@ describe("runDoctor", () => {
         {
           "exitCode": 0,
           "packages": {
-            "message": "resolved @still/core, @still/react, @still/trmnl, @still/cli",
+            "message": "resolved @still-react/core, @still-react/react, @still-react/trmnl, @still-react/cli",
             "name": "packages",
             "status": "ok",
           },
@@ -391,7 +391,7 @@ describe("runDoctor", () => {
         "exitCode": 1,
         "output": "[still] doctor
       [still] ok Node: v20.0.0 meets package.json engines.node >=20
-      [still] ok packages: resolved @still/core, @still/react, @still/trmnl, @still/cli
+      [still] ok packages: resolved @still-react/core, @still-react/react, @still-react/trmnl, @still-react/cli
       [still] fail config: Unknown Still config keys: unknown.
       [still] warn TRMNL_PLUGIN_ID: not set; archive upload needs the numeric plugin_settings id
       [still] warn TRMNL_API_KEY: not set; archive upload needs an API key
@@ -759,7 +759,7 @@ describe("runDoctor", () => {
         "exitCode": 1,
         "output": "[still] doctor
       [still] ok Node: v20.0.0 meets default requirement >=20.0.0 (no engines.node found)
-      [still] fail packages: missing from cwd: @still/core, @still/react, @still/trmnl, @still/cli
+      [still] fail packages: missing from cwd: @still-react/core, @still-react/react, @still-react/trmnl, @still-react/cli
       [still] fail config: Unknown Still config keys: unknown.
       [still] warn TRMNL_PLUGIN_ID: not set; archive upload needs the numeric plugin_settings id
       [still] warn TRMNL_API_KEY: not set; archive upload needs an API key

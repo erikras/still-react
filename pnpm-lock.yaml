@@ -8,16 +8,16 @@ importers:
 
   .:
     devDependencies:
-      '@still/cli':
+      '@still-react/cli':
         specifier: workspace:*
         version: link:packages/cli
-      '@still/core':
+      '@still-react/core':
         specifier: workspace:*
         version: link:packages/core
-      '@still/react':
+      '@still-react/react':
         specifier: workspace:*
         version: link:packages/react
-      '@still/trmnl':
+      '@still-react/trmnl':
         specifier: workspace:*
         version: link:packages/trmnl
       '@types/node':
@@ -44,17 +44,17 @@ importers:
 
   examples/desk-dashboard:
     dependencies:
-      '@still/react':
+      '@still-react/react':
         specifier: workspace:*
         version: link:../../packages/react
       react:
         specifier: 19.0.0
         version: 19.0.0
     devDependencies:
-      '@still/core':
+      '@still-react/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@still/trmnl':
+      '@still-react/trmnl':
         specifier: workspace:*
         version: link:../../packages/trmnl
       vitest:
@@ -63,17 +63,17 @@ importers:
 
   examples/hello-world:
     dependencies:
-      '@still/react':
+      '@still-react/react':
         specifier: workspace:*
         version: link:../../packages/react
-      '@still/trmnl':
+      '@still-react/trmnl':
         specifier: workspace:*
         version: link:../../packages/trmnl
       react:
         specifier: 19.0.0
         version: 19.0.0
     devDependencies:
-      '@still/core':
+      '@still-react/core':
         specifier: workspace:*
         version: link:../../packages/core
       vitest:
@@ -82,14 +82,14 @@ importers:
 
   examples/starter-dashboard:
     dependencies:
-      '@still/react':
+      '@still-react/react':
         specifier: workspace:*
         version: link:../../packages/react
       react:
         specifier: 19.0.0
         version: 19.0.0
     devDependencies:
-      '@still/trmnl':
+      '@still-react/trmnl':
         specifier: workspace:*
         version: link:../../packages/trmnl
       vitest:
@@ -98,7 +98,7 @@ importers:
 
   packages/cli:
     dependencies:
-      '@still/trmnl':
+      '@still-react/trmnl':
         specifier: workspace:*
         version: link:../trmnl
       react:
@@ -123,7 +123,7 @@ importers:
 
   packages/react:
     dependencies:
-      '@still/core':
+      '@still-react/core':
         specifier: workspace:*
         version: link:../core
       react:
@@ -132,7 +132,7 @@ importers:
 
   packages/trmnl:
     dependencies:
-      '@still/core':
+      '@still-react/core':
         specifier: workspace:*
         version: link:../core
       react:

@@ -18,10 +18,10 @@
     "preview:desk": "still preview examples/desk-dashboard/Dashboard.tsx --output out/desk-dashboard.html"
   },
   "devDependencies": {
-    "@still/cli": "workspace:*",
-    "@still/core": "workspace:*",
-    "@still/react": "workspace:*",
-    "@still/trmnl": "workspace:*",
+    "@still-react/cli": "workspace:*",
+    "@still-react/core": "workspace:*",
+    "@still-react/react": "workspace:*",
+    "@still-react/trmnl": "workspace:*",
     "@types/node": "^22.13.10",
     "@types/react": "^19.0.0",
     "@types/react-reconciler": "^0.31.0",

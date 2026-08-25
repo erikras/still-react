@@ -1,15 +1,11 @@
-# @still/cli
+# @still-react/cli
 
 The `still` executable for previewing, developing, building, validating, and
 diagnosing Still applications.
 
 ```bash
-pnpm add --save-dev @still/cli
+pnpm add --save-dev @still-react/cli
 ```
-
-These packages are not on the public registry yet: they remain private at `0.0.0`
-until Erik publishes them. For now, clone the repository and follow the
-[root README](../../README.md).
 
 ```bash
 pnpm exec still preview src/Dashboard.tsx
@@ -28,12 +24,10 @@ manifest, `validate` checks config and layouts without writing or uploading, and
 `defineConfig` and `StillConfig` also live in this package:
 
 ```ts
-import { defineConfig, type StillConfig } from "@still/cli";
+import { defineConfig, type StillConfig } from "@still-react/cli";
 
 const config: StillConfig = defineConfig({ entry: "src/Dashboard.tsx" });
 export default config;
 ```
 
-See the [repository README](../../README.md) and
-[GitHub repository](https://github.com/erikras/react-trmnl). Licensed under
-[MIT](../../LICENSE).
+See the [GitHub repository](https://github.com/erikras/react-trmnl). Licensed under MIT.

@@ -26,7 +26,7 @@ vi.mock("node:fs/promises", async (importOriginal) => ({
   writeFile: mocks.writeFile,
 }));
 vi.mock("../renderEntry.js", () => ({ renderEntry: mocks.renderEntry }));
-vi.mock("@still/trmnl", () => ({
+vi.mock("@still-react/trmnl", () => ({
   createTrmnlMarkupPush: mocks.createTrmnlMarkupPush,
 }));
 vi.mock("../validate.js", () => ({ validateProject: mocks.validateProject }));

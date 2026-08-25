@@ -1,7 +1,7 @@
 {
-  "name": "@still/trmnl",
-  "version": "0.0.0",
-  "private": true,
+  "name": "@still-react/trmnl",
+  "version": "0.1.0",
+  "private": false,
   "description": "renderToMarkup, Framework HTML serialization/validation, and archive upload",
   "license": "MIT",
   "repository": {
@@ -29,6 +29,7 @@
     }
   },
   "publishConfig": {
+    "access": "public",
     "main": "./dist/index.js",
     "types": "./dist/index.d.ts",
     "exports": {
@@ -39,7 +40,7 @@
     }
   },
   "dependencies": {
-    "@still/core": "workspace:*"
+    "@still-react/core": "workspace:*"
   },
   "peerDependencies": {
     "react": "19.0.0"

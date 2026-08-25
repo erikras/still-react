@@ -1,4 +1,4 @@
-import { Column, Divider, Screen, Text } from "@still/react";
+import { Column, Divider, Screen, Text } from "@still-react/react";
 import { projectStatus } from "./status.js";
 
 export default function Quadrant() {

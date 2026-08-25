@@ -1,4 +1,4 @@
-import { renderToMarkup } from "@still/trmnl";
+import { renderToMarkup } from "@still-react/trmnl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Dashboard from "./Dashboard.js";
 
@@ -31,12 +31,12 @@ describe("starter dashboard GitHub fetch", () => {
   <div class="flex flex--row gap--large grow">
     <div class="flex flex--col gap--small grow">
       <span class="text--small text--gray-30 text--bold">NOW</span>
-      <span class="text--xlarge text--bold">Pack CI for @still packages.</span>
+      <span class="text--xlarge text--bold">Retargeted to @still-react.</span>
     </div>
     <div class="divider--v"></div>
     <div class="flex flex--col gap--small grow">
       <span class="text--small text--gray-30 text--bold">NEXT</span>
-      <span class="text--xlarge text--bold">Erik creates @still org and publishes.</span>
+      <span class="text--xlarge text--bold">Publish 0.1.0.</span>
     </div>
   </div>
   <div class="divider"></div>
@@ -56,7 +56,7 @@ describe("starter dashboard GitHub fetch", () => {
 </div>
 <div class="title_bar">
   <span class="title">Still</span>
-  <span class="instance">21 Aug 2026</span>
+  <span class="instance">25 Aug 2026</span>
 </div>`);
     expect([...html].every((character) => character.charCodeAt(0) <= 0x7f)).toBe(true);
     expect(html.match(/class="layout(?: |")/gu)).toHaveLength(1);
@@ -73,10 +73,10 @@ describe("starter dashboard GitHub fetch", () => {
     const html = await renderToMarkup(<Dashboard />);
 
     expect(html).toContain(
-      "Pack CI for @still packages.",
+      "Retargeted to @still-react.",
     );
     expect(html).toContain(
-      "Erik creates @still org and publishes.",
+      "Publish 0.1.0.",
     );
     expect(html).toContain("github: offline");
     expect(html).toContain("PROJECT STATUS");

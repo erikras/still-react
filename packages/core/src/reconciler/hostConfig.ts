@@ -141,8 +141,8 @@ const rootHostContext = {};
  * and updates to the in-memory host tree.
  */
 export const hostConfig = {
-  rendererVersion: "0.0.0",
-  rendererPackageName: "@still/core",
+  rendererVersion: "0.1.0",
+  rendererPackageName: "@still-react/core",
   extraDevToolsConfig: null,
 
   supportsMutation: true,

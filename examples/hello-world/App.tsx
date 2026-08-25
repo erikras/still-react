@@ -1,4 +1,4 @@
-import { Screen, Text } from "@still/react";
+import { Screen, Text } from "@still-react/react";
 
 export default function App() {
   return (

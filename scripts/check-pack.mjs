@@ -27,7 +27,7 @@ try {
 
     if (archives.length !== 1) {
       throw new Error(
-        `Expected one archive for @still/${packageName}, found ${archives.length}.`,
+        `Expected one archive for @still-react/${packageName}, found ${archives.length}.`,
       );
     }
 
@@ -43,7 +43,7 @@ try {
       .filter(Boolean)
       .sort();
 
-    console.log(`\n@still/${packageName}`);
+    console.log(`\n@still-react/${packageName}`);
     for (const entry of contents) {
       console.log(`  ${entry}`);
     }
@@ -59,7 +59,7 @@ try {
     await rm(archivePath);
   }
 
-  console.log("\nAll four @still package archives are clean and complete.");
+  console.log("\nAll four @still-react package archives are clean and complete.");
 } finally {
   await rm(tempDirectory, { recursive: true, force: true });
 }
@@ -79,7 +79,7 @@ function assertArchiveContents(packageName, contents) {
     const matches = contents.filter((entry) => pattern.test(entry));
     if (matches.length > 0) {
       throw new Error(
-        `@still/${packageName} archive contains forbidden ${label}: ${matches.join(", ")}`,
+        `@still-react/${packageName} archive contains forbidden ${label}: ${matches.join(", ")}`,
       );
     }
   }
@@ -87,29 +87,35 @@ function assertArchiveContents(packageName, contents) {
   for (const requiredEntry of ["package/package.json", "package/LICENSE"]) {
     if (!contents.includes(requiredEntry)) {
       throw new Error(
-        `@still/${packageName} archive is missing ${requiredEntry}.`,
+        `@still-react/${packageName} archive is missing ${requiredEntry}.`,
       );
     }
   }
 
   if (!contents.some((entry) => /^package\/dist\/.+\.js$/u.test(entry))) {
-    throw new Error(`@still/${packageName} archive has no dist JavaScript.`);
+    throw new Error(
+      `@still-react/${packageName} archive has no dist JavaScript.`,
+    );
   }
 
   if (!contents.some((entry) => /^package\/dist\/.+\.d\.ts$/u.test(entry))) {
-    throw new Error(`@still/${packageName} archive has no dist declarations.`);
+    throw new Error(
+      `@still-react/${packageName} archive has no dist declarations.`,
+    );
   }
 
   if (
     packageName === "cli" &&
     !contents.includes("package/dist/cli.js")
   ) {
-    throw new Error("@still/cli archive is missing its dist/cli.js binary.");
+    throw new Error(
+      "@still-react/cli archive is missing its dist/cli.js binary.",
+    );
   }
 }
 
 function assertPackedMetadata(packageName, metadata) {
-  const expectedName = `@still/${packageName}`;
+  const expectedName = `@still-react/${packageName}`;
 
   if (metadata.name !== expectedName) {
     throw new Error(
@@ -117,14 +123,14 @@ function assertPackedMetadata(packageName, metadata) {
     );
   }
 
-  if (metadata.version !== "0.0.0") {
+  if (metadata.version !== "0.1.0") {
     throw new Error(
       `${expectedName} packed with unexpected version ${JSON.stringify(metadata.version)}.`,
     );
   }
 
-  if (metadata.private !== true) {
-    throw new Error(`${expectedName} must remain private.`);
+  if (metadata.private === true) {
+    throw new Error(`${expectedName} must not be private.`);
   }
 
   assertDistPath(expectedName, "main", metadata.main);
@@ -144,7 +150,9 @@ function assertPackedMetadata(packageName, metadata) {
       metadata.bin === null ||
       metadata.bin.still !== "./dist/cli.js"
     ) {
-      throw new Error("@still/cli packed bin must point to ./dist/cli.js.");
+      throw new Error(
+        "@still-react/cli packed bin must point to ./dist/cli.js.",
+      );
     }
   }
 }

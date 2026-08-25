@@ -5,8 +5,8 @@
 Still is an open-source framework for writing ambient-display applications with React and TypeScript. React is the frontend, Still's serializable host tree is the target-independent intermediate representation (IR), and TRMNL is the first and currently implemented target.
 
 ```tsx
-import { Screen, Text } from "@still/react";
-import { renderToMarkup } from "@still/trmnl";
+import { Screen, Text } from "@still-react/react";
+import { renderToMarkup } from "@still-react/trmnl";
 
 const html = renderToMarkup(
   <Screen>
@@ -19,9 +19,9 @@ The current pipeline is:
 
 ```text
 React + TypeScript
-  -> @still/react host primitives
-  -> @still/core target-independent tree
-  -> @still/trmnl
+  -> @still-react/react host primitives
+  -> @still-react/core target-independent tree
+  -> @still-react/trmnl
   -> TRMNL Framework HTML / plugin Liquid
 ```
 
@@ -60,13 +60,13 @@ components and do not need a DOM or browser runtime to compile.
 The intended consumer install commands are:
 
 ```bash
-pnpm add @still/react @still/trmnl
-pnpm add --save-dev @still/cli
+pnpm add @still-react/react @still-react/trmnl
+pnpm add --save-dev @still-react/cli
 ```
 
 ```tsx
-import { Screen, Text } from "@still/react";
-import { renderToMarkup } from "@still/trmnl";
+import { Screen, Text } from "@still-react/react";
+import { renderToMarkup } from "@still-react/trmnl";
 
 const html = renderToMarkup(
   <Screen>
@@ -75,23 +75,21 @@ const html = renderToMarkup(
 );
 ```
 
-The packages are not published yet: they remain private at `0.0.0` until Erik
-publishes them. These registry commands do not work today; until publication,
-clone erikras/react-trmnl and use the workspace installation in [Start](#start).
+Until 0.1.0 is on the registry, clone the repository and use the workspace installation in [Start](#start).
 
 ## Packages
 
-- `@still/core` — the host tree IR, reconciler, host types, and `renderToTree`
-- `@still/react` — `Screen`, `Box`, `Row`, `Column`, `Text`, `Image`, and `Divider`
-- `@still/trmnl` — `renderToMarkup`, TRMNL Framework HTML emission, and Private Plugin archive upload
-- `@still/cli` — the `still` command-line interface
+- `@still-react/core` — the host tree IR, reconciler, host types, and `renderToTree`
+- `@still-react/react` — `Screen`, `Box`, `Row`, `Column`, `Text`, `Image`, and `Divider`
+- `@still-react/trmnl` — `renderToMarkup`, TRMNL Framework HTML emission, and Private Plugin archive upload
+- `@still-react/cli` — the `still` command-line interface
 
-`renderToMarkup` is intentionally not exported from `@still/core`:
+`renderToMarkup` is intentionally not exported from `@still-react/core`:
 
 ```tsx
-import { renderToTree } from "@still/core";
-import { Screen, Text } from "@still/react";
-import { renderToMarkup } from "@still/trmnl";
+import { renderToTree } from "@still-react/core";
+import { Screen, Text } from "@still-react/react";
+import { renderToMarkup } from "@still-react/trmnl";
 
 const dashboard = (
   <Screen>
@@ -138,7 +136,7 @@ pnpm exec still doctor
 Still discovers `still.config.ts`, `still.config.mts`, `still.config.js`, or `still.config.mjs` at the project root. The default entry is `src/Dashboard.tsx`; the TRMNL layout names remain `full`, `half-horizontal`, `half-vertical`, and `quadrant`.
 
 ```ts
-import { defineConfig } from "@still/cli";
+import { defineConfig } from "@still-react/cli";
 
 export default defineConfig({
   entry: "src/Dashboard.tsx",
@@ -185,7 +183,7 @@ TRMNL_API_KEY=user_your_api_key
 
 `TRMNL_PLUGIN_ID` is the numeric `plugin_settings` id, not the webhook UUID. The plugin must keep `strategy: webhook`.
 
-After a successful dev render, `@still/trmnl` creates a flat `plugin.zip` from the supported files in the plugin source directory and posts it to `https://trmnl.com/api/plugin_settings/<id>/archive`. The first upload starts immediately; later renders are coalesced to at most one upload every two minutes. Credentials are never logged. The uploaded Liquid files are the plugin markup, so the Full tab does not need a pasted `{{ html }}` yield.
+After a successful dev render, `@still-react/trmnl` creates a flat `plugin.zip` from the supported files in the plugin source directory and posts it to `https://trmnl.com/api/plugin_settings/<id>/archive`. The first upload starts immediately; later renders are coalesced to at most one upload every two minutes. Credentials are never logged. The uploaded Liquid files are the plugin markup, so the Full tab does not need a pasted `{{ html }}` yield.
 
 ## Renderer behavior
 

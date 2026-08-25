@@ -7,7 +7,7 @@ import {
   Text,
   type Ink,
   type Thickness,
-} from "@still/react";
+} from "@still-react/react";
 import {
   mockDeskDashboardData,
   type CalendarEvent,

@@ -1,4 +1,4 @@
-import { Column, Divider, Row, Screen, Text } from "@still/react";
+import { Column, Divider, Row, Screen, Text } from "@still-react/react";
 import { projectStatus } from "./status.js";
 
 const GITHUB_REPO_URL = "https://api.github.com/repos/erikras/react-trmnl";

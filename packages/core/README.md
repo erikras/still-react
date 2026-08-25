@@ -1,18 +1,14 @@
-# @still/core
+# @still-react/core
 
 Target-independent IR, reconciler, host types, and `renderToTree` for Still.
 
 ```bash
-pnpm add @still/core @still/react
+pnpm add @still-react/core @still-react/react
 ```
 
-These packages are not on the public registry yet: they remain private at `0.0.0`
-until Erik publishes them. For now, clone the repository and follow the
-[root README](../../README.md).
-
 ```tsx
-import { renderToTree } from "@still/core";
-import { Screen, Text } from "@still/react";
+import { renderToTree } from "@still-react/core";
+import { Screen, Text } from "@still-react/react";
 
 const tree = renderToTree(
   <Screen>
@@ -22,8 +18,6 @@ const tree = renderToTree(
 ```
 
 The core IR contains neither Liquid nor TRMNL Framework classes.
-`renderToMarkup` lives in `@still/trmnl`, not this package.
+`renderToMarkup` lives in `@still-react/trmnl`, not this package.
 
-See the [repository README](../../README.md) and
-[GitHub repository](https://github.com/erikras/react-trmnl). Licensed under
-[MIT](../../LICENSE).
+See the [GitHub repository](https://github.com/erikras/react-trmnl). Licensed under MIT.

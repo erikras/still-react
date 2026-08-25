@@ -132,10 +132,10 @@ describe("still CLI", () => {
 
     expect(exitCode).toBe(0);
     expect(output.stdout).toContain("Node");
-    expect(output.stdout).toContain("@still/core");
-    expect(output.stdout).toContain("@still/react");
-    expect(output.stdout).toContain("@still/trmnl");
-    expect(output.stdout).toContain("@still/cli");
+    expect(output.stdout).toContain("@still-react/core");
+    expect(output.stdout).toContain("@still-react/react");
+    expect(output.stdout).toContain("@still-react/trmnl");
+    expect(output.stdout).toContain("@still-react/cli");
     expect(output.stdout).not.toContain("user_super_secret_key_value");
     expect(output.stdout).not.toContain("12345678");
     expect(output.stderr).not.toContain("user_super_secret_key_value");

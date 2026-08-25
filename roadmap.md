@@ -28,16 +28,16 @@ The internal representation is target-agnostic. Liquid is the first compilation 
 
 ```text
 React JSX
-  -> @still/react (Screen / Box / Row / Column / Text / Image / Divider)
-  -> @still/core (react-reconciler + serializable host tree IR)
-  -> @still/trmnl (Framework HTML emitter)
+  -> @still-react/react (Screen / Box / Row / Column / Text / Image / Divider)
+  -> @still-react/core (react-reconciler + serializable host tree IR)
+  -> @still-react/trmnl (Framework HTML emitter)
   -> TRMNL plugin Liquid files
   -> still dev creates plugin.zip
   -> POST /api/plugin_settings/$TRMNL_PLUGIN_ID/archive
   -> the device shows the last uploaded markup
 ```
 
-`renderToTree` is the product IR API and stays in `@still/core`. `renderToMarkup` is the first target backend and stays in `@still/trmnl`. The host tree must not contain Liquid tags, `{{ }}`, or TRMNL Framework classes.
+`renderToTree` is the product IR API and stays in `@still-react/core`. `renderToMarkup` is the first target backend and stays in `@still-react/trmnl`. The host tree must not contain Liquid tags, `{{ }}`, or TRMNL Framework classes.
 
 One `.layout` is emitted per render. A top-level `Row` or `Column` supplies its direction; nested rows and columns emit `flex`.
 
@@ -49,12 +49,12 @@ TRMNL never calls the renderer. Still renders and uploads; the device displays t
 
 Keep exactly these four packages until real code earns another boundary:
 
-- `@still/core` — target-independent IR, reconciler, host types, and `renderToTree`
-- `@still/react` — `Screen`, `Box`, `Row`, `Column`, `Text`, `Image`, and `Divider`
-- `@still/trmnl` — `renderToMarkup`, Framework HTML serialization/validation, and archive upload
-- `@still/cli` — the `still` executable and its commands
+- `@still-react/core` — target-independent IR, reconciler, host types, and `renderToTree`
+- `@still-react/react` — `Screen`, `Box`, `Row`, `Column`, `Text`, `Image`, and `Divider`
+- `@still-react/trmnl` — `renderToMarkup`, Framework HTML serialization/validation, and archive upload
+- `@still-react/cli` — the `still` executable and its commands
 
-Do not add `@still/testing`, `@still/image`, or unused packages. Do not revive `byos` or `device-trmnl` remnants.
+Do not add `@still-react/testing`, `@still-react/image`, or unused packages. Do not revive `byos` or `device-trmnl` remnants.
 
 The shipped primitives remain stable. `Stack` and `Metric` may be considered after a real display use case defines them; do not create empty APIs now.
 
@@ -86,8 +86,8 @@ Completed:
 Next work:
 
 Consumer docs, package READMEs, the changelog, and pack CI are complete. The only
-remaining M3 work is for Erik to create the `@still` registry organization and
-publish. Agents cannot do that, so the keep-working loop should pause.
+remaining M3 work is for Erik to publish the `@still-react` packages. Agents
+cannot do that, so the keep-working loop should pause.
 
 Do not add a release workflow or registry credentials. Registry upload waits on
 Erik.
@@ -154,7 +154,7 @@ The compiler rejects a missing or non-root `Screen`, nested `Screen` nodes, nest
 Use exact Framework HTML snapshots, not screenshot goldens.
 
 - Cover `renderToTree` independently from the TRMNL emitter seam.
-- Assert exact `renderToMarkup` output in `@still/trmnl` and the examples.
+- Assert exact `renderToMarkup` output in `@still-react/trmnl` and the examples.
 - Keep illegal-tree, async rendering, prop hatch, invert, image, CLI, config, build, validate, and archive upload coverage.
 - Keep output ASCII-safe and assert one layout root.
 - Keep build artifacts deterministic for identical inputs.
@@ -170,7 +170,7 @@ One TSX screen renders through the real TRMNL path. A physical TRMNL OG has show
 
 ### M1 — Still IR and first target: done
 
-The stable host tree is target-independent. The reconciler and `renderToTree` live in `@still/core`; React primitives live in `@still/react`; TRMNL Framework HTML emission lives in `@still/trmnl`.
+The stable host tree is target-independent. The reconciler and `renderToTree` live in `@still-react/core`; React primitives live in `@still-react/react`; TRMNL Framework HTML emission lives in `@still-react/trmnl`.
 
 Do not invent a second IR unless a future target cannot express itself from the host tree.
 
@@ -183,7 +183,7 @@ doctor, and a clean-machine quickstart verified with an empty dependency store.
 
 Publishable-package preparation is done except for publishing. The four packages
 are packable and documented, and CI typechecks, tests, builds, and checks their
-archives. They remain private at `0.0.0`; no version has been published. Registry
+archives. They remain private at `0.1.0`; no version has been published. Registry
 upload waits on Erik.
 
 ### Later OSS work

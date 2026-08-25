@@ -5,10 +5,10 @@ import { basename, delimiter, dirname, join, parse, resolve } from "node:path";
 import { loadStillConfig } from "./config.js";
 
 const STILL_PACKAGES = [
-  "@still/core",
-  "@still/react",
-  "@still/trmnl",
-  "@still/cli",
+  "@still-react/core",
+  "@still-react/react",
+  "@still-react/trmnl",
+  "@still-react/cli",
 ] as const;
 const DEFAULT_NODE_MINIMUM: Version = [20, 0, 0];
 const PLUGIN_ID_ENV = "TRMNL_PLUGIN_ID";

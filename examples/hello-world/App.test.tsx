@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
-import { renderToTree } from "@still/core";
-import { renderToMarkup } from "@still/trmnl";
+import { renderToTree } from "@still-react/core";
+import { renderToMarkup } from "@still-react/trmnl";
 import {
   Box,
   Column,
@@ -10,7 +10,7 @@ import {
   Row,
   Screen,
   Text,
-} from "@still/react";
+} from "@still-react/react";
 import App from "./App.js";
 
 describe("hello-world example", () => {

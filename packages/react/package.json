@@ -1,7 +1,7 @@
 {
-  "name": "@still/react",
-  "version": "0.0.0",
-  "private": true,
+  "name": "@still-react/react",
+  "version": "0.1.0",
+  "private": false,
   "description": "Screen, Box, Row, Column, Text, Image, and Divider primitives",
   "license": "MIT",
   "repository": {
@@ -29,6 +29,7 @@
     }
   },
   "publishConfig": {
+    "access": "public",
     "main": "./dist/index.js",
     "types": "./dist/index.d.ts",
     "exports": {
@@ -39,7 +40,7 @@
     }
   },
   "dependencies": {
-    "@still/core": "workspace:*"
+    "@still-react/core": "workspace:*"
   },
   "peerDependencies": {
     "react": "19.0.0"

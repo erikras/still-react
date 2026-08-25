@@ -5,7 +5,7 @@ import type {
   Ink,
   ScreenNode,
   Thickness,
-} from "@still/core";
+} from "@still-react/core";
 import { validateFrameworkMarkup } from "./validate.js";
 
 type Direction = "row" | "col";

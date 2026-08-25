@@ -1,5 +1,5 @@
 import { pathToFileURL } from "node:url";
-import { renderToMarkup } from "@still/trmnl";
+import { renderToMarkup } from "@still-react/trmnl";
 import * as React from "react";
 import type { ElementType } from "react";
 import type { WorkerRequest, WorkerResponse } from "./types.js";

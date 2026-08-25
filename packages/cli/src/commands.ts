@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
-import { createTrmnlMarkupPush } from "@still/trmnl";
+import { createTrmnlMarkupPush } from "@still-react/trmnl";
 import { buildArtifact } from "./build.js";
 import { formatDoctorReport, runDoctor } from "./doctor.js";
 import { formatError } from "./errors.js";

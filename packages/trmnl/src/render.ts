@@ -1,4 +1,4 @@
-import { renderToTree } from "@still/core";
+import { renderToTree } from "@still-react/core";
 import type { ReactElement } from "react";
 import { serializeMarkup } from "./markup/serialize.js";
 

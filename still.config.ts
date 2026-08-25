@@ -1,4 +1,4 @@
-import { defineConfig } from "@still/cli";
+import { defineConfig } from "@still-react/cli";
 
 export default defineConfig({
   entry: "examples/starter-dashboard/Dashboard.tsx",

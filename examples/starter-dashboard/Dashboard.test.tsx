@@ -31,18 +31,18 @@ describe("starter dashboard GitHub fetch", () => {
   <div class="flex flex--row gap--large grow">
     <div class="flex flex--col gap--small grow">
       <span class="text--small text--gray-30 text--bold">NOW</span>
-      <span class="text--xlarge text--bold">Retargeted to @still-react.</span>
+      <span class="text--xlarge text--bold">Published 0.1.0 on npm (@still-react, public).</span>
     </div>
     <div class="divider--v"></div>
     <div class="flex flex--col gap--small grow">
       <span class="text--small text--gray-30 text--bold">NEXT</span>
-      <span class="text--xlarge text--bold">Publish 0.1.0.</span>
+      <span class="text--xlarge text--bold">Nothing queued.</span>
     </div>
   </div>
   <div class="divider"></div>
   <div class="flex flex--col gap--[6px]">
     <span class="text--small text--gray-30 text--bold">LATER</span>
-    <span class="text--base text--gray-30">Still Cloud stays a later private repo; scoped registry upload waits on Erik.</span>
+    <span class="text--base text--gray-30">Still Cloud is a later private repo.</span>
   </div>
   <div class="flex flex--row flex--between gap--small">
     <span class="text--small text--gray-30">JSX to Framework HTML, no PNG or SVG</span>
@@ -73,10 +73,10 @@ describe("starter dashboard GitHub fetch", () => {
     const html = await renderToMarkup(<Dashboard />);
 
     expect(html).toContain(
-      "Retargeted to @still-react.",
+      "Published 0.1.0 on npm (@still-react, public).",
     );
     expect(html).toContain(
-      "Publish 0.1.0.",
+      "Nothing queued.",
     );
     expect(html).toContain("github: offline");
     expect(html).toContain("PROJECT STATUS");

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+Nothing queued.
+
+## [0.1.0] - 2026-08-25
+
 ### Added
 
 - Added `still doctor` environment checks.
@@ -18,3 +22,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - Renamed the framework to Still, with `@still-react/core`, `@still-react/react`, `@still-react/trmnl`, `@still-react/cli`, and the `still` executable.
 - Retargeted published package names from the old intended @still scope to @still-react at 0.1.0, and marked them public.
 - Made the four packages packable without a registry upload through package metadata, package LICENSE copies, publish-time `dist` exports, and consumer-clean `dist` output.
+- Published `@still-react/core`, `@still-react/react`, `@still-react/trmnl`, and `@still-react/cli` publicly at 0.1.0 on the `@still-react` scope.

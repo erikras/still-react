@@ -34,8 +34,8 @@ describe("starter dashboard mashup markup", () => {
   </div>
   <div class="divider"></div>
   <div class="flex flex--col flex--center-y gap--[6px] grow">
-    <span class="text--large text--bold">Retargeted to @still-react.</span>
-    <span class="text--small text--gray-30">Next: Publish 0.1.0.</span>
+    <span class="text--large text--bold">Published 0.1.0 on npm (@still-react, public).</span>
+    <span class="text--small text--gray-30">Next: Nothing queued.</span>
   </div>
 </div>
 <div class="title_bar">
@@ -52,7 +52,7 @@ describe("starter dashboard mashup markup", () => {
   <span class="text--small text--gray-30 text--bold">NEXT</span>
   <div class="divider"></div>
   <div class="flex flex--col flex--center-y gap--[8px] grow">
-    <span class="text--large text--bold">Publish 0.1.0.</span>
+    <span class="text--large text--bold">Nothing queued.</span>
     <span class="text--small text--gray-30">25 Aug 2026</span>
   </div>
 </div>
@@ -70,7 +70,7 @@ describe("starter dashboard mashup markup", () => {
   <span class="text--small text--bold">NOW</span>
   <div class="divider"></div>
   <div class="flex flex--col flex--center-y grow">
-    <span class="text--base text--bold">Retargeted to @still-react.</span>
+    <span class="text--base text--bold">Published 0.1.0 on npm (@still-react, public).</span>
   </div>
 </div>`);
     expectLegalMashupMarkup(html);

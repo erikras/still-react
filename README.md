@@ -75,8 +75,6 @@ const html = renderToMarkup(
 );
 ```
 
-Until 0.1.0 is on the registry, clone the repository and use the workspace installation in [Start](#start).
-
 ## Packages
 
 - `@still-react/core` — the host tree IR, reconciler, host types, and `renderToTree`

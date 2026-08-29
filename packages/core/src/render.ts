@@ -5,6 +5,13 @@ import {
   type ReactNode,
 } from "react";
 import type { ScreenNode } from "./host/types.js";
+import {
+  isProviderElement,
+  runWithContextStack,
+  snapshotContextStack,
+  withContextDispatcher,
+  withProviderFrame,
+} from "./prewalkContext.js";
 import { renderWithReconciler } from "./reconciler/renderer.js";
 
 type AsyncFunctionComponent = (props: unknown) => Promise<ReactNode>;
@@ -32,7 +39,9 @@ function asElement(node: ReactNode): ReactElement {
 function resolveRoot(element: ReactElement): MaybePromise<ReactNode> {
   if (!isAsyncElement(element as ElementWithChildren) && typeof element.type === "function") {
     return resolveAsyncElements(
-      (element.type as (props: unknown) => ReactNode)(element.props),
+      withContextDispatcher(() =>
+        (element.type as (props: unknown) => ReactNode)(element.props),
+      ),
     );
   }
   return resolveAsyncElements(element);
@@ -48,9 +57,22 @@ function resolveAsyncElements(node: ReactNode): MaybePromise<ReactNode> {
   }
 
   if (isAsyncElement(node)) {
-    return node.type(node.props).then(resolveAsyncElements);
+    const stack = snapshotContextStack();
+    return withContextDispatcher(() => node.type(node.props)).then((resolved) =>
+      runWithContextStack(stack, () => resolveAsyncElements(resolved)),
+    );
   }
 
+  if (isProviderElement(node)) {
+    return withProviderFrame(node, () => resolveElementChildren(node));
+  }
+
+  return resolveElementChildren(node);
+}
+
+function resolveElementChildren(
+  node: ReactElement<{ children?: ReactNode }>,
+): MaybePromise<ReactNode> {
   const children = node.props.children;
   const resolvedChildren = resolveAsyncElements(children);
 

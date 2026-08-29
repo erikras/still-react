@@ -6,7 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
-Nothing queued.
+### Added
+
+- The async pre-walker now stacks React context Providers so `useContext` works in pre-invoked async and sync-root components.
 
 ## [0.1.0] - 2026-08-25
 

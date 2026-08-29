@@ -18,6 +18,7 @@
   },
   "devDependencies": {
     "@still-react/cli": "workspace:*",
+    "@still-react/cloud": "workspace:*",
     "@still-react/core": "workspace:*",
     "@still-react/react": "workspace:*",
     "@still-react/trmnl": "workspace:*",

@@ -11,6 +11,9 @@ importers:
       '@still-react/cli':
         specifier: workspace:*
         version: link:packages/cli
+      '@still-react/cloud':
+        specifier: workspace:*
+        version: link:packages/cloud
       '@still-react/core':
         specifier: workspace:*
         version: link:packages/core
@@ -75,6 +78,16 @@ importers:
       tsx:
         specifier: ^4.19.3
         version: 4.23.12
+
+  packages/cloud:
+    dependencies:
+      react:
+        specifier: 19.0.0
+        version: 19.0.0
+    devDependencies:
+      vitest:
+        specifier: ^3.0.9
+        version: 3.2.7(@types/node@22.20.1)(tsx@4.23.12)
 
   packages/core:
     dependencies:

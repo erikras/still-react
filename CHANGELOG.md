@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Added
 
+- New `@still-react/cloud` workspace package with `CloudProvider`, `useWeather`, `useCalendar`, and `usePullRequests`. Queries (Open-Meteo, Google Calendar, GitHub pull requests) live in the package; the Worker passes tokens as the Provider value.
+
+## [0.1.1] - 2026-08-29
+
+### Added
+
 - The async pre-walker now stacks React context Providers so `useContext` works in pre-invoked async and sync-root components.
 
 ### Changed

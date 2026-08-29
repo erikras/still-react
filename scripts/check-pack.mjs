@@ -7,7 +7,14 @@ import { fileURLToPath } from "node:url";
 
 const execFile = promisify(execFileCallback);
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
-const packages = ["core", "react", "trmnl", "cli"];
+const packages = ["core", "react", "trmnl", "cli", "cloud"];
+const packageVersions = {
+  core: "0.1.1",
+  react: "0.1.1",
+  trmnl: "0.1.1",
+  cli: "0.1.1",
+  cloud: "0.1.0",
+};
 const tempDirectory = await mkdtemp(join(tmpdir(), "still-pack-"));
 
 try {
@@ -59,7 +66,7 @@ try {
     await rm(archivePath);
   }
 
-  console.log("\nAll four @still-react package archives are clean and complete.");
+  console.log(`\nAll ${packages.length} @still-react package archives are clean and complete.`);
 } finally {
   await rm(tempDirectory, { recursive: true, force: true });
 }
@@ -123,7 +130,8 @@ function assertPackedMetadata(packageName, metadata) {
     );
   }
 
-  if (metadata.version !== "0.1.0") {
+  const expectedVersion = packageVersions[packageName];
+  if (metadata.version !== expectedVersion) {
     throw new Error(
       `${expectedName} packed with unexpected version ${JSON.stringify(metadata.version)}.`,
     );

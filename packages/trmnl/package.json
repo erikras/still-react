@@ -1,6 +1,6 @@
 {
   "name": "@still-react/trmnl",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": false,
   "description": "renderToMarkup, Framework HTML serialization/validation, and archive upload",
   "license": "MIT",

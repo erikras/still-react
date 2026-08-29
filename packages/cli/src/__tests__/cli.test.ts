@@ -9,7 +9,7 @@ import { watchEntry } from "../watchEntry.js";
 const repositoryRoot = fileURLToPath(new URL("../../../../", import.meta.url));
 const dashboardPath = join(
   repositoryRoot,
-  "examples/starter-dashboard/Dashboard.tsx",
+  "docs/starter-dashboard/Dashboard.tsx",
 );
 const temporaryDirectories: string[] = [];
 

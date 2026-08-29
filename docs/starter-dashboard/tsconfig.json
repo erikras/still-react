@@ -2,21 +2,18 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "rootDir": ".",
-    "outDir": "../../dist/examples/desk-dashboard"
+    "outDir": "../../dist/docs/starter-dashboard"
   },
   "include": [
-    "*.ts",
-    "*.tsx"
+    "*.tsx",
+    "*.ts"
   ],
   "references": [
     {
-      "path": "../../packages/core"
+      "path": "../../packages/trmnl"
     },
     {
       "path": "../../packages/react"
-    },
-    {
-      "path": "../../packages/trmnl"
     }
   ]
 }

@@ -2,26 +2,11 @@
   "extends": "./tsconfig.base.json",
   "files": [],
   "references": [
-    {
-      "path": "packages/core"
-    },
-    {
-      "path": "packages/react"
-    },
-    {
-      "path": "packages/trmnl"
-    },
-    {
-      "path": "packages/cli"
-    },
-    {
-      "path": "examples/hello-world"
-    },
-    {
-      "path": "examples/starter-dashboard"
-    },
-    {
-      "path": "examples/desk-dashboard"
-    }
+    { "path": "packages/core" },
+    { "path": "packages/react" },
+    { "path": "packages/trmnl" },
+    { "path": "packages/cli" },
+    { "path": "examples/hello-world" },
+    { "path": "docs/starter-dashboard" }
   ]
 }

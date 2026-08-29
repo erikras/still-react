@@ -227,6 +227,6 @@ Force Refresh, or wait for the plugin interval, after an upload. If the plugin d
 - Do not launch cloud agents. Use Codex on Erik's Mac or edit the files directly.
 - Follow the active task's commit/push instructions. Never commit secrets or generated watcher output.
 - Never commit `.agent/`, `out/`, `node_modules/`, `dist/`, `.render/`, `.env`, credentials, or `examples/plugin/src/*.liquid` unless a task explicitly targets those templates.
-- Update `examples/starter-dashboard/status.ts` when the current work changes; do not regenerate its Liquid unless explicitly asked.
+- The only in-repo dashboard is the teaching starter under `docs/starter-dashboard/`. Do not add personal desk dashboards to this repository.
 - The host tree is target-independent IR. Liquid is the first compilation target.
 - Do not start Still Cloud or add extra devices from this repository.

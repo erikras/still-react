@@ -32,31 +32,15 @@ importers:
       '@vitest/coverage-v8':
         specifier: 3.2.7
         version: 3.2.7(vitest@3.2.7(@types/node@22.20.1)(tsx@4.23.12))
+      react:
+        specifier: 19.0.0
+        version: 19.0.0
       tsx:
         specifier: ^4.19.3
         version: 4.23.12
       typescript:
         specifier: ^5.8.2
         version: 5.9.3
-      vitest:
-        specifier: ^3.0.9
-        version: 3.2.7(@types/node@22.20.1)(tsx@4.23.12)
-
-  examples/desk-dashboard:
-    dependencies:
-      '@still-react/react':
-        specifier: workspace:*
-        version: link:../../packages/react
-      react:
-        specifier: 19.0.0
-        version: 19.0.0
-    devDependencies:
-      '@still-react/core':
-        specifier: workspace:*
-        version: link:../../packages/core
-      '@still-react/trmnl':
-        specifier: workspace:*
-        version: link:../../packages/trmnl
       vitest:
         specifier: ^3.0.9
         version: 3.2.7(@types/node@22.20.1)(tsx@4.23.12)
@@ -76,22 +60,6 @@ importers:
       '@still-react/core':
         specifier: workspace:*
         version: link:../../packages/core
-      vitest:
-        specifier: ^3.0.9
-        version: 3.2.7(@types/node@22.20.1)(tsx@4.23.12)
-
-  examples/starter-dashboard:
-    dependencies:
-      '@still-react/react':
-        specifier: workspace:*
-        version: link:../../packages/react
-      react:
-        specifier: 19.0.0
-        version: 19.0.0
-    devDependencies:
-      '@still-react/trmnl':
-        specifier: workspace:*
-        version: link:../../packages/trmnl
       vitest:
         specifier: ^3.0.9
         version: 3.2.7(@types/node@22.20.1)(tsx@4.23.12)

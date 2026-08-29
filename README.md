@@ -52,7 +52,7 @@ inspect the generated TRMNL Framework markup. Preview does not need a device, AP
 
 Doctor may warn about missing keys or trmnlp; that is ok, and it never uploads.
 
-The current GitHub repo is erikras/react-trmnl. The examples are React
+The current GitHub repo is erikras/react-trmnl. A teaching starter lives in docs/starter-dashboard/; see docs/starter-dashboard.md. Those files are React
 components and do not need a DOM or browser runtime to compile.
 
 ## Install from the public registry
@@ -107,14 +107,14 @@ The only executable is `still`:
 
 ```bash
 # Print TRMNL Framework HTML to stdout
-pnpm exec still preview examples/starter-dashboard/Dashboard.tsx
+pnpm exec still preview docs/starter-dashboard/Dashboard.tsx
 
 # Write a one-off HTML or Liquid preview
-pnpm exec still preview examples/starter-dashboard/Dashboard.tsx \
+pnpm exec still preview docs/starter-dashboard/Dashboard.tsx \
   --output out/starter-dashboard.html
 
 # Watch source files and update the plugin Liquid templates
-pnpm exec still dev examples/starter-dashboard/Dashboard.tsx \
+pnpm exec still dev docs/starter-dashboard/Dashboard.tsx \
   --output examples/plugin/src/full.liquid
 
 # Build an immutable artifact directory and manifest
@@ -195,7 +195,6 @@ Each result contains one `.layout`. A top-level `Row` or `Column` sets its direc
 pnpm dev             # watch JSX and write all four plugin Liquid files
 pnpm preview         # one-off write of all four plugin Liquid files
 pnpm preview:html    # write out/starter-dashboard.html
-pnpm preview:desk    # write out/desk-dashboard.html
 pnpm test
 pnpm typecheck
 ```

@@ -10,6 +10,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 - The async pre-walker now stacks React context Providers so `useContext` works in pre-invoked async and sync-root components.
 
+### Changed
+
+- Moved the teaching starter dashboard into `docs/` and removed the personal desk example from the repository.
+
+### Removed
+
+- `examples/desk-dashboard` and `examples/starter-dashboard`. The starter now lives at `docs/starter-dashboard/`.
+
 ## [0.1.0] - 2026-08-25
 
 ### Added

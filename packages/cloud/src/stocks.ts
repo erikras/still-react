@@ -1,4 +1,4 @@
-import { liveNumber, liveText, mapLiveArray } from "./live.js";
+import { liveText, mapLiveArray } from "./live.js";
 import type { CloudValue, StockQuote } from "./types.js";
 
 export async function fetchStocks(
@@ -14,10 +14,14 @@ function toStockQuote(value: unknown): StockQuote | null {
   }
   const item = value as Partial<StockQuote>;
   const symbol = liveText(item.symbol);
-  const price = liveNumber(item.price);
-  const changePercent = liveNumber(item.changePercent);
-  if (!symbol || price === null || changePercent === null) {
+  const price = liveText(item.price);
+  if (!symbol || !price) {
     return null;
   }
-  return { symbol, price, changePercent };
+  return {
+    symbol,
+    price,
+    change: liveText(item.change) ?? "",
+    changePercent: liveText(item.changePercent) ?? "",
+  };
 }

@@ -1,24 +1,11 @@
-import { liveNumber, liveText, liveUrl, mapLiveArray } from "./live.js";
-import type { CloudValue, GmailInbox, GmailMessage } from "./types.js";
-
-const EMPTY_GMAIL: GmailInbox = {
-  unreadCount: 0,
-  latest: [],
-};
+import { liveId, liveText, liveTimestamp, mapLiveArray } from "./live.js";
+import type { CloudValue, GmailMessage } from "./types.js";
 
 export async function fetchGmail(
-  inbox: GmailInbox | null | undefined,
+  messages: readonly GmailMessage[] | null | undefined,
   _cloud: CloudValue | null = null,
-): Promise<GmailInbox> {
-  if (inbox == null || typeof inbox !== "object" || Array.isArray(inbox)) {
-    return EMPTY_GMAIL;
-  }
-  const unreadCount = liveNumber(inbox.unreadCount);
-  return {
-    unreadCount:
-      unreadCount !== null && unreadCount >= 0 ? Math.trunc(unreadCount) : 0,
-    latest: mapLiveArray(inbox.latest, toGmailMessage),
-  };
+): Promise<readonly GmailMessage[]> {
+  return mapLiveArray(messages, toGmailMessage);
 }
 
 function toGmailMessage(value: unknown): GmailMessage | null {
@@ -26,11 +13,15 @@ function toGmailMessage(value: unknown): GmailMessage | null {
     return null;
   }
   const item = value as Partial<GmailMessage>;
-  const from = liveText(item.from, "Unknown");
-  const subject = liveText(item.subject, "Untitled");
-  const url = liveUrl(item.url);
-  if (!from || !subject || !url) {
+  const id = liveId(item.id);
+  if (!id) {
     return null;
   }
-  return { from, subject, url };
+  return {
+    id,
+    from: liveText(item.from) ?? "",
+    subject: liveText(item.subject, "Untitled") ?? "Untitled",
+    snippet: liveText(item.snippet) ?? "",
+    date: liveTimestamp(item.date) ?? "",
+  };
 }

@@ -17,20 +17,20 @@ import type {
   CalendarEvent,
   CloudValue,
   GitHubNotification,
-  GmailInbox,
+  GmailMessage,
   LinearIssue,
   RssHeadline,
   StockQuote,
   TodoistTask,
-  Transit,
+  TransitTrip,
 } from "../types.js";
 
 const notification: GitHubNotification = {
   id: "n1",
   title: "CI failed",
-  repo: "still-desk",
+  repository: "erikras/still-desk",
   reason: "ci_activity",
-  url: "https://github.com/erikras/still-desk/pull/9",
+  type: "CheckSuite",
   updatedAt: "2026-08-30T15:00:00Z",
 };
 
@@ -45,32 +45,32 @@ const task: TodoistTask = {
   id: "t1",
   content: "Review hooks",
   due: "2026-08-30",
-  priority: 4,
   url: "https://todoist.com/showTask?id=t1",
 };
 
 const headline: RssHeadline = {
   title: "Headline",
   url: "https://example.com/headline",
-  source: "Example",
-  publishedAt: "2026-08-30T08:00:00Z",
+  published: "2026-08-30T08:00:00Z",
+  feed: "Example",
 };
 
-const gmail: GmailInbox = {
-  unreadCount: 3,
-  latest: [
-    {
-      from: "Ada Lovelace",
-      subject: "Notes from the lab",
-      url: "https://mail.google.com/mail/u/0/#inbox/abc",
-    },
-  ],
+const mail: GmailMessage = {
+  id: "m1",
+  from: "Ada Lovelace",
+  subject: "Notes from the lab",
+  snippet: "See attached",
+  date: "Sun, 30 Aug 2026",
 };
 
-const transit: Transit = {
+const trip: TransitTrip = {
   label: "L4 Atocha",
-  departures: [{ when: "18:24", headsign: "Toledo" }],
-  etaMinutes: 7,
+  from: "Atocha",
+  to: "Toledo",
+  departure: "18:24",
+  arrival: "19:10",
+  duration: "46 mins",
+  line: "L4",
 };
 
 const meeting: CalendarEvent = {
@@ -81,8 +81,9 @@ const meeting: CalendarEvent = {
 
 const quote: StockQuote = {
   symbol: "MSFT",
-  price: 428.5,
-  changePercent: 1.25,
+  price: "428.50",
+  change: "+1.25",
+  changePercent: "+1.25%",
 };
 
 const populated: CloudValue = {
@@ -90,8 +91,8 @@ const populated: CloudValue = {
   linear: [issue],
   todoist: [task],
   rss: [headline],
-  gmail,
-  transit,
+  gmail: [mail],
+  transit: [trip],
   outlook: [meeting],
   stocks: [quote],
 };
@@ -259,35 +260,27 @@ describe("useRss", () => {
 });
 
 describe("useGmail", () => {
-  it("returns an empty inbox when gmail is missing", async () => {
+  it("returns an empty list when gmail is missing", async () => {
     async function Child() {
-      const inbox = await useGmail();
-      return createElement(
-        "text",
-        null,
-        `${inbox.unreadCount} ${inbox.latest.length}`,
-      );
+      const items = await useGmail();
+      return createElement("text", null, String(items.length));
     }
     const tree = await renderHookText({}, Child);
     expect(tree).toEqual({
       kind: "screen",
-      children: [{ kind: "text", text: "0 0" }],
+      children: [{ kind: "text", text: "0" }],
     });
   });
 
   it("returns injected mail", async () => {
     async function Child() {
-      const inbox = await useGmail();
-      return createElement(
-        "text",
-        null,
-        `${inbox.unreadCount} ${inbox.latest[0]?.subject ?? ""}`,
-      );
+      const items = await useGmail();
+      return createElement("text", null, items[0]?.subject ?? "");
     }
     const tree = await renderHookText(populated, Child);
     expect(tree).toEqual({
       kind: "screen",
-      children: [{ kind: "text", text: "3 Notes from the lab" }],
+      children: [{ kind: "text", text: "Notes from the lab" }],
     });
   });
 
@@ -303,35 +296,31 @@ describe("useGmail", () => {
 });
 
 describe("useTransit", () => {
-  it("returns empty departures when transit is missing", async () => {
+  it("returns an empty list when transit is missing", async () => {
     async function Child() {
-      const stop = await useTransit();
-      return createElement(
-        "text",
-        null,
-        `${stop.label}|${stop.departures.length}|${stop.etaMinutes}`,
-      );
+      const items = await useTransit();
+      return createElement("text", null, String(items.length));
     }
     const tree = await renderHookText({}, Child);
     expect(tree).toEqual({
       kind: "screen",
-      children: [{ kind: "text", text: "|0|0" }],
+      children: [{ kind: "text", text: "0" }],
     });
   });
 
-  it("returns injected departures", async () => {
+  it("returns injected trips", async () => {
     async function Child() {
-      const stop = await useTransit();
+      const items = await useTransit();
       return createElement(
         "text",
         null,
-        `${stop.label} ${stop.departures[0]?.headsign ?? ""} ${stop.etaMinutes}`,
+        `${items[0]?.label} ${items[0]?.line ?? ""}`,
       );
     }
     const tree = await renderHookText(populated, Child);
     expect(tree).toEqual({
       kind: "screen",
-      children: [{ kind: "text", text: "L4 Atocha Toledo 7" }],
+      children: [{ kind: "text", text: "L4 Atocha L4" }],
     });
   });
 
@@ -430,7 +419,7 @@ describe("useStocks", () => {
     const tree = await renderHookText(populated, Child);
     expect(tree).toEqual({
       kind: "screen",
-      children: [{ kind: "text", text: "MSFT 428.5 1.25" }],
+      children: [{ kind: "text", text: "MSFT 428.50 +1.25%" }],
     });
   });
 

@@ -13,7 +13,7 @@ const packageVersions = {
   react: "0.1.1",
   trmnl: "0.1.1",
   cli: "0.1.1",
-  cloud: "0.1.2",
+  cloud: "0.1.3",
 };
 const tempDirectory = await mkdtemp(join(tmpdir(), "still-pack-"));
 

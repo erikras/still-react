@@ -1,6 +1,6 @@
 import { REQUEST_TIMEOUT_MS, cloudFetch } from "./request.js";
 import { asciiSanitize } from "./sanitize.js";
-import { liveId, liveText, liveTimestamp, liveUrl, mapLiveArray } from "./live.js";
+import { liveId, liveText, liveTimestamp, mapLiveArray } from "./live.js";
 import type { CloudValue, GitHubNotification, GitHubSource, PullRequest } from "./types.js";
 
 const GITHUB_GRAPHQL_ENDPOINT = "https://api.github.com/graphql";
@@ -149,12 +149,12 @@ function toGitHubNotification(value: unknown): GitHubNotification | null {
   const item = value as Partial<GitHubNotification>;
   const id = liveId(item.id);
   const title = liveText(item.title, "Untitled notification");
-  const repo = liveText(item.repo);
-  const reason = liveText(item.reason, "unknown");
-  const url = liveUrl(item.url);
-  const updatedAt = liveTimestamp(item.updatedAt);
-  if (!id || !title || !repo || !reason || !url || !updatedAt) {
+  const repository = liveText(item.repository);
+  const reason = liveText(item.reason, "subscribed");
+  const type = liveText(item.type, "Notice");
+  const updatedAt = liveTimestamp(item.updatedAt) ?? "";
+  if (!id || !title || !repository || !reason || !type) {
     return null;
   }
-  return { id, title, repo, reason, url, updatedAt };
+  return { id, title, repository, reason, type, updatedAt };
 }

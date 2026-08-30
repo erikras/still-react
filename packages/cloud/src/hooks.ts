@@ -1,24 +1,48 @@
 import { useCloudValue } from "./provider.js";
 import { fetchCalendars } from "./calendar.js";
+import { fetchEnphase } from "./enphase.js";
 import { fetchGitHubNotifications, fetchPullRequests } from "./github.js";
 import { fetchGmail } from "./gmail.js";
+import { fetchHomeAssistant } from "./home-assistant.js";
+import { fetchJira } from "./jira.js";
 import { fetchLinear } from "./linear.js";
+import { fetchLunchMoney } from "./lunch-money.js";
+import { fetchNotion } from "./notion.js";
+import { fetchOura } from "./oura.js";
 import { fetchOutlook } from "./outlook.js";
+import { fetchParcels } from "./packages.js";
+import { fetchPagerDuty } from "./pagerduty.js";
+import { fetchReadwise } from "./readwise.js";
 import { fetchRss } from "./rss.js";
+import { fetchSlack } from "./slack.js";
 import { fetchStocks } from "./stocks.js";
+import { fetchStrava } from "./strava.js";
 import { fetchTodoist } from "./todoist.js";
+import { fetchToggl } from "./toggl.js";
 import { fetchTransit } from "./transit.js";
 import { MISSING_WEATHER, fetchWeather } from "./weather.js";
 import type {
   CalendarEvent,
+  EnphaseEnergy,
   GitHubNotification,
-  GmailInbox,
+  GmailMessage,
+  HomeAssistantEntity,
+  JiraIssue,
   LinearIssue,
+  LunchMoneyBudget,
+  NotionPage,
+  OuraNight,
+  PackageTracking,
+  PagerDutyItem,
   PullRequest,
+  ReadwiseHighlight,
   RssHeadline,
+  SlackMessage,
   StockQuote,
+  StravaActivity,
   TodoistTask,
-  Transit,
+  TogglEntry,
+  TransitTrip,
   Weather,
   WeatherLocation,
 } from "./types.js";
@@ -107,27 +131,27 @@ export async function useRss(): Promise<readonly RssHeadline[]> {
   }
 }
 
-export async function useGmail(): Promise<GmailInbox> {
+export async function useGmail(): Promise<readonly GmailMessage[]> {
   const cloud = useCloudValue();
   if (!cloud.gmail) {
-    return { unreadCount: 0, latest: [] };
+    return [];
   }
   try {
     return await fetchGmail(cloud.gmail, cloud);
   } catch {
-    return { unreadCount: 0, latest: [] };
+    return [];
   }
 }
 
-export async function useTransit(): Promise<Transit> {
+export async function useTransit(): Promise<readonly TransitTrip[]> {
   const cloud = useCloudValue();
   if (!cloud.transit) {
-    return { label: "", departures: [], etaMinutes: 0 };
+    return [];
   }
   try {
     return await fetchTransit(cloud.transit, cloud);
   } catch {
-    return { label: "", departures: [], etaMinutes: 0 };
+    return [];
   }
 }
 
@@ -150,6 +174,152 @@ export async function useStocks(): Promise<readonly StockQuote[]> {
   }
   try {
     return await fetchStocks(cloud.stocks, cloud);
+  } catch {
+    return [];
+  }
+}
+
+export async function useHomeAssistant(): Promise<
+  readonly HomeAssistantEntity[]
+> {
+  const cloud = useCloudValue();
+  if (!cloud.homeAssistant) {
+    return [];
+  }
+  try {
+    return await fetchHomeAssistant(cloud.homeAssistant, cloud);
+  } catch {
+    return [];
+  }
+}
+
+export async function useNotion(): Promise<readonly NotionPage[]> {
+  const cloud = useCloudValue();
+  if (!cloud.notion) {
+    return [];
+  }
+  try {
+    return await fetchNotion(cloud.notion, cloud);
+  } catch {
+    return [];
+  }
+}
+
+export async function useSlack(): Promise<readonly SlackMessage[]> {
+  const cloud = useCloudValue();
+  if (!cloud.slack) {
+    return [];
+  }
+  try {
+    return await fetchSlack(cloud.slack, cloud);
+  } catch {
+    return [];
+  }
+}
+
+export async function useParcels(): Promise<readonly PackageTracking[]> {
+  const cloud = useCloudValue();
+  if (!cloud.packages) {
+    return [];
+  }
+  try {
+    return await fetchParcels(cloud.packages, cloud);
+  } catch {
+    return [];
+  }
+}
+
+export async function useJira(): Promise<readonly JiraIssue[]> {
+  const cloud = useCloudValue();
+  if (!cloud.jira) {
+    return [];
+  }
+  try {
+    return await fetchJira(cloud.jira, cloud);
+  } catch {
+    return [];
+  }
+}
+
+export async function useToggl(): Promise<readonly TogglEntry[]> {
+  const cloud = useCloudValue();
+  if (!cloud.toggl) {
+    return [];
+  }
+  try {
+    return await fetchToggl(cloud.toggl, cloud);
+  } catch {
+    return [];
+  }
+}
+
+export async function useStrava(): Promise<readonly StravaActivity[]> {
+  const cloud = useCloudValue();
+  if (!cloud.strava) {
+    return [];
+  }
+  try {
+    return await fetchStrava(cloud.strava, cloud);
+  } catch {
+    return [];
+  }
+}
+
+export async function useReadwise(): Promise<readonly ReadwiseHighlight[]> {
+  const cloud = useCloudValue();
+  if (!cloud.readwise) {
+    return [];
+  }
+  try {
+    return await fetchReadwise(cloud.readwise, cloud);
+  } catch {
+    return [];
+  }
+}
+
+export async function useOura(): Promise<readonly OuraNight[]> {
+  const cloud = useCloudValue();
+  if (!cloud.oura) {
+    return [];
+  }
+  try {
+    return await fetchOura(cloud.oura, cloud);
+  } catch {
+    return [];
+  }
+}
+
+export async function usePagerDuty(): Promise<readonly PagerDutyItem[]> {
+  const cloud = useCloudValue();
+  if (!cloud.pagerduty) {
+    return [];
+  }
+  try {
+    return await fetchPagerDuty(cloud.pagerduty, cloud);
+  } catch {
+    return [];
+  }
+}
+
+export async function useEnphase(): Promise<readonly EnphaseEnergy[]> {
+  const cloud = useCloudValue();
+  if (!cloud.enphase) {
+    return [];
+  }
+  try {
+    return await fetchEnphase(cloud.enphase, cloud);
+  } catch {
+    return [];
+  }
+}
+
+export async function useLunchMoney(): Promise<readonly LunchMoneyBudget[]> {
+  const cloud = useCloudValue();
+  if (!cloud.lunchMoney) {
+    return [];
+  }
+  try {
+    return await fetchLunchMoney(cloud.lunchMoney, cloud);
   } catch {
     return [];
   }

@@ -7,35 +7,34 @@ describe("fetchStocks", () => {
     await expect(fetchStocks(null)).resolves.toEqual([]);
   });
 
-  it("keeps numeric quotes and drops non-numeric ones", async () => {
+  it("keeps string quotes and drops ones without a symbol or price", async () => {
     await expect(
       fetchStocks([
         {
           symbol: "MSFT",
-          price: 428.5,
-          changePercent: 1.25,
+          price: "428.50",
+          change: "+1.25",
+          changePercent: "+1.25%",
         },
         {
           symbol: "AAPL",
-          price: Number.NaN,
-          changePercent: 0.5,
-        },
-        {
-          symbol: "GOOG",
-          price: 180,
-          changePercent: Number.POSITIVE_INFINITY,
+          price: "",
+          change: "+0.50",
+          changePercent: "+0.50%",
         },
         {
           symbol: "",
-          price: 10,
-          changePercent: 1,
+          price: "10.00",
+          change: "+1.00",
+          changePercent: "+1.00%",
         },
       ]),
     ).resolves.toEqual([
       {
         symbol: "MSFT",
-        price: 428.5,
-        changePercent: 1.25,
+        price: "428.50",
+        change: "+1.25",
+        changePercent: "+1.25%",
       },
     ]);
   });

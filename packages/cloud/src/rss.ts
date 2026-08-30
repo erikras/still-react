@@ -15,10 +15,13 @@ function toRssHeadline(value: unknown): RssHeadline | null {
   const item = value as Partial<RssHeadline>;
   const title = liveText(item.title, "Untitled headline");
   const url = liveUrl(item.url);
-  const source = liveText(item.source, "RSS");
-  const publishedAt = liveTimestamp(item.publishedAt) ?? "";
-  if (!title || !url || !source) {
+  const feed = liveText(item.feed, "RSS");
+  if (!title || !url || !feed) {
     return null;
   }
-  return { title, url, source, publishedAt };
+  const published =
+    item.published === null || item.published === undefined
+      ? null
+      : liveTimestamp(item.published);
+  return { title, url, published, feed };
 }

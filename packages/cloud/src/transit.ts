@@ -1,36 +1,30 @@
-import { liveNumber, liveText, mapLiveArray } from "./live.js";
-import type { CloudValue, Transit, TransitDeparture } from "./types.js";
-
-const EMPTY_TRANSIT: Transit = {
-  label: "",
-  departures: [],
-  etaMinutes: 0,
-};
+import { liveText, mapLiveArray } from "./live.js";
+import type { CloudValue, TransitTrip } from "./types.js";
 
 export async function fetchTransit(
-  transit: Transit | null | undefined,
+  trips: readonly TransitTrip[] | null | undefined,
   _cloud: CloudValue | null = null,
-): Promise<Transit> {
-  if (transit == null || typeof transit !== "object" || Array.isArray(transit)) {
-    return EMPTY_TRANSIT;
-  }
-  const etaMinutes = liveNumber(transit.etaMinutes);
-  return {
-    label: liveText(transit.label) ?? "",
-    departures: mapLiveArray(transit.departures, toTransitDeparture),
-    etaMinutes: etaMinutes ?? 0,
-  };
+): Promise<readonly TransitTrip[]> {
+  return mapLiveArray(trips, toTransitTrip);
 }
 
-function toTransitDeparture(value: unknown): TransitDeparture | null {
+function toTransitTrip(value: unknown): TransitTrip | null {
   if (typeof value !== "object" || value === null) {
     return null;
   }
-  const item = value as Partial<TransitDeparture>;
-  const when = liveText(item.when);
-  const headsign = liveText(item.headsign);
-  if (!when || !headsign) {
+  const item = value as Partial<TransitTrip>;
+  const from = liveText(item.from);
+  const to = liveText(item.to);
+  if (!from || !to) {
     return null;
   }
-  return { when, headsign };
+  return {
+    label: liveText(item.label) ?? `${from} to ${to}`,
+    from,
+    to,
+    departure: liveText(item.departure) ?? "",
+    arrival: liveText(item.arrival) ?? "",
+    duration: liveText(item.duration) ?? "",
+    line: liveText(item.line) ?? "",
+  };
 }

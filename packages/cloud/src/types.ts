@@ -44,60 +44,146 @@ export type GitHubSource = {
 export interface GitHubNotification {
   id: string;
   title: string;
-  repo: string;
+  repository: string;
   reason: string;
-  url: string;
+  type: string;
   updatedAt: string;
 }
 
 export interface LinearIssue {
   identifier: string;
   title: string;
-  state: string;
   url: string;
+  state: string;
 }
 
 export interface TodoistTask {
   id: string;
   content: string;
-  due: string | null;
-  priority: number;
   url: string;
+  due: string | null;
 }
 
 export interface RssHeadline {
   title: string;
   url: string;
-  source: string;
-  publishedAt: string;
+  published: string | null;
+  feed: string;
 }
 
 export interface GmailMessage {
+  id: string;
   from: string;
   subject: string;
-  url: string;
+  snippet: string;
+  date: string;
 }
 
-export interface GmailInbox {
-  unreadCount: number;
-  latest: readonly GmailMessage[];
-}
-
-export interface TransitDeparture {
-  when: string;
-  headsign: string;
-}
-
-export interface Transit {
+export interface TransitTrip {
   label: string;
-  departures: readonly TransitDeparture[];
-  etaMinutes: number;
+  from: string;
+  to: string;
+  departure: string;
+  arrival: string;
+  duration: string;
+  line: string;
 }
 
 export interface StockQuote {
   symbol: string;
-  price: number;
-  changePercent: number;
+  price: string;
+  change: string;
+  changePercent: string;
+}
+
+export interface HomeAssistantEntity {
+  entityId: string;
+  state: string;
+  friendlyName: string;
+}
+
+export interface NotionPage {
+  id: string;
+  title: string;
+  url: string;
+  lastEdited: string;
+}
+
+export interface SlackMessage {
+  ts: string;
+  user: string;
+  text: string;
+}
+
+export interface PackageTracking {
+  trackingNumber: string;
+  slug: string;
+  title: string;
+  status: string;
+  eta: string;
+}
+
+export interface JiraIssue {
+  key: string;
+  title: string;
+  status: string;
+  updatedAt: string;
+  url: string;
+}
+
+export interface TogglEntry {
+  id: string;
+  description: string;
+  start: string;
+  stop: string;
+  duration: string;
+}
+
+export interface StravaActivity {
+  id: string;
+  name: string;
+  type: string;
+  distance: string;
+  movingTime: string;
+  startDate: string;
+}
+
+export interface ReadwiseHighlight {
+  id: string;
+  text: string;
+  title: string;
+  author: string;
+  highlightedAt: string;
+}
+
+export interface OuraNight {
+  day: string;
+  sleepScore: string;
+  readiness: string;
+  bedtime: string;
+}
+
+export interface PagerDutyItem {
+  kind: "oncall" | "incident";
+  id: string;
+  title: string;
+  status: string;
+  detail: string;
+}
+
+export interface EnphaseEnergy {
+  systemId: string;
+  name: string;
+  day: string;
+  productionKwh: string;
+  consumptionKwh: string;
+}
+
+export interface LunchMoneyBudget {
+  category: string;
+  spent: string;
+  budget: string;
+  remaining: string;
 }
 
 export type CloudFetch = typeof globalThis.fetch;
@@ -109,9 +195,21 @@ export type CloudValue = {
   linear?: readonly LinearIssue[] | null;
   todoist?: readonly TodoistTask[] | null;
   rss?: readonly RssHeadline[] | null;
-  gmail?: GmailInbox | null;
-  transit?: Transit | null;
+  gmail?: readonly GmailMessage[] | null;
+  transit?: readonly TransitTrip[] | null;
   outlook?: readonly CalendarEvent[] | null;
   stocks?: readonly StockQuote[] | null;
+  homeAssistant?: readonly HomeAssistantEntity[] | null;
+  notion?: readonly NotionPage[] | null;
+  slack?: readonly SlackMessage[] | null;
+  packages?: readonly PackageTracking[] | null;
+  jira?: readonly JiraIssue[] | null;
+  toggl?: readonly TogglEntry[] | null;
+  strava?: readonly StravaActivity[] | null;
+  readwise?: readonly ReadwiseHighlight[] | null;
+  oura?: readonly OuraNight[] | null;
+  pagerduty?: readonly PagerDutyItem[] | null;
+  enphase?: readonly EnphaseEnergy[] | null;
+  lunchMoney?: readonly LunchMoneyBudget[] | null;
   fetch?: CloudFetch;
 };

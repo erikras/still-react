@@ -12,7 +12,7 @@ function toTodoistTask(value: unknown): TodoistTask | null {
   if (typeof value !== "object" || value === null) {
     return null;
   }
-  const item = value as Partial<TodoistTask> & { due?: unknown; priority?: unknown };
+  const item = value as Partial<TodoistTask> & { due?: unknown };
   const id = liveId(item.id);
   const content = liveText(item.content, "Untitled task");
   const url = liveUrl(item.url);
@@ -24,9 +24,5 @@ function toTodoistTask(value: unknown): TodoistTask | null {
   if (item.due !== null && item.due !== undefined && due === null) {
     return null;
   }
-  const priority =
-    typeof item.priority === "number" && Number.isInteger(item.priority)
-      ? item.priority
-      : 1;
-  return { id, content, due, priority, url };
+  return { id, content, url, due };
 }

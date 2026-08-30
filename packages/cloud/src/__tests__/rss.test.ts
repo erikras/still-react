@@ -13,22 +13,22 @@ describe("fetchRss", () => {
         {
           title: "Still ships cloud hooks",
           url: "https://example.com/still",
-          source: "Example",
-          publishedAt: "2026-08-30T10:00:00Z",
+          published: "2026-08-30T10:00:00Z",
+          feed: "Example",
         },
         {
           title: "No url",
           url: "",
-          source: "Example",
-          publishedAt: "2026-08-30T10:00:00Z",
+          published: "2026-08-30T10:00:00Z",
+          feed: "Example",
         },
       ]),
     ).resolves.toEqual([
       {
         title: "Still ships cloud hooks",
         url: "https://example.com/still",
-        source: "Example",
-        publishedAt: "2026-08-30T10:00:00Z",
+        published: "2026-08-30T10:00:00Z",
+        feed: "Example",
       },
     ]);
   });

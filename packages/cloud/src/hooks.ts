@@ -1,17 +1,24 @@
 import { useCloudValue } from "./provider.js";
 import { fetchCalendars } from "./calendar.js";
 import { fetchGitHubNotifications, fetchPullRequests } from "./github.js";
+import { fetchGmail } from "./gmail.js";
 import { fetchLinear } from "./linear.js";
+import { fetchOutlook } from "./outlook.js";
 import { fetchRss } from "./rss.js";
+import { fetchStocks } from "./stocks.js";
 import { fetchTodoist } from "./todoist.js";
+import { fetchTransit } from "./transit.js";
 import { MISSING_WEATHER, fetchWeather } from "./weather.js";
 import type {
   CalendarEvent,
   GitHubNotification,
+  GmailInbox,
   LinearIssue,
   PullRequest,
   RssHeadline,
+  StockQuote,
   TodoistTask,
+  Transit,
   Weather,
   WeatherLocation,
 } from "./types.js";
@@ -95,6 +102,54 @@ export async function useRss(): Promise<readonly RssHeadline[]> {
   }
   try {
     return await fetchRss(cloud.rss, cloud);
+  } catch {
+    return [];
+  }
+}
+
+export async function useGmail(): Promise<GmailInbox> {
+  const cloud = useCloudValue();
+  if (!cloud.gmail) {
+    return { unreadCount: 0, latest: [] };
+  }
+  try {
+    return await fetchGmail(cloud.gmail, cloud);
+  } catch {
+    return { unreadCount: 0, latest: [] };
+  }
+}
+
+export async function useTransit(): Promise<Transit> {
+  const cloud = useCloudValue();
+  if (!cloud.transit) {
+    return { label: "", departures: [], etaMinutes: 0 };
+  }
+  try {
+    return await fetchTransit(cloud.transit, cloud);
+  } catch {
+    return { label: "", departures: [], etaMinutes: 0 };
+  }
+}
+
+export async function useOutlook(): Promise<readonly CalendarEvent[]> {
+  const cloud = useCloudValue();
+  if (!cloud.outlook) {
+    return [];
+  }
+  try {
+    return await fetchOutlook(cloud.outlook, cloud);
+  } catch {
+    return [];
+  }
+}
+
+export async function useStocks(): Promise<readonly StockQuote[]> {
+  const cloud = useCloudValue();
+  if (!cloud.stocks) {
+    return [];
+  }
+  try {
+    return await fetchStocks(cloud.stocks, cloud);
   } catch {
     return [];
   }

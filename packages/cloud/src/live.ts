@@ -57,3 +57,7 @@ export function liveTimestamp(value: unknown): string | null {
   const result = asciiSanitize(value);
   return result.length > 0 ? result : null;
 }
+
+export function liveNumber(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}

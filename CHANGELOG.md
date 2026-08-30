@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 - New `@still-react/cloud` workspace package with `CloudProvider`, `useWeather`, `useCalendar`, and `usePullRequests`. Queries (Open-Meteo, Google Calendar, GitHub pull requests) live in the package; the Worker passes tokens as the Provider value.
 - Wave-1 `@still-react/cloud` hooks: `useGitHubNotifications`, `useLinear`, `useTodoist`, and `useRss`. Optional `CloudValue` fields `githubNotifications`, `linear`, `todoist`, and `rss` hold Worker-injected live arrays.
+- Wave-2 `@still-react/cloud` hooks: `useGmail`, `useTransit`, `useOutlook`, and `useStocks`. Optional `CloudValue` fields `gmail`, `transit`, `outlook`, and `stocks` hold Worker-injected live values. `useOutlook` returns `CalendarEvent` meetings and does not touch Google `useCalendar`.
 
 ## [0.1.1] - 2026-08-29
 

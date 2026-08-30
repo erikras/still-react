@@ -11,6 +11,11 @@ Wave-1 hooks (`useGitHubNotifications`, `useLinear`, `useTodoist`, `useRss`)
 read already-live arrays the Worker injects on `CloudValue`. Missing fields
 return an empty list and never throw.
 
+Wave-2 hooks (`useGmail`, `useTransit`, `useOutlook`, `useStocks`) read optional
+`gmail`, `transit`, `outlook`, and `stocks` fields the same way. `useOutlook`
+returns `CalendarEvent` meetings and does not use Google `calendars`. Missing
+or null fields return an empty inbox, empty departures, or `[]` and never throw.
+
 ```tsx
 import {
   CloudProvider,
@@ -21,9 +26,13 @@ import {
   useLinear,
   useTodoist,
   useRss,
+  useGmail,
+  useTransit,
+  useOutlook,
+  useStocks,
 } from "@still-react/cloud";
 
-<CloudProvider value={{ calendars, github, githubNotifications, linear, todoist, rss }}>
+<CloudProvider value={{ calendars, github, githubNotifications, linear, todoist, rss, gmail, transit, outlook, stocks }}>
   <Dashboard />
 </CloudProvider>
 ```
@@ -40,4 +49,8 @@ const notifications = await useGitHubNotifications();
 const issues = await useLinear();
 const tasks = await useTodoist();
 const headlines = await useRss();
+const gmail = await useGmail();
+const transit = await useTransit();
+const meetings = await useOutlook();
+const stocks = await useStocks();
 ```

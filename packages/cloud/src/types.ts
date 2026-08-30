@@ -72,6 +72,34 @@ export interface RssHeadline {
   publishedAt: string;
 }
 
+export interface GmailMessage {
+  from: string;
+  subject: string;
+  url: string;
+}
+
+export interface GmailInbox {
+  unreadCount: number;
+  latest: readonly GmailMessage[];
+}
+
+export interface TransitDeparture {
+  when: string;
+  headsign: string;
+}
+
+export interface Transit {
+  label: string;
+  departures: readonly TransitDeparture[];
+  etaMinutes: number;
+}
+
+export interface StockQuote {
+  symbol: string;
+  price: number;
+  changePercent: number;
+}
+
 export type CloudFetch = typeof globalThis.fetch;
 
 export type CloudValue = {
@@ -81,5 +109,9 @@ export type CloudValue = {
   linear?: readonly LinearIssue[] | null;
   todoist?: readonly TodoistTask[] | null;
   rss?: readonly RssHeadline[] | null;
+  gmail?: GmailInbox | null;
+  transit?: Transit | null;
+  outlook?: readonly CalendarEvent[] | null;
+  stocks?: readonly StockQuote[] | null;
   fetch?: CloudFetch;
 };

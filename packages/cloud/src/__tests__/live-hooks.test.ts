@@ -3,17 +3,26 @@ import { describe, expect, it } from "vitest";
 import { renderToTree } from "@still-react/core";
 import { CloudProvider } from "../provider.js";
 import {
+  useCalendar,
   useGitHubNotifications,
+  useGmail,
   useLinear,
+  useOutlook,
   useRss,
+  useStocks,
   useTodoist,
+  useTransit,
 } from "../hooks.js";
 import type {
+  CalendarEvent,
   CloudValue,
   GitHubNotification,
+  GmailInbox,
   LinearIssue,
   RssHeadline,
+  StockQuote,
   TodoistTask,
+  Transit,
 } from "../types.js";
 
 const notification: GitHubNotification = {
@@ -47,11 +56,44 @@ const headline: RssHeadline = {
   publishedAt: "2026-08-30T08:00:00Z",
 };
 
+const gmail: GmailInbox = {
+  unreadCount: 3,
+  latest: [
+    {
+      from: "Ada Lovelace",
+      subject: "Notes from the lab",
+      url: "https://mail.google.com/mail/u/0/#inbox/abc",
+    },
+  ],
+};
+
+const transit: Transit = {
+  label: "L4 Atocha",
+  departures: [{ when: "18:24", headsign: "Toledo" }],
+  etaMinutes: 7,
+};
+
+const meeting: CalendarEvent = {
+  time: "19:00",
+  title: "Design review",
+  detail: "Teams",
+};
+
+const quote: StockQuote = {
+  symbol: "MSFT",
+  price: 428.5,
+  changePercent: 1.25,
+};
+
 const populated: CloudValue = {
   githubNotifications: [notification],
   linear: [issue],
   todoist: [task],
   rss: [headline],
+  gmail,
+  transit,
+  outlook: [meeting],
+  stocks: [quote],
 };
 
 async function renderHookText(
@@ -208,6 +250,193 @@ describe("useRss", () => {
   it("throws when the provider is missing", async () => {
     async function Child() {
       await useRss();
+      return createElement("text", null, "nope");
+    }
+    await expect(renderHookText(undefined, Child)).rejects.toThrow(
+      "Still Cloud provider is missing",
+    );
+  });
+});
+
+describe("useGmail", () => {
+  it("returns an empty inbox when gmail is missing", async () => {
+    async function Child() {
+      const inbox = await useGmail();
+      return createElement(
+        "text",
+        null,
+        `${inbox.unreadCount} ${inbox.latest.length}`,
+      );
+    }
+    const tree = await renderHookText({}, Child);
+    expect(tree).toEqual({
+      kind: "screen",
+      children: [{ kind: "text", text: "0 0" }],
+    });
+  });
+
+  it("returns injected mail", async () => {
+    async function Child() {
+      const inbox = await useGmail();
+      return createElement(
+        "text",
+        null,
+        `${inbox.unreadCount} ${inbox.latest[0]?.subject ?? ""}`,
+      );
+    }
+    const tree = await renderHookText(populated, Child);
+    expect(tree).toEqual({
+      kind: "screen",
+      children: [{ kind: "text", text: "3 Notes from the lab" }],
+    });
+  });
+
+  it("throws when the provider is missing", async () => {
+    async function Child() {
+      await useGmail();
+      return createElement("text", null, "nope");
+    }
+    await expect(renderHookText(undefined, Child)).rejects.toThrow(
+      "Still Cloud provider is missing",
+    );
+  });
+});
+
+describe("useTransit", () => {
+  it("returns empty departures when transit is missing", async () => {
+    async function Child() {
+      const stop = await useTransit();
+      return createElement(
+        "text",
+        null,
+        `${stop.label}|${stop.departures.length}|${stop.etaMinutes}`,
+      );
+    }
+    const tree = await renderHookText({}, Child);
+    expect(tree).toEqual({
+      kind: "screen",
+      children: [{ kind: "text", text: "|0|0" }],
+    });
+  });
+
+  it("returns injected departures", async () => {
+    async function Child() {
+      const stop = await useTransit();
+      return createElement(
+        "text",
+        null,
+        `${stop.label} ${stop.departures[0]?.headsign ?? ""} ${stop.etaMinutes}`,
+      );
+    }
+    const tree = await renderHookText(populated, Child);
+    expect(tree).toEqual({
+      kind: "screen",
+      children: [{ kind: "text", text: "L4 Atocha Toledo 7" }],
+    });
+  });
+
+  it("throws when the provider is missing", async () => {
+    async function Child() {
+      await useTransit();
+      return createElement("text", null, "nope");
+    }
+    await expect(renderHookText(undefined, Child)).rejects.toThrow(
+      "Still Cloud provider is missing",
+    );
+  });
+});
+
+describe("useOutlook", () => {
+  it("returns an empty list when outlook is missing", async () => {
+    async function Child() {
+      const items = await useOutlook();
+      return createElement("text", null, String(items.length));
+    }
+    const tree = await renderHookText({}, Child);
+    expect(tree).toEqual({
+      kind: "screen",
+      children: [{ kind: "text", text: "0" }],
+    });
+  });
+
+  it("returns injected meetings", async () => {
+    async function Child() {
+      const items = await useOutlook();
+      return createElement(
+        "text",
+        null,
+        `${items[0]?.time} ${items[0]?.title}`,
+      );
+    }
+    const tree = await renderHookText(populated, Child);
+    expect(tree).toEqual({
+      kind: "screen",
+      children: [{ kind: "text", text: "19:00 Design review" }],
+    });
+  });
+
+  it("throws when the provider is missing", async () => {
+    async function Child() {
+      await useOutlook();
+      return createElement("text", null, "nope");
+    }
+    await expect(renderHookText(undefined, Child)).rejects.toThrow(
+      "Still Cloud provider is missing",
+    );
+  });
+
+  it("leaves useCalendar on Google calendars", async () => {
+    async function Child() {
+      const googlePromise = useCalendar();
+      const outlookPromise = useOutlook();
+      const google = await googlePromise;
+      const outlook = await outlookPromise;
+      return createElement(
+        "text",
+        null,
+        `${google.length} ${outlook[0]?.title ?? ""}`,
+      );
+    }
+    const tree = await renderHookText(populated, Child);
+    expect(tree).toEqual({
+      kind: "screen",
+      children: [{ kind: "text", text: "0 Design review" }],
+    });
+  });
+});
+
+describe("useStocks", () => {
+  it("returns an empty list when stocks is missing", async () => {
+    async function Child() {
+      const items = await useStocks();
+      return createElement("text", null, String(items.length));
+    }
+    const tree = await renderHookText({}, Child);
+    expect(tree).toEqual({
+      kind: "screen",
+      children: [{ kind: "text", text: "0" }],
+    });
+  });
+
+  it("returns injected quotes", async () => {
+    async function Child() {
+      const items = await useStocks();
+      return createElement(
+        "text",
+        null,
+        `${items[0]?.symbol} ${items[0]?.price} ${items[0]?.changePercent}`,
+      );
+    }
+    const tree = await renderHookText(populated, Child);
+    expect(tree).toEqual({
+      kind: "screen",
+      children: [{ kind: "text", text: "MSFT 428.5 1.25" }],
+    });
+  });
+
+  it("throws when the provider is missing", async () => {
+    async function Child() {
+      await useStocks();
       return createElement("text", null, "nope");
     }
     await expect(renderHookText(undefined, Child)).rejects.toThrow(

@@ -1,8 +1,8 @@
 {
   "name": "@still-react/cloud",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": false,
-  "description": "CloudProvider and live data hooks for weather, calendar, and pull requests",
+  "description": "CloudProvider and live data hooks for weather, calendar, pull requests, GitHub notifications, Linear, Todoist, and RSS",
   "license": "MIT",
   "repository": {
     "type": "git",

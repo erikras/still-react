@@ -41,10 +41,45 @@ export type GitHubSource = {
   perPage?: number;
 };
 
+export interface GitHubNotification {
+  id: string;
+  title: string;
+  repo: string;
+  reason: string;
+  url: string;
+  updatedAt: string;
+}
+
+export interface LinearIssue {
+  identifier: string;
+  title: string;
+  state: string;
+  url: string;
+}
+
+export interface TodoistTask {
+  id: string;
+  content: string;
+  due: string | null;
+  priority: number;
+  url: string;
+}
+
+export interface RssHeadline {
+  title: string;
+  url: string;
+  source: string;
+  publishedAt: string;
+}
+
 export type CloudFetch = typeof globalThis.fetch;
 
 export type CloudValue = {
   calendars?: readonly CalendarSource[];
   github?: GitHubSource | null;
+  githubNotifications?: readonly GitHubNotification[] | null;
+  linear?: readonly LinearIssue[] | null;
+  todoist?: readonly TodoistTask[] | null;
+  rss?: readonly RssHeadline[] | null;
   fetch?: CloudFetch;
 };

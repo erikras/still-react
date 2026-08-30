@@ -1,6 +1,7 @@
 import { REQUEST_TIMEOUT_MS, cloudFetch } from "./request.js";
 import { asciiSanitize } from "./sanitize.js";
-import type { CloudValue, GitHubSource, PullRequest } from "./types.js";
+import { liveId, liveText, liveTimestamp, liveUrl, mapLiveArray } from "./live.js";
+import type { CloudValue, GitHubNotification, GitHubSource, PullRequest } from "./types.js";
 
 const GITHUB_GRAPHQL_ENDPOINT = "https://api.github.com/graphql";
 const DEFAULT_PER_PAGE = 10;
@@ -132,4 +133,28 @@ function pullRequestState(
     default:
       return "ready";
   }
+}
+
+export async function fetchGitHubNotifications(
+  notifications: readonly GitHubNotification[] | null | undefined,
+  _cloud: CloudValue | null = null,
+): Promise<readonly GitHubNotification[]> {
+  return mapLiveArray(notifications, toGitHubNotification);
+}
+
+function toGitHubNotification(value: unknown): GitHubNotification | null {
+  if (typeof value !== "object" || value === null) {
+    return null;
+  }
+  const item = value as Partial<GitHubNotification>;
+  const id = liveId(item.id);
+  const title = liveText(item.title, "Untitled notification");
+  const repo = liveText(item.repo);
+  const reason = liveText(item.reason, "unknown");
+  const url = liveUrl(item.url);
+  const updatedAt = liveTimestamp(item.updatedAt);
+  if (!id || !title || !repo || !reason || !url || !updatedAt) {
+    return null;
+  }
+  return { id, title, repo, reason, url, updatedAt };
 }

@@ -57,6 +57,9 @@ export interface LinearIssue {
   state: string;
 }
 
+/** A JSON-serializable Linear GraphQL `IssueFilter` object. */
+export type LinearIssueFilter = Readonly<Record<string, unknown>>;
+
 export interface TodoistTask {
   id: string;
   content: string;
@@ -193,6 +196,9 @@ export type CloudValue = {
   github?: GitHubSource | null;
   githubNotifications?: readonly GitHubNotification[] | null;
   linear?: readonly LinearIssue[] | null;
+  linearByFilter?: Readonly<Record<string, readonly LinearIssue[]>>;
+  /** Host-only collection hook. Functions are never serialized to a desk Worker. */
+  collectLinearFilter?: (filter: LinearIssueFilter) => void;
   todoist?: readonly TodoistTask[] | null;
   rss?: readonly RssHeadline[] | null;
   gmail?: readonly GmailMessage[] | null;

@@ -80,6 +80,7 @@ const events = await useCalendar();
 const pullRequests = await usePullRequests();
 const notifications = await useGitHubNotifications();
 const issues = await useLinear();
+const teamIssues = await useLinear({ team: { key: { eq: "WEB" } } });
 const tasks = await useTodoist();
 const headlines = await useRss();
 const gmail = await useGmail();
@@ -99,3 +100,7 @@ const incidents = await usePagerDuty();
 const energy = await useEnphase();
 const budgets = await useLunchMoney();
 ```
+
+`useLinear()` uses `DEFAULT_LINEAR_ISSUE_FILTER`. Passing a
+`LinearIssueFilter` replaces that GraphQL filter in full; it is not deep-merged
+with the default.

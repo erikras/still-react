@@ -3,6 +3,10 @@ import { describe, expect, it } from "vitest";
 import { renderToTree } from "@still-react/core";
 import { CloudProvider } from "../provider.js";
 import {
+  DEFAULT_LINEAR_ISSUE_FILTER,
+  hashLinearIssueFilter,
+} from "../linear.js";
+import {
   useCalendar,
   useGitHubNotifications,
   useGmail,
@@ -39,6 +43,14 @@ const issue: LinearIssue = {
   title: "Render live hooks",
   state: "Todo",
   url: "https://linear.app/still/issue/ENG-9",
+};
+
+const customLinearFilter = { team: { key: { eq: "WEB" } } } as const;
+const customIssue: LinearIssue = {
+  identifier: "WEB-10",
+  title: "Custom filter issue",
+  state: "In Progress",
+  url: "https://linear.app/still/issue/WEB-10",
 };
 
 const task: TodoistTask = {
@@ -89,6 +101,9 @@ const quote: StockQuote = {
 const populated: CloudValue = {
   githubNotifications: [notification],
   linear: [issue],
+  linearByFilter: {
+    [hashLinearIssueFilter(customLinearFilter)]: [customIssue],
+  },
   todoist: [task],
   rss: [headline],
   gmail: [mail],
@@ -174,6 +189,60 @@ describe("useLinear", () => {
       kind: "screen",
       children: [{ kind: "text", text: "ENG-9 Render live hooks" }],
     });
+  });
+
+  it("returns the result matching a custom filter hash", async () => {
+    async function Child() {
+      const items = await useLinear(customLinearFilter);
+      return createElement("text", null, items[0]?.identifier ?? "");
+    }
+    const tree = await renderHookText(populated, Child);
+    expect(tree).toEqual({
+      kind: "screen",
+      children: [{ kind: "text", text: "WEB-10" }],
+    });
+  });
+
+  it("prefers cloud.linear for a structurally equivalent default filter", async () => {
+    async function Child() {
+      const items = await useLinear({
+        state: { type: { nin: ["completed", "canceled"] } },
+        assignee: { isMe: { eq: true } },
+      });
+      return createElement("text", null, items[0]?.identifier ?? "");
+    }
+    const tree = await renderHookText(populated, Child);
+    expect(tree).toEqual({
+      kind: "screen",
+      children: [{ kind: "text", text: "ENG-9" }],
+    });
+  });
+
+  it("collects the effective default and custom filters without returning data", async () => {
+    const collected: unknown[] = [];
+    async function Child() {
+      const defaultPromise = useLinear();
+      const customPromise = useLinear(customLinearFilter);
+      const [defaultItems, customItems] = await Promise.all([
+        defaultPromise,
+        customPromise,
+      ]);
+      return createElement("text", null, `${defaultItems.length} ${customItems.length}`);
+    }
+    const tree = await renderHookText(
+      {
+        ...populated,
+        collectLinearFilter(filter) {
+          collected.push(filter);
+        },
+      },
+      Child,
+    );
+    expect(tree).toEqual({
+      kind: "screen",
+      children: [{ kind: "text", text: "0 0" }],
+    });
+    expect(collected).toEqual([DEFAULT_LINEAR_ISSUE_FILTER, customLinearFilter]);
   });
 
   it("throws when the provider is missing", async () => {

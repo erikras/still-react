@@ -5,7 +5,11 @@ import { fetchGitHubNotifications, fetchPullRequests } from "./github.js";
 import { fetchGmail } from "./gmail.js";
 import { fetchHomeAssistant } from "./home-assistant.js";
 import { fetchJira } from "./jira.js";
-import { fetchLinear } from "./linear.js";
+import {
+  DEFAULT_LINEAR_ISSUE_FILTER,
+  fetchLinear,
+  hashLinearIssueFilter,
+} from "./linear.js";
 import { fetchLunchMoney } from "./lunch-money.js";
 import { fetchNotion } from "./notion.js";
 import { fetchOura } from "./oura.js";
@@ -29,6 +33,7 @@ import type {
   HomeAssistantEntity,
   JiraIssue,
   LinearIssue,
+  LinearIssueFilter,
   LunchMoneyBudget,
   NotionPage,
   OuraNight,
@@ -95,13 +100,24 @@ export async function useGitHubNotifications(): Promise<
   }
 }
 
-export async function useLinear(): Promise<readonly LinearIssue[]> {
+export async function useLinear(
+  filter?: LinearIssueFilter,
+): Promise<readonly LinearIssue[]> {
   const cloud = useCloudValue();
-  if (!cloud.linear) {
+  const effectiveFilter = filter ?? DEFAULT_LINEAR_ISSUE_FILTER;
+  if (cloud.collectLinearFilter) {
+    cloud.collectLinearFilter(effectiveFilter);
     return [];
   }
+  const filterHash = hashLinearIssueFilter(effectiveFilter);
+  const defaultHash = hashLinearIssueFilter(DEFAULT_LINEAR_ISSUE_FILTER);
+  const issues =
+    filterHash === defaultHash
+      ? (cloud.linear ?? cloud.linearByFilter?.[filterHash])
+      : cloud.linearByFilter?.[filterHash];
+  if (!issues) return [];
   try {
-    return await fetchLinear(cloud.linear, cloud);
+    return await fetchLinear(issues, cloud);
   } catch {
     return [];
   }

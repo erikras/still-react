@@ -27,7 +27,11 @@ export {
 export { fetchWeather, MISSING_WEATHER, weatherCondition } from "./weather.js";
 export { fetchCalendars } from "./calendar.js";
 export { fetchGitHubNotifications, fetchPullRequests } from "./github.js";
-export { fetchLinear } from "./linear.js";
+export {
+  DEFAULT_LINEAR_ISSUE_FILTER,
+  fetchLinear,
+  hashLinearIssueFilter,
+} from "./linear.js";
 export { fetchTodoist } from "./todoist.js";
 export { fetchRss } from "./rss.js";
 export { fetchGmail } from "./gmail.js";
@@ -58,6 +62,7 @@ export type {
   HomeAssistantEntity,
   JiraIssue,
   LinearIssue,
+  LinearIssueFilter,
   LunchMoneyBudget,
   NotionPage,
   OuraNight,

@@ -11,19 +11,12 @@ const MASHUP_TARGETS = [
   ["Quadrant.tsx", "quadrant.liquid"],
 ] as const;
 
-export type RenderFunction = (
-  entryPath: string,
-  cwd: string,
-) => Promise<RenderedMarkup>;
-
 export interface WatchEntryOptions {
   entryPath: string;
   outputPath: string;
   cwd?: string;
   signal?: AbortSignal;
   debounceMs?: number;
-  /** Defaults to a fresh one-shot renderer per entry. */
-  render?: RenderFunction;
   onError?: (error: unknown) => void;
   onRender?: (rendered: RenderedMarkup) => void;
 }
@@ -43,7 +36,6 @@ export async function watchEntry(
   const cwd = options.cwd ?? process.cwd();
   const entryPath = resolve(options.entryPath);
   const outputPath = resolve(options.outputPath);
-  const render = options.render ?? renderEntry;
 
   return watchSources({
     entryPath,
@@ -65,7 +57,7 @@ export async function watchEntry(
     const renders = await Promise.all(
       targets.map(async (target) => ({
         ...target,
-        rendered: await render(target.entryPath, cwd),
+        rendered: await renderEntry(target.entryPath, cwd),
       })),
     );
     if (signal.aborted) {

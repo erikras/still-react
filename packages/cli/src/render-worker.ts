@@ -1,7 +1,5 @@
 import { pathToFileURL } from "node:url";
-import { renderToMarkup } from "@still-react/trmnl";
-import * as React from "react";
-import type { ElementType } from "react";
+import { renderModule } from "./renderModule.js";
 import type { WorkerRequest, WorkerResponse } from "./types.js";
 
 async function main(): Promise<void> {
@@ -10,44 +8,10 @@ async function main(): Promise<void> {
     throw new Error("The render worker did not receive a request.");
   }
   const request = JSON.parse(serializedRequest) as WorkerRequest;
-  // tsx defaults to the classic JSX transform when a project has no tsconfig.
-  // Keep that zero-config path working without requiring every entry to import
-  // React solely for generated createElement calls.
-  (globalThis as typeof globalThis & { React?: typeof React }).React ??= React;
-  const entryModule = (await import(pathToFileURL(request.entryPath).href)) as {
-    default?: unknown;
-  };
-  const exported = entryModule.default;
-  const element = React.isValidElement(exported)
-    ? exported
-    : isComponentType(exported)
-      ? React.createElement(exported as ElementType)
-      : undefined;
-  if (element === undefined) {
-    throw new Error(
-      "Dashboard entry must default-export a React component or React element.",
-    );
-  }
-
-  const startedAt = performance.now();
-  const markup = await renderToMarkup(element);
-  send(
-    {
-      type: "success",
-      durationMs: Math.round(performance.now() - startedAt),
-      markup,
-    },
-    0,
+  const { durationMs, markup } = await renderModule(
+    pathToFileURL(request.entryPath).href,
   );
-}
-
-function isComponentType(value: unknown): boolean {
-  return (
-    typeof value === "function" ||
-    (typeof value === "object" &&
-      value !== null &&
-      "$$typeof" in value)
-  );
+  send({ type: "success", durationMs, markup }, 0);
 }
 
 function send(response: WorkerResponse, exitCode: number): void {

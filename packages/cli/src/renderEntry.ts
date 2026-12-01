@@ -120,7 +120,7 @@ export async function renderEntry(
   });
 }
 
-async function findTsconfig(startDirectory: string): Promise<string | undefined> {
+export async function findTsconfig(startDirectory: string): Promise<string | undefined> {
   let directory = startDirectory;
   while (true) {
     const candidate = join(directory, "tsconfig.json");
@@ -137,7 +137,7 @@ async function findTsconfig(startDirectory: string): Promise<string | undefined>
   }
 }
 
-async function assertEntryFile(entryPath: string): Promise<void> {
+export async function assertEntryFile(entryPath: string): Promise<void> {
   let entryStat;
   try {
     entryStat = await stat(entryPath);
@@ -172,7 +172,7 @@ function isWorkerResponse(value: unknown): value is WorkerResponse {
   );
 }
 
-function errorDetail(
+export function errorDetail(
   response: WorkerResponse | undefined,
   stdout: string,
   stderr: string,
@@ -183,7 +183,7 @@ function errorDetail(
   return joinLogs(withoutDuplicateMessage, stderr, stdout);
 }
 
-function joinLogs(...values: Array<string | undefined>): string | undefined {
+export function joinLogs(...values: Array<string | undefined>): string | undefined {
   const joined = values
     .filter((value): value is string => value !== undefined)
     .map((value) => value.trim())
@@ -192,7 +192,7 @@ function joinLogs(...values: Array<string | undefined>): string | undefined {
   return joined.length === 0 ? undefined : joined;
 }
 
-function renderHint(message: string): string | undefined {
+export function renderHint(message: string): string | undefined {
   if (message.includes("default export") || message.includes("default-export")) {
     return "Add `export default function Dashboard() { ... }` to the entry module.";
   }

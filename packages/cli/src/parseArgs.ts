@@ -12,8 +12,19 @@ export interface PreviewCommandOptions {
 
 export interface DevCommandOptions {
   command: "dev";
-  entryPath: string;
-  outputPath: string;
+  /** Defaults to the still.config entry. */
+  entryPath?: string;
+  /** Required without the preview server; optional with it. */
+  outputPath?: string;
+  /** Start the browser preview server (default). */
+  serve: boolean;
+  port?: number;
+  host?: string;
+  open?: boolean;
+  present?: boolean;
+  frameworkDirectory?: string;
+  offline?: boolean;
+  refreshFramework?: boolean;
 }
 
 export interface BuildCommandOptions {
@@ -195,29 +206,91 @@ function parseDev(args: readonly string[], cwd: string): ParseResult {
     options: {
       help: { type: "boolean", short: "h", default: false },
       output: { type: "string", short: "o" },
+      "no-serve": { type: "boolean", default: false },
+      port: { type: "string", short: "p" },
+      host: { type: "string" },
+      "no-open": { type: "boolean", default: false },
+      present: { type: "boolean", default: false },
+      "framework-dir": { type: "string" },
+      offline: { type: "boolean", default: false },
+      "refresh-framework": { type: "boolean", default: false },
     },
   });
   if (parsed.values.help) {
     return { type: "message", message: devHelp() };
   }
 
-  const entryPath = requiredEntry("dev", parsed.positionals, cwd);
+  const serve = !parsed.values["no-serve"];
   const output = parsed.values.output;
-  if (output === undefined) {
-    throw new CliError("The dev command needs --output <path>.", {
+  const entryPath =
+    serve && parsed.positionals.length === 0
+      ? undefined
+      : requiredEntry("dev", parsed.positionals, cwd);
+  if (!serve && output === undefined) {
+    throw new CliError("The dev command needs --output <path> with --no-serve.", {
       hint:
-        "Try still dev src/Dashboard.tsx --output plugin/src/full.liquid.",
+        "Try still dev src/Dashboard.tsx --output plugin/src/full.liquid, or drop --no-serve for the browser preview.",
     });
+  }
+  if (!serve) {
+    const previewFlags = [
+      "port",
+      "host",
+      "no-open",
+      "present",
+      "framework-dir",
+      "offline",
+      "refresh-framework",
+    ].filter((flag) => {
+      const value = parsed.values[flag as keyof typeof parsed.values];
+      return value !== undefined && value !== false;
+    });
+    if (previewFlags.length > 0) {
+      throw new CliError(
+        `--${previewFlags[0]} only applies to the preview server, which --no-serve turns off.`,
+      );
+    }
+  }
+  if (parsed.values.offline && parsed.values["refresh-framework"]) {
+    throw new CliError("--offline and --refresh-framework cannot be combined.");
+  }
+
+  const port = parsed.values.port === undefined ? undefined : parsePort(parsed.values.port);
+  const host = parsed.values.host;
+  if (host !== undefined && host.trim().length === 0) {
+    throw new CliError("Host must not be empty.");
   }
 
   return {
     type: "command",
     options: {
       command: "dev",
-      entryPath,
-      outputPath: requiredOutputPath(output, cwd),
+      ...(entryPath === undefined ? {} : { entryPath }),
+      ...(output === undefined ? {} : { outputPath: requiredOutputPath(output, cwd) }),
+      serve,
+      ...(serve
+        ? {
+            open: !parsed.values["no-open"],
+            present: parsed.values.present,
+            offline: parsed.values.offline,
+            refreshFramework: parsed.values["refresh-framework"],
+            ...(port === undefined ? {} : { port }),
+            ...(host === undefined ? {} : { host }),
+            ...(parsed.values["framework-dir"] === undefined
+              ? {}
+              : { frameworkDirectory: resolve(cwd, parsed.values["framework-dir"]) }),
+          }
+        : {}),
     },
   };
+}
+
+function parsePort(value: string): number {
+  const port = Number(value);
+  if (!/^\d+$/u.test(value) || !Number.isInteger(port) || port < 1 || port > 65_535) {
+    throw new CliError(`Port must be a whole number from 1 to 65535; received ${JSON.stringify(value)}.`);
+  }
+  return port;
 }
 
 function requiredEntry(
@@ -227,7 +300,7 @@ function requiredEntry(
 ): string {
   if (positionals.length === 0) {
     const outputExample =
-      command === "dev" ? " --output plugin/src/full.liquid" : "";
+      command === "dev" ? " --no-serve --output plugin/src/full.liquid" : "";
     throw new CliError(`The ${command} command needs a dashboard entry file.`, {
       hint: `Try still ${command} src/Dashboard.tsx${outputExample}.`,
     });
@@ -267,14 +340,14 @@ Build React applications for still displays. TRMNL is the first target.
 
 Usage:
   still preview <entry> [options]
-  still dev <entry> --output <path>
+  still dev [entry] [options]
   still build [options]
   still validate
   still doctor
 
 Commands:
   preview   Print Framework HTML or write it to a .html or .liquid file
-  dev       Render Framework HTML and update it when source files change
+  dev       Live browser preview that re-renders on save; can also write and upload Liquid
   build     Write an immutable artifact directory plus manifest.json
   validate  Check config schema and configured layouts without writing or uploading
   doctor    Check Node, packages, config, and environment
@@ -323,11 +396,29 @@ Without --output, the generated HTML is written to stdout.`;
 }
 
 function devHelp(): string {
-  return `Usage: still dev <entry> --output <path>
+  return `Usage: still dev [entry] [options]
+
+Starts a local preview server and opens it in the browser. Every save
+re-renders through renderToMarkup and repaints the screen in place.
 
 Options:
-  -o, --output <path>  Write Framework HTML to a .html or .liquid file (required)
-  -h, --help           Show this help
+  -o, --output <path>     Also write Framework HTML to a .html or .liquid file
+                          (and upload the plugin archive when TRMNL_PLUGIN_ID
+                          and TRMNL_API_KEY are set)
+  -p, --port <number>     Preview port (default: 4567, or the next free port)
+      --host <address>    Preview host (default: 127.0.0.1)
+      --no-open           Do not open a browser
+      --present           Open the preview in presentation mode
+      --framework-dir <dir>
+                          Use a vendored TRMNL Framework copy (plugins.css,
+                          plugins.js, fonts/) instead of the download cache
+      --offline           Never download the TRMNL Framework; use the cache
+      --refresh-framework Download the latest TRMNL Framework again
+      --no-serve          Skip the preview server: watch and write --output only
+  -h, --help              Show this help
 
-The entry file and JavaScript or TypeScript files in its directory are watched.`;
+The entry defaults to the still.config entry; mashup layouts come from the
+config or sit next to the entry. Files in the entry's directory are watched.
+The TRMNL Framework is downloaded once to ~/.cache/still/trmnl-framework
+(override with STILL_CACHE_DIR); copy that directory to vendor it.`;
 }

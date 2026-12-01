@@ -104,19 +104,23 @@ describe("still CLI", () => {
     }
   });
 
-  it("lists all commands in help and requires the dev output path", async () => {
+  it("lists all commands in help and requires the dev output path without the server", async () => {
     const help = captureOutput();
     const helpExitCode = await runCli(["--help"], repositoryRoot, help.io);
     expect(helpExitCode).toBe(0);
     expect(help.stdout).toContain("still preview <entry>");
-    expect(help.stdout).toContain("still dev <entry> --output <path>");
+    expect(help.stdout).toContain("still dev [entry] [options]");
     expect(help.stdout).toContain("still build [options]");
     expect(help.stdout).toContain("still validate");
     expect(help.stdout).toContain("still doctor");
 
     const output = captureOutput();
 
-    const exitCode = await runCli(["dev", dashboardPath], repositoryRoot, output.io);
+    const exitCode = await runCli(
+      ["dev", dashboardPath, "--no-serve"],
+      repositoryRoot,
+      output.io,
+    );
 
     expect(exitCode).toBe(1);
     expect(output.stderr).toContain("The dev command needs --output <path>");

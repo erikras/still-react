@@ -1,7 +1,13 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { createTrmnlMarkupPush } from "@still-react/trmnl";
 import { buildArtifact } from "./build.js";
+import {
+  loadStillConfig,
+  parseStillConfig,
+  type StillLayoutName,
+} from "./config.js";
+import { startDevPreview, type DevPreviewHandle } from "./devPreview.js";
 import { formatDoctorReport, runDoctor } from "./doctor.js";
 import { formatError } from "./errors.js";
 import type {
@@ -13,6 +19,9 @@ import type {
 import { renderEntry } from "./renderEntry.js";
 import { validateProject } from "./validate.js";
 import { watchEntry, type EntryWatchHandle } from "./watchEntry.js";
+
+export const DEFAULT_PREVIEW_PORT = 4567;
+export const DEFAULT_PREVIEW_HOST = "127.0.0.1";
 
 export interface CliIo {
   stdout: Pick<NodeJS.WriteStream, "write">;
@@ -85,6 +94,105 @@ async function runPreviewCommand(
 
 async function runDevCommand(
   options: DevCommandOptions,
+  cwd: string,
+  io: CliIo,
+): Promise<void> {
+  if (options.serve) {
+    await runDevPreview(options, cwd, io);
+    return;
+  }
+  await runDevWatch(
+    { entryPath: options.entryPath as string, outputPath: options.outputPath as string },
+    cwd,
+    io,
+  );
+}
+
+async function runDevPreview(
+  options: DevCommandOptions,
+  cwd: string,
+  io: CliIo,
+): Promise<void> {
+  const abortController = new AbortController();
+  const stop = (): void => abortController.abort();
+  let preview: DevPreviewHandle | undefined;
+  let markupPush: Awaited<ReturnType<typeof createTrmnlMarkupPush>> = undefined;
+  process.once("SIGINT", stop);
+
+  try {
+    const layouts = await resolveDevLayouts(options.entryPath, cwd);
+    // Uploading needs plugin files on disk, so previews without --output never upload.
+    if (options.outputPath !== undefined) {
+      markupPush = await createTrmnlMarkupPush({
+        cwd,
+        log(message) {
+          io.stdout.write(`${message}\n`);
+        },
+      });
+    }
+    if (abortController.signal.aborted) {
+      return;
+    }
+    preview = await startDevPreview({
+      cwd,
+      layouts,
+      ...(options.outputPath === undefined ? {} : { outputPath: options.outputPath }),
+      ...(markupPush === undefined ? {} : { markupPush }),
+      port: options.port ?? DEFAULT_PREVIEW_PORT,
+      strictPort: options.port !== undefined,
+      host: options.host ?? DEFAULT_PREVIEW_HOST,
+      open: options.open ?? true,
+      present: options.present ?? false,
+      framework: {
+        ...(options.frameworkDirectory === undefined
+          ? {}
+          : { vendoredDirectory: options.frameworkDirectory }),
+        offline: options.offline ?? false,
+        refresh: options.refreshFramework ?? false,
+      },
+      io,
+      signal: abortController.signal,
+    });
+    await waitForAbort(abortController.signal);
+  } finally {
+    process.off("SIGINT", stop);
+    await preview?.close();
+    markupPush?.close();
+  }
+}
+
+/**
+ * Layout entries for the preview: still.config's layouts when the entry is
+ * the configured one (or omitted), otherwise siblings named by convention.
+ */
+export async function resolveDevLayouts(
+  entryPath: string | undefined,
+  cwd: string,
+): Promise<Record<StillLayoutName, string>> {
+  const config = await loadStillConfig(cwd);
+  const configured = mapLayouts(config.layouts, (path) => resolve(cwd, path));
+  if (entryPath === undefined || resolve(entryPath) === configured.full) {
+    return configured;
+  }
+  return mapLayouts(parseStillConfig({ entry: resolve(cwd, entryPath) }).layouts, (path) =>
+    resolve(cwd, path),
+  );
+}
+
+function mapLayouts(
+  layouts: Record<StillLayoutName, string>,
+  map: (path: string) => string,
+): Record<StillLayoutName, string> {
+  return {
+    full: map(layouts.full),
+    "half-horizontal": map(layouts["half-horizontal"]),
+    "half-vertical": map(layouts["half-vertical"]),
+    quadrant: map(layouts.quadrant),
+  };
+}
+
+async function runDevWatch(
+  options: { entryPath: string; outputPath: string },
   cwd: string,
   io: CliIo,
 ): Promise<void> {

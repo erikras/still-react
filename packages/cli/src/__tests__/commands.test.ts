@@ -13,6 +13,8 @@ const mocks = vi.hoisted(() => ({
   createTrmnlMarkupPush: vi.fn(),
   validateProject: vi.fn(),
   watchEntry: vi.fn(),
+  startDevPreview: vi.fn(),
+  loadStillConfig: vi.fn(),
 }));
 
 vi.mock("../build.js", () => ({ buildArtifact: mocks.buildArtifact }));
@@ -31,6 +33,11 @@ vi.mock("@still-react/trmnl", () => ({
 }));
 vi.mock("../validate.js", () => ({ validateProject: mocks.validateProject }));
 vi.mock("../watchEntry.js", () => ({ watchEntry: mocks.watchEntry }));
+vi.mock("../devPreview.js", () => ({ startDevPreview: mocks.startDevPreview }));
+vi.mock("../config.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../config.js")>()),
+  loadStillConfig: mocks.loadStillConfig,
+}));
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -40,6 +47,17 @@ beforeEach(() => {
   mocks.formatDoctorReport.mockReturnValue("[still] mocked doctor report");
   mocks.runDoctor.mockResolvedValue({ checks: [], exitCode: 0 });
   mocks.createTrmnlMarkupPush.mockResolvedValue(undefined);
+  mocks.loadStillConfig.mockResolvedValue({
+    entry: "/repo/docs/Dashboard.tsx",
+    layouts: {
+      full: "/repo/docs/Dashboard.tsx",
+      "half-horizontal": "/repo/docs/HalfHorizontal.tsx",
+      "half-vertical": "/repo/docs/HalfVertical.tsx",
+      quadrant: "/repo/docs/layouts/Quadrant.tsx",
+    },
+    schemaVersion: 1,
+    configFile: "/repo/still.config.ts",
+  });
   mocks.validateProject.mockResolvedValue({
     layouts: ["full", "half-horizontal", "half-vertical", "quadrant"],
   });
@@ -377,6 +395,7 @@ describe("runCommand", () => {
         command: "dev",
         entryPath: "/repo/src/Dashboard.tsx",
         outputPath: "/repo/plugin/src/full.liquid",
+        serve: false,
       },
       "/repo",
       output.io,
@@ -473,6 +492,7 @@ describe("runCommand", () => {
           command: "dev",
           entryPath: "/repo/Dashboard.tsx",
           outputPath: "/repo/full.liquid",
+          serve: false,
         },
         "/repo",
         output.io,
@@ -498,6 +518,7 @@ describe("runCommand", () => {
         command: "dev",
         entryPath: "/repo/Dashboard.tsx",
         outputPath: "/repo/full.liquid",
+        serve: false,
       },
       "/repo",
       output.io,
@@ -516,7 +537,119 @@ describe("runCommand", () => {
         }
       `);
   });
+  it("serves the configured layouts and never uploads without --output", async () => {
+    const close = vi.fn(async () => undefined);
+    mocks.startDevPreview.mockImplementation(async () => {
+      stopNextSigint();
+      return { url: "http://127.0.0.1:4567/", close };
+    });
+    const output = captureOutput();
+
+    await runCommand({ command: "dev", serve: true }, "/repo", output.io);
+
+    const [options] = mocks.startDevPreview.mock.calls[0] as [Record<string, unknown>];
+    expect({
+      layouts: options.layouts,
+      outputPath: options.outputPath,
+      markupPush: options.markupPush,
+      port: options.port,
+      strictPort: options.strictPort,
+      host: options.host,
+      open: options.open,
+      present: options.present,
+      framework: options.framework,
+      markupPushCreated: mocks.createTrmnlMarkupPush.mock.calls.length,
+      closed: close.mock.calls.length,
+    }).toEqual({
+      layouts: {
+        full: "/repo/docs/Dashboard.tsx",
+        "half-horizontal": "/repo/docs/HalfHorizontal.tsx",
+        "half-vertical": "/repo/docs/HalfVertical.tsx",
+        quadrant: "/repo/docs/layouts/Quadrant.tsx",
+      },
+      outputPath: undefined,
+      markupPush: undefined,
+      port: 4567,
+      strictPort: false,
+      host: "127.0.0.1",
+      open: true,
+      present: false,
+      framework: { offline: false, refresh: false },
+      markupPushCreated: 0,
+      closed: 1,
+    });
+  });
+
+  it("writes and uploads through --output while serving another entry's siblings", async () => {
+    const markupPush = { push: vi.fn(), close: vi.fn() };
+    mocks.createTrmnlMarkupPush.mockResolvedValue(markupPush);
+    mocks.startDevPreview.mockImplementation(async () => {
+      stopNextSigint();
+      return { url: "http://127.0.0.1:5000/", close: async () => undefined };
+    });
+    const output = captureOutput();
+
+    await runCommand(
+      {
+        command: "dev",
+        serve: true,
+        entryPath: "/repo/src/Main.tsx",
+        outputPath: "/repo/plugin/full.liquid",
+        port: 5000,
+        host: "0.0.0.0",
+        open: false,
+        present: true,
+        frameworkDirectory: "/repo/vendor/trmnl",
+        offline: true,
+      },
+      "/repo",
+      output.io,
+    );
+
+    const [options] = mocks.startDevPreview.mock.calls[0] as [Record<string, unknown>];
+    expect({
+      layouts: options.layouts,
+      outputPath: options.outputPath,
+      markupPush: options.markupPush === markupPush,
+      port: options.port,
+      strictPort: options.strictPort,
+      framework: options.framework,
+      markupPushClosed: markupPush.close.mock.calls.length,
+    }).toEqual({
+      layouts: {
+        full: "/repo/src/Main.tsx",
+        "half-horizontal": "/repo/src/HalfHorizontal.tsx",
+        "half-vertical": "/repo/src/HalfVertical.tsx",
+        quadrant: "/repo/src/Quadrant.tsx",
+      },
+      outputPath: "/repo/plugin/full.liquid",
+      markupPush: true,
+      port: 5000,
+      strictPort: true,
+      framework: {
+        vendoredDirectory: "/repo/vendor/trmnl",
+        offline: true,
+        refresh: false,
+      },
+      markupPushClosed: 1,
+    });
+  });
+
+  it("removes the signal listener when the preview cannot start", async () => {
+    mocks.startDevPreview.mockRejectedValue(new Error("port taken"));
+    const listenerCount = process.listenerCount("SIGINT");
+
+    await expect(
+      runCommand({ command: "dev", serve: true }, "/repo", captureOutput().io),
+    ).rejects.toThrow("port taken");
+    expect(process.listenerCount("SIGINT")).toBe(listenerCount);
+  });
 });
+
+function stopNextSigint(): void {
+  const listeners = process.listeners("SIGINT");
+  queueMicrotask(() => listeners.at(-1)?.("SIGINT"));
+}
 
 function captureOutput(): {
   readonly stdout: string;

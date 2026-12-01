@@ -21,14 +21,14 @@ describe("parseCliArgs", () => {
 
       Usage:
         still preview <entry> [options]
-        still dev <entry> --output <path>
+        still dev [entry] [options]
         still build [options]
         still validate
         still doctor
 
       Commands:
         preview   Print Framework HTML or write it to a .html or .liquid file
-        dev       Render Framework HTML and update it when source files change
+        dev       Live browser preview that re-renders on save; can also write and upload Liquid
         build     Write an immutable artifact directory plus manifest.json
         validate  Check config schema and configured layouts without writing or uploading
         doctor    Check Node, packages, config, and environment
@@ -43,14 +43,14 @@ describe("parseCliArgs", () => {
 
       Usage:
         still preview <entry> [options]
-        still dev <entry> --output <path>
+        still dev [entry] [options]
         still build [options]
         still validate
         still doctor
 
       Commands:
         preview   Print Framework HTML or write it to a .html or .liquid file
-        dev       Render Framework HTML and update it when source files change
+        dev       Live browser preview that re-renders on save; can also write and upload Liquid
         build     Write an immutable artifact directory plus manifest.json
         validate  Check config schema and configured layouts without writing or uploading
         doctor    Check Node, packages, config, and environment
@@ -69,14 +69,14 @@ describe("parseCliArgs", () => {
 
       Usage:
         still preview <entry> [options]
-        still dev <entry> --output <path>
+        still dev [entry] [options]
         still build [options]
         still validate
         still doctor
 
       Commands:
         preview   Print Framework HTML or write it to a .html or .liquid file
-        dev       Render Framework HTML and update it when source files change
+        dev       Live browser preview that re-renders on save; can also write and upload Liquid
         build     Write an immutable artifact directory plus manifest.json
         validate  Check config schema and configured layouts without writing or uploading
         doctor    Check Node, packages, config, and environment
@@ -127,23 +127,59 @@ describe("parseCliArgs", () => {
           "type": "message",
         },
         "dev": {
-          "message": "Usage: still dev <entry> --output <path>
+          "message": "Usage: still dev [entry] [options]
+
+      Starts a local preview server and opens it in the browser. Every save
+      re-renders through renderToMarkup and repaints the screen in place.
 
       Options:
-        -o, --output <path>  Write Framework HTML to a .html or .liquid file (required)
-        -h, --help           Show this help
+        -o, --output <path>     Also write Framework HTML to a .html or .liquid file
+                                (and upload the plugin archive when TRMNL_PLUGIN_ID
+                                and TRMNL_API_KEY are set)
+        -p, --port <number>     Preview port (default: 4567, or the next free port)
+            --host <address>    Preview host (default: 127.0.0.1)
+            --no-open           Do not open a browser
+            --present           Open the preview in presentation mode
+            --framework-dir <dir>
+                                Use a vendored TRMNL Framework copy (plugins.css,
+                                plugins.js, fonts/) instead of the download cache
+            --offline           Never download the TRMNL Framework; use the cache
+            --refresh-framework Download the latest TRMNL Framework again
+            --no-serve          Skip the preview server: watch and write --output only
+        -h, --help              Show this help
 
-      The entry file and JavaScript or TypeScript files in its directory are watched.",
+      The entry defaults to the still.config entry; mashup layouts come from the
+      config or sit next to the entry. Files in the entry's directory are watched.
+      The TRMNL Framework is downloaded once to ~/.cache/still/trmnl-framework
+      (override with STILL_CACHE_DIR); copy that directory to vendor it.",
           "type": "message",
         },
         "devShort": {
-          "message": "Usage: still dev <entry> --output <path>
+          "message": "Usage: still dev [entry] [options]
+
+      Starts a local preview server and opens it in the browser. Every save
+      re-renders through renderToMarkup and repaints the screen in place.
 
       Options:
-        -o, --output <path>  Write Framework HTML to a .html or .liquid file (required)
-        -h, --help           Show this help
+        -o, --output <path>     Also write Framework HTML to a .html or .liquid file
+                                (and upload the plugin archive when TRMNL_PLUGIN_ID
+                                and TRMNL_API_KEY are set)
+        -p, --port <number>     Preview port (default: 4567, or the next free port)
+            --host <address>    Preview host (default: 127.0.0.1)
+            --no-open           Do not open a browser
+            --present           Open the preview in presentation mode
+            --framework-dir <dir>
+                                Use a vendored TRMNL Framework copy (plugins.css,
+                                plugins.js, fonts/) instead of the download cache
+            --offline           Never download the TRMNL Framework; use the cache
+            --refresh-framework Download the latest TRMNL Framework again
+            --no-serve          Skip the preview server: watch and write --output only
+        -h, --help              Show this help
 
-      The entry file and JavaScript or TypeScript files in its directory are watched.",
+      The entry defaults to the still.config entry; mashup layouts come from the
+      config or sit next to the entry. Files in the entry's directory are watched.
+      The TRMNL Framework is downloaded once to ~/.cache/still/trmnl-framework
+      (override with STILL_CACHE_DIR); copy that directory to vendor it.",
           "type": "message",
         },
         "doctor": {
@@ -227,6 +263,26 @@ describe("parseCliArgs", () => {
         ["dev", "src/Dashboard.tsx", "--output", "plugin/full.liquid"],
         cwd,
       ),
+      devDefault: parseCliArgs(["dev"], cwd),
+      devNoServe: parseCliArgs(
+        ["dev", "src/Dashboard.tsx", "--no-serve", "-o", "plugin/full.liquid"],
+        cwd,
+      ),
+      devPreviewFlags: parseCliArgs(
+        [
+          "dev",
+          "-p",
+          "5000",
+          "--host",
+          "0.0.0.0",
+          "--no-open",
+          "--present",
+          "--framework-dir",
+          "vendor/trmnl",
+          "--offline",
+        ],
+        cwd,
+      ),
       validate: parseCliArgs(["validate"], cwd),
       doctor: parseCliArgs(["doctor"], cwd),
     }).toMatchInlineSnapshot(`
@@ -249,7 +305,46 @@ describe("parseCliArgs", () => {
           "options": {
             "command": "dev",
             "entryPath": "/workspace/project/src/Dashboard.tsx",
+            "offline": false,
+            "open": true,
             "outputPath": "/workspace/project/plugin/full.liquid",
+            "present": false,
+            "refreshFramework": false,
+            "serve": true,
+          },
+          "type": "command",
+        },
+        "devDefault": {
+          "options": {
+            "command": "dev",
+            "offline": false,
+            "open": true,
+            "present": false,
+            "refreshFramework": false,
+            "serve": true,
+          },
+          "type": "command",
+        },
+        "devNoServe": {
+          "options": {
+            "command": "dev",
+            "entryPath": "/workspace/project/src/Dashboard.tsx",
+            "outputPath": "/workspace/project/plugin/full.liquid",
+            "serve": false,
+          },
+          "type": "command",
+        },
+        "devPreviewFlags": {
+          "options": {
+            "command": "dev",
+            "frameworkDirectory": "/workspace/project/vendor/trmnl",
+            "host": "0.0.0.0",
+            "offline": true,
+            "open": false,
+            "port": 5000,
+            "present": true,
+            "refreshFramework": false,
+            "serve": true,
           },
           "type": "command",
         },
@@ -296,9 +391,15 @@ describe("parseCliArgs", () => {
     expect([
       captureError(["render"]),
       captureError(["preview"]),
-      captureError(["dev"]),
+      captureError(["dev", "--no-serve"]),
       captureError(["preview", "one.tsx", "two.tsx"]),
-      captureError(["dev", "Dashboard.tsx"]),
+      captureError(["dev", "Dashboard.tsx", "--no-serve"]),
+      captureError(["dev", "one.tsx", "two.tsx"]),
+      captureError(["dev", "--port", "80a"]),
+      captureError(["dev", "--port", "70000"]),
+      captureError(["dev", "--host", " "]),
+      captureError(["dev", "Dashboard.tsx", "--no-serve", "-o", "full.liquid", "--port", "4567"]),
+      captureError(["dev", "--offline", "--refresh-framework"]),
       captureError(["preview", "Dashboard.tsx", "--output", "   "]),
       captureError(["preview", "Dashboard.tsx", "--output", "frame.png"]),
       captureError(["preview", "Dashboard.tsx", "--unknown"]),
@@ -324,7 +425,7 @@ describe("parseCliArgs", () => {
           "name": "CliError",
         },
         {
-          "hint": "Try still dev src/Dashboard.tsx --output plugin/src/full.liquid.",
+          "hint": "Try still dev src/Dashboard.tsx --no-serve --output plugin/src/full.liquid.",
           "message": "The dev command needs a dashboard entry file.",
           "name": "CliError",
         },
@@ -334,8 +435,38 @@ describe("parseCliArgs", () => {
           "name": "CliError",
         },
         {
-          "hint": "Try still dev src/Dashboard.tsx --output plugin/src/full.liquid.",
-          "message": "The dev command needs --output <path>.",
+          "hint": "Try still dev src/Dashboard.tsx --output plugin/src/full.liquid, or drop --no-serve for the browser preview.",
+          "message": "The dev command needs --output <path> with --no-serve.",
+          "name": "CliError",
+        },
+        {
+          "hint": undefined,
+          "message": "Expected one dashboard entry file, received 2.",
+          "name": "CliError",
+        },
+        {
+          "hint": undefined,
+          "message": "Port must be a whole number from 1 to 65535; received "80a".",
+          "name": "CliError",
+        },
+        {
+          "hint": undefined,
+          "message": "Port must be a whole number from 1 to 65535; received "70000".",
+          "name": "CliError",
+        },
+        {
+          "hint": undefined,
+          "message": "Host must not be empty.",
+          "name": "CliError",
+        },
+        {
+          "hint": undefined,
+          "message": "--port only applies to the preview server, which --no-serve turns off.",
+          "name": "CliError",
+        },
+        {
+          "hint": undefined,
+          "message": "--offline and --refresh-framework cannot be combined.",
           "name": "CliError",
         },
         {

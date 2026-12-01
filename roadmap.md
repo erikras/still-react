@@ -69,7 +69,7 @@ The executable is `still`. The old executable and command names have no compatib
 Shipped commands:
 
 - `still preview` — print or write Framework HTML; never upload
-- `still dev` — watch JSX, write plugin Liquid, and optionally upload the archive
+- `still dev` — live browser preview of the entry and its layouts; with `--output`, also write plugin Liquid and optionally upload the archive
 - `still build` — write an immutable artifact directory plus `manifest.json`; never upload
 - `still validate` — validate config and configured layouts without writing or uploading
 - `still doctor` — check Node, packages, config, environment, zip, and trmnlp without uploading
@@ -82,6 +82,7 @@ Completed:
 - [x] Implement useful `still doctor` checks (21 August 2026).
 - [x] Verify a clean-machine quickstart (21 August 2026).
 - [x] Add CI that typechecks, tests, builds, and packs (21 August 2026).
+- [x] Serve a live browser preview from `still dev` with TRMNL's own Framework CSS and JS, rendered by one long-lived worker (1 December 2026).
 
 Next work:
 
@@ -111,7 +112,7 @@ The TRMNL-specific surface intentionally keeps these names and behaviors:
 
 The archive endpoint is `https://trmnl.com/api/plugin_settings/<id>/archive`. `TRMNL_PLUGIN_ID` must be the numeric `plugin_settings` id, not the webhook UUID. The plugin must stay `strategy: webhook`; a static upload degrades it.
 
-Preview uses `usetrmnl/trmnlp`. The uploaded `full.liquid` is the Full markup; do not replace it with `merge_variables.html` or a `{{ html }}` yield.
+`still dev` is the preview: it serves the emitted Framework HTML inside TRMNL's screen, mashup, and view markup with TRMNL's own `plugins.css` and `plugins.js`, cached locally for offline use. `usetrmnl/trmnlp` still works against the written plugin directory. The uploaded `full.liquid` is the Full markup; do not replace it with `merge_variables.html` or a `{{ html }}` yield.
 
 The four starter entries generate full, half-horizontal, half-vertical, and quadrant inner layouts from the same host primitives. Mashup chrome remains platform-owned.
 
@@ -136,7 +137,7 @@ The compiler rejects a missing or non-root `Screen`, nested `Screen` nodes, nest
 ## 7. Non-goals
 
 - Yoga, a browser, `react-dom`, Playwright, or a DOM in the core render path
-- SVG/PNG/image backends, fontkit, HarfBuzz, dithering, or raster pipelines
+- SVG/PNG/image backends, fontkit, HarfBuzz, dithering, or raster pipelines (the dev preview's "e-ink look" is a browser-side CSS/SVG filter over the live screen, labeled as an approximation; it never produces or changes output)
 - extra device adapters or capability implementations during this rename
 - Alias/BYOS/device packages or marketplace packaging
 - Framework tags such as `View`, `Layout`, or `TitleBar` as public React components

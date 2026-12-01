@@ -18,6 +18,8 @@ Host imports come from @still-react/react only: Screen, Box, Row, Column, Text, 
 
 ## Preview
 
-From the repository root, run the preview:html script.
-That writes out/starter-dashboard.html from Dashboard.tsx.
-Mashup siblings cover half-horizontal, half-vertical, and quadrant.
+From the repository root, run the demo script.
+It opens a live browser preview that updates when you save any file here.
+The toolbar switches between Dashboard.tsx and its mashup siblings:
+half-horizontal, half-vertical, and quadrant.
+The preview:html script writes the raw markup to out/starter-dashboard.html.

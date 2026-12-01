@@ -8,6 +8,7 @@
   },
   "scripts": {
     "build": "tsc -b",
+    "demo": "still dev docs/starter-dashboard/Dashboard.tsx",
     "dev": "still dev docs/starter-dashboard/Dashboard.tsx --output examples/plugin/src/full.liquid",
     "postbuild": "node scripts/fix-cli-dist-shebang.mjs",
     "preview": "still preview docs/starter-dashboard/Dashboard.tsx --output examples/plugin/src/full.liquid && still preview docs/starter-dashboard/HalfHorizontal.tsx --output examples/plugin/src/half_horizontal.liquid && still preview docs/starter-dashboard/HalfVertical.tsx --output examples/plugin/src/half_vertical.liquid && still preview docs/starter-dashboard/Quadrant.tsx --output examples/plugin/src/quadrant.liquid",

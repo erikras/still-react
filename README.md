@@ -43,12 +43,16 @@ From the repository root:
 
 ```bash
 pnpm install
-pnpm preview:html
+pnpm demo
 pnpm exec still doctor
 ```
 
-`pnpm preview:html` writes `out/starter-dashboard.html`. Open that file to
-inspect the generated TRMNL Framework markup. Preview does not need a device, API key, or trmnlp.
+`pnpm demo` opens a live browser preview of the starter dashboard, rendered
+through TRMNL's own Framework CSS at 800x480. Edit a file in
+`docs/starter-dashboard/` and the screen updates on save. The preview needs no
+device, API key, Ruby, or trmnlp; the first run downloads TRMNL's CSS once and
+later runs work offline. `pnpm preview:html` writes the raw markup to
+`out/starter-dashboard.html` instead.
 
 Doctor may warn about missing keys or trmnlp; that is ok, and it never uploads.
 
@@ -113,7 +117,10 @@ pnpm exec still preview docs/starter-dashboard/Dashboard.tsx
 pnpm exec still preview docs/starter-dashboard/Dashboard.tsx \
   --output out/starter-dashboard.html
 
-# Watch source files and update the plugin Liquid templates
+# Live browser preview that re-renders on save
+pnpm exec still dev docs/starter-dashboard/Dashboard.tsx
+
+# The same, also writing (and uploading) the plugin Liquid templates
 pnpm exec still dev docs/starter-dashboard/Dashboard.tsx \
   --output examples/plugin/src/full.liquid
 
@@ -127,7 +134,7 @@ pnpm exec still validate
 pnpm exec still doctor
 ```
 
-`preview` never uploads. `dev` requires `--output`; when the entry is `Dashboard.tsx` and the named mashup siblings exist, it also writes `half_horizontal.liquid`, `half_vertical.liquid`, and `quadrant.liquid` beside the full template. `build` reads the Still config, writes Framework HTML plus `manifest.json`, and never uploads. `validate` renders configured layouts to catch config and structural errors.
+`preview` never uploads. `dev` serves a live preview (see [the CLI README](./packages/cli/README.md#live-preview-still-dev)); with `--output` it also writes Liquid, and when the entry is `Dashboard.tsx` and the named mashup siblings exist, it writes `half_horizontal.liquid`, `half_vertical.liquid`, and `quadrant.liquid` beside the full template. Previewing without `--output` never uploads. `build` reads the Still config, writes Framework HTML plus `manifest.json`, and never uploads. `validate` renders configured layouts to catch config and structural errors.
 
 ## Configuration
 
@@ -148,20 +155,19 @@ export default defineConfig({
 
 ## Local TRMNL preview
 
-The included plugin works with [`trmnlp`](https://github.com/usetrmnl/trmnlp). Install its preview server with Ruby 3.4 or newer:
+`still dev` is the preview: it serves the same Framework HTML that TRMNL
+receives, wrapped in TRMNL's `screen`, mashup, and `view` markup with TRMNL's
+`plugins.css` and `plugins.js`, and swaps it in place on every save. A toolbar
+switches between the four layouts, 1-bit and 2-bit, a labeled e-ink
+approximation, and a presentation mode for projectors. Render errors appear as
+an overlay over the last good screen. See the
+[CLI README](./packages/cli/README.md#live-preview-still-dev) for options and
+keys.
 
-```bash
-gem install trmnl_preview
-```
-
-Run `pnpm dev` from the repository root. In another terminal:
-
-```bash
-cd examples/plugin
-trmnlp serve
-```
-
-Open <http://localhost:4567>. As a Ruby-free alternative, run the `trmnl/trmnlp` Docker image from `examples/plugin`.
+The included plugin also still works with
+[`trmnlp`](https://github.com/usetrmnl/trmnlp): run
+`still dev --output examples/plugin/src/full.liquid` (or `pnpm dev`), then
+`trmnlp serve` from `examples/plugin`.
 
 The four starter entries map to TRMNL's existing layouts:
 
@@ -192,7 +198,8 @@ Each result contains one `.layout`. A top-level `Row` or `Column` sets its direc
 ## Convenience scripts
 
 ```bash
-pnpm dev             # watch JSX and write all four plugin Liquid files
+pnpm demo            # live browser preview of the starter dashboard
+pnpm dev             # live preview that also writes all four plugin Liquid files
 pnpm preview         # one-off write of all four plugin Liquid files
 pnpm preview:html    # write out/starter-dashboard.html
 pnpm test

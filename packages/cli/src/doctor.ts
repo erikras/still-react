@@ -63,8 +63,8 @@ export async function runDoctor({
       ),
       checkBinary(
         "trmnlp",
-        "available for local preview",
-        "not found on PATH; install with gem install trmnl_preview",
+        "available; still dev also has a built-in preview",
+        "not found on PATH; optional, since still dev has a built-in preview",
         findBinary,
       ),
     ]);

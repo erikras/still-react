@@ -77,6 +77,8 @@ describe("watchSources", () => {
     directoryListener("rename", "nested/Widget.tsx");
     directoryListener("change", "data.ts");
     directoryListener("change", null);
+    directoryListener("rename", ".!12049!data.ts");
+    directoryListener("change", "nested/.#Widget.tsx");
     entryListener("change", null);
     await vi.advanceTimersByTimeAsync(10);
 

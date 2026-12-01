@@ -44,7 +44,7 @@ describe("runDoctor", () => {
       [still] ok TRMNL_PLUGIN_ID: set from environment, ending in 0001
       [still] ok TRMNL_API_KEY: set from environment (value hidden)
       [still] ok zip: archive upload can create plugin.zip
-      [still] ok trmnlp: available for local preview",
+      [still] ok trmnlp: available; still dev also has a built-in preview",
       }
     `);
   });
@@ -74,7 +74,7 @@ describe("runDoctor", () => {
       [still] ok TRMNL_PLUGIN_ID: set from environment, ending in 0001
       [still] ok TRMNL_API_KEY: set from environment (value hidden)
       [still] ok zip: archive upload can create plugin.zip
-      [still] ok trmnlp: available for local preview",
+      [still] ok trmnlp: available; still dev also has a built-in preview",
       }
     `);
   });
@@ -396,7 +396,7 @@ describe("runDoctor", () => {
       [still] warn TRMNL_PLUGIN_ID: not set; archive upload needs the numeric plugin_settings id
       [still] warn TRMNL_API_KEY: not set; archive upload needs an API key
       [still] warn zip: not found on PATH; archive upload needs zip
-      [still] warn trmnlp: not found on PATH; install with gem install trmnl_preview",
+      [still] warn trmnlp: not found on PATH; optional, since still dev has a built-in preview",
       }
     `);
   });
@@ -638,7 +638,7 @@ describe("runDoctor", () => {
             "status": "ok",
           },
           {
-            "message": "not found on PATH; install with gem install trmnl_preview",
+            "message": "not found on PATH; optional, since still dev has a built-in preview",
             "name": "trmnlp",
             "status": "warn",
           },
@@ -651,7 +651,7 @@ describe("runDoctor", () => {
             "status": "warn",
           },
           {
-            "message": "available for local preview",
+            "message": "available; still dev also has a built-in preview",
             "name": "trmnlp",
             "status": "ok",
           },
@@ -702,7 +702,7 @@ describe("runDoctor", () => {
               "status": "warn",
             },
             {
-              "message": "available for local preview",
+              "message": "available; still dev also has a built-in preview",
               "name": "trmnlp",
               "status": "ok",
             },
@@ -764,7 +764,7 @@ describe("runDoctor", () => {
       [still] warn TRMNL_PLUGIN_ID: not set; archive upload needs the numeric plugin_settings id
       [still] warn TRMNL_API_KEY: not set; archive upload needs an API key
       [still] warn zip: not found on PATH; archive upload needs zip
-      [still] warn trmnlp: not found on PATH; install with gem install trmnl_preview",
+      [still] warn trmnlp: not found on PATH; optional, since still dev has a built-in preview",
       }
     `);
   });
@@ -809,7 +809,7 @@ describe("runDoctor", () => {
               "status": "ok",
             },
             {
-              "message": "available for local preview",
+              "message": "available; still dev also has a built-in preview",
               "name": "trmnlp",
               "status": "ok",
             },
@@ -821,7 +821,7 @@ describe("runDoctor", () => {
               "status": "warn",
             },
             {
-              "message": "not found on PATH; install with gem install trmnl_preview",
+              "message": "not found on PATH; optional, since still dev has a built-in preview",
               "name": "trmnlp",
               "status": "warn",
             },
@@ -833,13 +833,13 @@ describe("runDoctor", () => {
               "status": "warn",
             },
             {
-              "message": "not found on PATH; install with gem install trmnl_preview",
+              "message": "not found on PATH; optional, since still dev has a built-in preview",
               "name": "trmnlp",
               "status": "warn",
             },
           ],
         ]
-    `);
+      `);
   });
 
   it("skips empty PATH entries and same-named directories", async () => {
@@ -866,7 +866,7 @@ describe("runDoctor", () => {
           "status": "warn",
         },
         {
-          "message": "available for local preview",
+          "message": "available; still dev also has a built-in preview",
           "name": "trmnlp",
           "status": "ok",
         },

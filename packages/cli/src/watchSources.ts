@@ -1,6 +1,6 @@
 import { watch, type FSWatcher } from "node:fs";
 import { readdir, stat } from "node:fs/promises";
-import { extname, join, relative, resolve } from "node:path";
+import { basename, extname, join, relative, resolve } from "node:path";
 import { CliError } from "./errors.js";
 
 const SOURCE_EXTENSIONS = new Set([".js", ".jsx", ".ts", ".tsx"]);
@@ -205,6 +205,7 @@ export async function watchSources(
         if (
           !entry.isFile() ||
           ignoredPaths.has(path) ||
+          isEditorTemporaryFile(entry.name) ||
           !SOURCE_EXTENSIONS.has(extname(path).toLowerCase())
         ) {
           continue;
@@ -250,7 +251,8 @@ export async function watchSources(
     const relativePath = relative(directory, changedPath);
     if (
       relativePath.startsWith("..") ||
-      relativePath.split(/[\\/]/u).some((part) => IGNORED_DIRECTORIES.has(part))
+      relativePath.split(/[\\/]/u).some((part) => IGNORED_DIRECTORIES.has(part)) ||
+      isEditorTemporaryFile(basename(changedPath))
     ) {
       return undefined;
     }
@@ -353,6 +355,14 @@ function snapshotChanges(
     }
   }
   return [...changed];
+}
+
+/**
+ * Hidden files are editor and tool scratch files, such as the ".!123!data.ts"
+ * that BSD sed -i writes or Emacs' ".#data.ts" lock, never dashboard sources.
+ */
+function isEditorTemporaryFile(name: string): boolean {
+  return name.startsWith(".");
 }
 
 export function hasErrorCode(error: unknown, code: string): boolean {

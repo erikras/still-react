@@ -120,7 +120,9 @@ async function runDevPreview(
   process.once("SIGINT", stop);
 
   try {
-    const layouts = await resolveDevLayouts(options.entryPath, cwd);
+    const layouts = await resolveDevLayouts(options.entryPath, cwd, (message) =>
+      io.stderr.write(`${message}\n`),
+    );
     // Uploading needs plugin files on disk, so previews without --output never upload.
     if (options.outputPath !== undefined) {
       markupPush = await createTrmnlMarkupPush({
@@ -168,15 +170,28 @@ async function runDevPreview(
 export async function resolveDevLayouts(
   entryPath: string | undefined,
   cwd: string,
+  warn: (message: string) => void = () => undefined,
 ): Promise<Record<StillLayoutName, string>> {
-  const config = await loadStillConfig(cwd);
+  const siblings = (entry: string): Record<StillLayoutName, string> =>
+    mapLayouts(parseStillConfig({ entry: resolve(cwd, entry) }).layouts, (path) =>
+      resolve(cwd, path),
+    );
+  let config;
+  try {
+    config = await loadStillConfig(cwd);
+  } catch (error) {
+    // An explicit entry worked without a config before the preview; keep it so.
+    if (entryPath === undefined) {
+      throw error;
+    }
+    warn(`${formatError(error)}\n[still] Using the layouts next to the entry instead.`);
+    return siblings(entryPath);
+  }
   const configured = mapLayouts(config.layouts, (path) => resolve(cwd, path));
   if (entryPath === undefined || resolve(entryPath) === configured.full) {
     return configured;
   }
-  return mapLayouts(parseStillConfig({ entry: resolve(cwd, entryPath) }).layouts, (path) =>
-    resolve(cwd, path),
-  );
+  return siblings(entryPath);
 }
 
 function mapLayouts(

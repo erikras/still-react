@@ -635,6 +635,45 @@ describe("runCommand", () => {
     });
   });
 
+  it("falls back to sibling layouts when an explicit entry's config cannot load", async () => {
+    mocks.loadStillConfig.mockRejectedValue(
+      new CliError("Could not import Still config: /repo/still.config.ts."),
+    );
+    mocks.startDevPreview.mockImplementation(async () => {
+      stopNextSigint();
+      return { url: "http://127.0.0.1:4567/", close: async () => undefined };
+    });
+    const output = captureOutput();
+
+    await runCommand(
+      { command: "dev", serve: true, entryPath: "/repo/src/Dashboard.tsx" },
+      "/repo",
+      output.io,
+    );
+    const withoutEntry = await runCommand(
+      { command: "dev", serve: true },
+      "/repo",
+      captureOutput().io,
+    ).catch((error: unknown) => error);
+
+    const [options] = mocks.startDevPreview.mock.calls[0] as [Record<string, unknown>];
+    expect({
+      layouts: options.layouts,
+      stderr: output.stderr,
+      withoutEntry: (withoutEntry as Error).message,
+    }).toEqual({
+      layouts: {
+        full: "/repo/src/Dashboard.tsx",
+        "half-horizontal": "/repo/src/HalfHorizontal.tsx",
+        "half-vertical": "/repo/src/HalfVertical.tsx",
+        quadrant: "/repo/src/Quadrant.tsx",
+      },
+      stderr:
+        "[still] Could not import Still config: /repo/still.config.ts.\n[still] Using the layouts next to the entry instead.\n",
+      withoutEntry: "Could not import Still config: /repo/still.config.ts.",
+    });
+  });
+
   it("removes the signal listener when the preview cannot start", async () => {
     mocks.startDevPreview.mockRejectedValue(new Error("port taken"));
     const listenerCount = process.listenerCount("SIGINT");

@@ -2,6 +2,8 @@ export interface RenderedMarkup {
   durationMs: number;
   logs?: string;
   markup: string;
+  /** Props the TRMNL target ignored. */
+  warnings?: string[];
 }
 
 export interface WorkerRequest {
@@ -13,6 +15,7 @@ export type WorkerResponse =
       type: "success";
       durationMs: number;
       markup: string;
+      warnings?: string[];
     }
   | {
       type: "error";
@@ -35,6 +38,7 @@ export type HostResponse =
       durationMs: number;
       importMs: number;
       markup: string;
+      warnings: string[];
     }
   | {
       type: "error";

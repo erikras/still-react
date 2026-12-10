@@ -44,6 +44,9 @@ export async function runCommand(
   if (options.command === "validate") {
     const result = await validateProject({ cwd });
     io.stdout.write(`[still] Validated ${result.layouts.join(", ")}.\n`);
+    for (const warning of result.warnings) {
+      io.stderr.write(`[still] Warning (${warning.layout}): ${warning.message}\n`);
+    }
     return 0;
   }
   if (options.command === "doctor") {
@@ -77,6 +80,9 @@ async function runPreviewCommand(
   const rendered = await renderEntry(options.entryPath, cwd);
   if (rendered.logs !== undefined) {
     io.stderr.write(`[still] Dashboard output:\n${rendered.logs}\n`);
+  }
+  for (const warning of rendered.warnings ?? []) {
+    io.stderr.write(`[still] Warning: ${warning}\n`);
   }
 
   if (options.outputPath === undefined) {

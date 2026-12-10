@@ -8,10 +8,18 @@ async function main(): Promise<void> {
     throw new Error("The render worker did not receive a request.");
   }
   const request = JSON.parse(serializedRequest) as WorkerRequest;
-  const { durationMs, markup } = await renderModule(
+  const { durationMs, markup, warnings } = await renderModule(
     pathToFileURL(request.entryPath).href,
   );
-  send({ type: "success", durationMs, markup }, 0);
+  send(
+    {
+      type: "success",
+      durationMs,
+      markup,
+      ...(warnings.length === 0 ? {} : { warnings }),
+    },
+    0,
+  );
 }
 
 function send(response: WorkerResponse, exitCode: number): void {

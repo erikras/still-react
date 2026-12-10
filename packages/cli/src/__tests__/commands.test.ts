@@ -60,6 +60,9 @@ beforeEach(() => {
   });
   mocks.validateProject.mockResolvedValue({
     layouts: ["full", "half-horizontal", "half-vertical", "quadrant"],
+    warnings: [
+      { layout: "quadrant", message: "Text letterSpacing is ignored on TRMNL." },
+    ],
   });
 });
 
@@ -132,7 +135,8 @@ describe("runCommand", () => {
       {
         "markupPushCreateCalls": [],
         "mkdirCalls": [],
-        "stderr": "",
+        "stderr": "[still] Warning (quadrant): Text letterSpacing is ignored on TRMNL.
+      ",
         "stdout": "[still] Validated full, half-horizontal, half-vertical, quadrant.
       ",
         "validateCalls": [

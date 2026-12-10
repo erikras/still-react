@@ -19,6 +19,8 @@ export interface ValidateProjectOptions {
 
 export interface ValidateProjectResult {
   readonly layouts: readonly StillLayoutName[];
+  /** Props the TRMNL target ignores, per layout. */
+  readonly warnings: ReadonlyArray<{ layout: StillLayoutName; message: string }>;
 }
 
 export async function validateProject(
@@ -27,17 +29,21 @@ export async function validateProject(
   const cwd = options.cwd ?? process.cwd();
   const config = await loadStillConfig(cwd);
   const validatedLayouts: StillLayoutName[] = [];
+  const warnings: Array<{ layout: StillLayoutName; message: string }> = [];
 
   for (const layoutName of LAYOUT_NAMES) {
     const entryPath = resolve(cwd, config.layouts[layoutName]);
     if (layoutName !== "full" && !(await pathExists(entryPath))) {
       continue;
     }
-    await renderEntry(entryPath, cwd);
+    const rendered = await renderEntry(entryPath, cwd);
     validatedLayouts.push(layoutName);
+    for (const message of rendered.warnings ?? []) {
+      warnings.push({ layout: layoutName, message });
+    }
   }
 
-  return { layouts: validatedLayouts };
+  return { layouts: validatedLayouts, warnings };
 }
 
 async function pathExists(path: string): Promise<boolean> {

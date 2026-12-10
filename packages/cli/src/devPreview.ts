@@ -225,6 +225,7 @@ export async function startDevPreview(
           ...(previous?.html === undefined
             ? {}
             : { html: previous.html, htmlGeneration: previous.htmlGeneration as number }),
+          ...(previous?.warnings === undefined ? {} : { warnings: previous.warnings }),
           error,
         });
         continue;
@@ -241,12 +242,18 @@ export async function startDevPreview(
         importMs: result.importMs,
         renderMs: result.durationMs,
       };
+      const warnings = result.warnings ?? [];
+      // Say it when the set changes, not on every save.
+      if (warnings.join("\n") !== (previous?.warnings ?? []).join("\n")) {
+        io.stderr.write(`${formatIgnoredProps(entry.label, warnings)}\n`);
+      }
       publish({
         layout: entry.name,
         generation,
         html: wrapLayoutMarkup(result.markup, entry.name),
         htmlGeneration: generation,
         timing,
+        ...(warnings.length === 0 ? {} : { warnings }),
       });
       if (change !== undefined) {
         awaitPaint(entry, generation, {
@@ -371,6 +378,16 @@ export async function startDevPreview(
       io.stderr.write(`${formatError(error)}\n`);
     }
   }
+}
+
+export function formatIgnoredProps(label: string, warnings: readonly string[]): string {
+  if (warnings.length === 0) {
+    return `[still] ${label}: every prop now reaches TRMNL.`;
+  }
+  return [
+    `[still] ${label}: ${warnings.length === 1 ? "1 prop is" : `${warnings.length} props are`} ignored on TRMNL:`,
+    ...warnings.map((warning) => `  ${warning}`),
+  ].join("\n");
 }
 
 function renderedLine(pending: Omit<PendingPaint, "timer">): string {

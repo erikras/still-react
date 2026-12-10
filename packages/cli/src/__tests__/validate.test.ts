@@ -98,6 +98,7 @@ describe("still validate", () => {
           "layouts": [
             "full",
           ],
+          "warnings": [],
         },
         "exitCode": 0,
         "stderr": "",

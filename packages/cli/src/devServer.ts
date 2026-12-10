@@ -61,6 +61,8 @@ export interface LayoutPayload {
   htmlGeneration?: number;
   error?: RenderErrorPayload;
   timing?: RenderTiming;
+  /** Props the TRMNL target ignored in the last good render. */
+  warnings?: string[];
 }
 
 export interface PaintReport {

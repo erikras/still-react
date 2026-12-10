@@ -85,6 +85,7 @@ export async function renderEntry(
             ? {}
             : { logs: joinLogs(stdout, stderr) }),
           markup: response.markup,
+          ...(response.warnings === undefined ? {} : { warnings: response.warnings }),
         });
         return;
       }

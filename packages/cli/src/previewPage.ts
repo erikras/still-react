@@ -153,6 +153,7 @@ export function previewPageDocument(config: PreviewPageConfig): string {
       </div>
     </div>
     <figcaption class="caption" id="caption"></figcaption>
+    <details class="ignored" id="ignored" hidden><summary id="ignored-summary"></summary><ul id="ignored-list"></ul></details>
   </figure>
   <div class="approx" id="approx">E-ink look: preview approximation, not device output</div>
   <section class="overlay" id="overlay" role="alert" hidden>
@@ -300,6 +301,10 @@ button { font: inherit; color: inherit; }
 [data-eink="true"][data-depth="2"] .screens { filter: url(#still-eink-2); }
 .caption { color: var(--muted); font-size: 12px; letter-spacing: .01em; font-variant-numeric: tabular-nums; text-align: center; }
 .caption b { color: var(--text); font-weight: 600; }
+.ignored { max-width: min(92vw, 820px); color: #e9cf8f; font-size: 12px; }
+.ignored summary { cursor: pointer; text-align: center; list-style-position: inside; }
+.ignored ul { margin: 8px 0 0; padding: 10px 14px 10px 28px; border-radius: 8px; background: rgba(243,193,90,.07); border: 1px solid rgba(243,193,90,.22); color: #dccfae; }
+.ignored li + li { margin-top: 4px; }
 .approx {
   position: absolute; right: 16px; bottom: 14px; padding: 5px 10px; border-radius: 6px;
   background: rgba(232,229,220,.08); border: 1px solid rgba(232,229,220,.18); color: var(--paper);
@@ -332,7 +337,7 @@ button { font: inherit; color: inherit; }
 .overlay-foot { margin: 12px 0 0; color: var(--muted); font-size: .85em; }
 .hud { position: absolute; left: 18px; bottom: 14px; padding: 6px 10px; border-radius: 6px; background: rgba(0,0,0,.45); color: var(--muted); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .4s; pointer-events: none; }
 .hud b { color: var(--text); }
-[data-present="true"] .bar, [data-present="true"] .caption { display: none; }
+[data-present="true"] .bar, [data-present="true"] .caption, [data-present="true"] .ignored { display: none; }
 [data-present="true"] .hud.is-visible { opacity: 1; }
 [data-present="true"] body, [data-present="true"] .stage { cursor: none; }
 .defs { position: absolute; width: 0; height: 0; overflow: hidden; }
@@ -415,6 +420,7 @@ const CLIENT_SCRIPT = `
   function show(update) {
     var state = states[settings.layout];
     renderOverlay(state);
+    renderIgnored(state);
     renderStatus();
     if (!state || state.html === undefined) return;
     var key = settings.layout + "|" + state.htmlGeneration + "|" + settings.depth;
@@ -512,6 +518,21 @@ const CLIENT_SCRIPT = `
     byId("error-foot").textContent = state.html !== undefined
       ? "The last good render is underneath. Save a fix and the preview updates by itself."
       : "Nothing has rendered yet. Save a fix and the preview updates by itself.";
+  }
+  function renderIgnored(state) {
+    var warnings = (state && state.warnings) || [];
+    var panel = byId("ignored");
+    panel.hidden = warnings.length === 0;
+    byId("ignored-summary").textContent = warnings.length === 1
+      ? "1 prop is ignored on TRMNL"
+      : warnings.length + " props are ignored on TRMNL";
+    var list = byId("ignored-list");
+    list.textContent = "";
+    warnings.forEach(function (warning) {
+      var item = document.createElement("li");
+      item.textContent = warning;
+      list.appendChild(item);
+    });
   }
   function codeLine(number, text, isError, extraClass) {
     var row = document.createElement("div");

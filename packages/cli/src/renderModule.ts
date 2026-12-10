@@ -8,6 +8,8 @@ export interface ModuleRender {
   /** Time spent importing the entry module graph. */
   importMs: number;
   markup: string;
+  /** Props the TRMNL target ignored, once each with a count when repeated. */
+  warnings: string[];
 }
 
 /** Imports a dashboard entry module and renders its default export. */
@@ -34,11 +36,17 @@ export async function renderModule(moduleUrl: string): Promise<ModuleRender> {
   }
 
   const startedAt = performance.now();
-  const markup = await renderToMarkup(element);
+  const counts = new Map<string, number>();
+  const markup = await renderToMarkup(element, {
+    onWarning: ({ message }) => counts.set(message, (counts.get(message) ?? 0) + 1),
+  });
   return {
     durationMs: Math.round(performance.now() - startedAt),
     importMs: Math.round(importMs),
     markup,
+    warnings: [...counts].map(([message, count]) =>
+      count === 1 ? message : `${message} (${count} times)`,
+    ),
   };
 }
 

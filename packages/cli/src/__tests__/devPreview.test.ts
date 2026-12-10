@@ -197,6 +197,45 @@ export default () => <screen><text>{greeting}</text></screen>;`,
     });
   }, 30_000);
 
+  it("reports props TRMNL ignores once per change, in the terminal and the payload", async () => {
+    const project = await temporaryProject({
+      "Dashboard.tsx": `export default () => <screen><text letterSpacing={2}>a</text><text letterSpacing={2}>b</text></screen>;`,
+    });
+    const { preview, output } = await start(project);
+    const events = await listen(preview, "full");
+    const hello = (await events.next("hello")).data as { layouts: Record<string, LayoutPayload> };
+
+    await writeFile(
+      join(project, "Dashboard.tsx"),
+      `export default () => <screen><text letterSpacing={2}>a</text><text letterSpacing={2}>c</text></screen>;`,
+    );
+    const same = (await events.next("layout")).data as LayoutPayload;
+    await writeFile(
+      join(project, "Dashboard.tsx"),
+      `export default () => <screen><text>a</text></screen>;`,
+    );
+    const clean = (await events.next("layout")).data as LayoutPayload;
+
+    expect({
+      first: hello.layouts.full?.warnings,
+      same: same.warnings,
+      clean: clean.warnings,
+      stderr: output.stderr,
+    }).toEqual({
+      first: [
+        "Text letterSpacing is ignored on TRMNL: TRMNL sets letter spacing for each text size. (2 times)",
+      ],
+      same: [
+        "Text letterSpacing is ignored on TRMNL: TRMNL sets letter spacing for each text size. (2 times)",
+      ],
+      clean: undefined,
+      stderr: `[still] Full: 1 prop is ignored on TRMNL:
+  Text letterSpacing is ignored on TRMNL: TRMNL sets letter spacing for each text size. (2 times)
+[still] Full: every prop now reaches TRMNL.
+`,
+    });
+  }, 30_000);
+
   it("refuses to start without a Full entry", async () => {
     const project = await temporaryProject({});
     const error = await start(project).catch((caught: unknown) => caught);

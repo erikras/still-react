@@ -44,7 +44,7 @@ describe("still CLI", () => {
         `dashboard.${extension}`,
       ]);
       expect(output.stdout).toContain("Rendered Framework HTML");
-      expect(output.stderr).toBe("");
+      expect(unexpectedStderr(output.stderr)).toEqual([]);
     },
   );
 
@@ -59,7 +59,7 @@ describe("still CLI", () => {
 
     expect(exitCode, output.stderr).toBe(0);
     expect(output.stdout).toMatch(/^<div class="layout layout--col[\s\S]*<\/div>\n$/u);
-    expect(output.stderr).toBe("");
+    expect(unexpectedStderr(output.stderr)).toEqual([]);
   });
 
   it("loads TSX when no tsconfig exists", async () => {
@@ -315,6 +315,13 @@ function captureOutput() {
       },
     },
   };
+}
+
+/** Stderr lines other than TRMNL ignored-prop warnings. */
+function unexpectedStderr(stderr: string): string[] {
+  return stderr
+    .split("\n")
+    .filter((line) => line.length > 0 && !line.startsWith("[still] Warning: "));
 }
 
 function dashboardSource(primitivesUrl: string): string {

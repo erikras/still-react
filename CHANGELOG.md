@@ -16,6 +16,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - Wave-2 `@still-react/cloud` hooks: `useGmail`, `useTransit`, `useOutlook`, and `useStocks`. Optional `CloudValue` fields `gmail`, `transit`, `outlook`, and `stocks` hold Worker-injected live arrays. `useOutlook` returns `CalendarEvent` meetings and does not touch Google `useCalendar`.
 - Wave-3–5 `@still-react/cloud` hooks: `useHomeAssistant`, `useNotion`, `useSlack`, `useParcels`, `useJira`, `useToggl`, `useStrava`, `useReadwise`, `useOura`, `usePagerDuty`, `useEnphase`, and `useLunchMoney`. Optional `CloudValue` fields match the Still Cloud Worker (`packages` for parcels). Missing or null wave fields return `[]` and never throw.
 
+### Fixed
+
+- Numeric padding and margin had no effect on TRMNL: they compiled to bracket classes such as `p--[24px]` that Framework 3.4 does not define. They now compile to the Framework's 4 px spacing scale (`p--6`), and values off that scale fail with the nearest valid values instead of rendering wrong. Numeric `Text` sizes, which have no Framework class either, now fail the same way.
+- Props the TRMNL emitter dropped without a trace now reach the markup where the Framework can express them: `width`, `height`, and their min/max on every node; `padding` on `Row`, `Column`, and leaf nodes; `margin`, `grow`, `shrink`, `position`, and offsets on leaf nodes; `gap`, `align`, and `justify` on `Box`; `align` on leaves as self-alignment; `background` and borders on `Row`, `Column`, and `Screen`; and `Text` `maxLines` through TRMNL's `data-clamp`.
+
+### Added
+
+- `renderToMarkup` takes an `onWarning` option that reports each prop the TRMNL target cannot express, such as `letterSpacing` or `Divider` `thickness`. `still dev` lists them in the terminal and under the preview, and `still validate` and `still preview` print them.
+
 ### Changed
 
 - `still dev` serves the preview by default, takes its entry from the Still config when none is given, and only needs `--output` to write Liquid. `still dev --no-serve` keeps the previous watch-and-write behavior.

@@ -28,7 +28,7 @@ describe("TRMNL props beyond spacing", () => {
     );
 
     expect({ html, warnings }).toEqual({
-      html: `<div class="layout layout--col">
+      html: `<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
   <span class="text--base px--2 self--center grow w--[64px]" data-clamp="2">Label</span>
   <img class="image image--contain mt--1 w--full h--40" src="a.png">
   <div class="divider shrink-0 absolute top--1.5 left--0"></div>
@@ -48,9 +48,9 @@ describe("TRMNL props beyond spacing", () => {
       ),
     );
 
-    expect(html).toBe(`<div class="layout layout--col">
+    expect(html).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
   <div class="flex flex--col flex--stretch-x flex--between gap--small p--4 grow"></div>
-  <div class="flex flex--col flex--center-x"></div>
+  <div class="flex flex--col flex--center-x flex--top gap--none"></div>
   <div class="p--4"></div>
 </div>`);
   });
@@ -69,9 +69,9 @@ describe("TRMNL props beyond spacing", () => {
       ),
     );
 
-    expect(html).toBe(`<div class="layout layout--col border--h-black border--v-black rounded--[8px]">
+    expect(html).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none outline rounded--[8px]">
   <span class="text--base">x</span>
-  <div class="flex flex--row p--3 h--[40px] bg--gray-70 rounded--small">
+  <div class="flex flex--row flex--stretch-y flex--content-start gap--none p--3 h--[40px] bg--gray-70 rounded--small">
     <span class="text--base">a</span>
   </div>
 </div>`);
@@ -119,13 +119,13 @@ describe("TRMNL props beyond spacing", () => {
     );
 
     expect({ html, warnings }).toEqual({
-      html: `<div class="layout layout--col">
+      html: `<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
   <span class="text--base">x</span>
   <div class="divider"></div>
-  <div class="border--h-black border--v-black"></div>
+  <div class="outline"></div>
 </div>`,
       warnings: [
-        "Screen justify=\"space-between\" is ignored on TRMNL: the Framework layout only justifies start, center, or end; put a Column with this justify inside the Screen.",
+        "Screen justify=\"space-between\" is ignored on TRMNL: the Framework layout only justifies start, center, or end; put a Column with grow and this justify inside the Screen.",
         "Screen overflow is ignored on TRMNL: TRMNL has no overflow utility (Text can clamp with maxLines).",
         "Text letterSpacing is ignored on TRMNL: TRMNL sets letter spacing for each text size.",
         "Text lineHeight is ignored on TRMNL: TRMNL sets line height for each text size.",
@@ -195,7 +195,7 @@ describe("TRMNL props beyond spacing", () => {
       { onWarning: (warning) => warnings.push(warning) },
     );
     expect({ html, warnings }).toEqual({
-      html: `<div class="layout layout--col">
+      html: `<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
   <span class="text--base">late</span>
 </div>`,
       warnings: [

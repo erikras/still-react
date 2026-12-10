@@ -45,13 +45,21 @@ export interface LayoutProps {
   marginBottom?: Gap;
   marginLeft?: Gap;
 
+  /** Space between children; none when unset. */
   gap?: Gap;
 
+  /** Grow from zero like CSS `flex: 1`, so siblings with flex share space evenly. */
   flex?: FlexFlag;
+  /** Grow into free space, starting from the content's own size. */
   grow?: FlexFlag;
   shrink?: FlexFlag;
 
+  /**
+   * Children across the main axis; stretch when unset. On a node without
+   * children, the node's own alignment in its parent.
+   */
   align?: "start" | "center" | "end" | "stretch";
+  /** Children along the main axis; start when unset. */
   justify?:
     | "start"
     | "center"

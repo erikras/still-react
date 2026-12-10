@@ -61,7 +61,7 @@ function Header({
 
 function AgendaPanel({ items }: { items: readonly PanelItem[] }) {
   return (
-    <Box grow={1} padding={16} gap="small" borderColor="black" borderWidth={1} borderRadius={8}>
+    <Box flex={1} padding={16} gap="small" borderColor="black" borderWidth={1} borderRadius={8}>
       <Row align="center" justify="space-between">
         <Text size="small" weight={700} letterSpacing={2} color="dark">
           TODAY
@@ -89,7 +89,7 @@ function AgendaPanel({ items }: { items: readonly PanelItem[] }) {
 
 function NotesPanel({ items }: { items: readonly PanelItem[] }) {
   return (
-    <Box grow={1} padding={16} gap="small" background="light" borderColor="black" borderWidth={1} borderRadius={8}>
+    <Box flex={1} padding={16} gap="small" background="light" borderColor="black" borderWidth={1} borderRadius={8}>
       <Text size="small" weight={700} letterSpacing={2} color="dark">
         NOTES
       </Text>

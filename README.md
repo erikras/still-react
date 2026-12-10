@@ -193,7 +193,7 @@ After a successful dev render, `@still-react/trmnl` creates a flat `plugin.zip` 
 
 The host tree contains display concepts, not Liquid tags or TRMNL Framework classes. The TRMNL emitter translates spacing, sizing, position, alignment, typography, border, image, divider, title-bar, and ink props to Framework HTML, and only emits classes the Framework defines. Pixel values map to the exact Framework class or fail with the nearest valid values; props TRMNL cannot express are reported as warnings by `still dev` and `still validate`. See the [`@still-react/trmnl` README](./packages/trmnl/README.md#props-and-framework-classes).
 
-Each result contains one `.layout`. A top-level `Row` or `Column` sets its direction; nested rows and columns emit flex containers. Optional `Screen` title props emit a sibling `.title_bar`. `Image` passes its `src` through and is not loaded, embedded, or rasterized. Output stays ASCII-safe for Liquid.
+Unset `align`, `justify`, and `gap` behave as in CSS flexbox: children stretch across, pack at the start, and touch. Each result contains one `.layout`. A lone top-level `Row` or `Column` sets its direction and hands its layout props to the `.layout`; nested rows and columns emit flex containers. Optional `Screen` title props emit a sibling `.title_bar`. `Image` passes its `src` through and is not loaded, embedded, or rasterized. Output stays ASCII-safe for Liquid.
 
 ## Convenience scripts
 

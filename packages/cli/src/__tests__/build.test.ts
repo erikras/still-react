@@ -59,15 +59,15 @@ describe("buildArtifact", () => {
     }).toMatchInlineSnapshot(`
       {
         "artifact": {
-          "full.liquid": "<div class="layout layout--col">
+          "full.liquid": "<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
         <span class="text--base">First Caf&#233; dashboard</span>
       </div>
       ",
-          "half_horizontal.liquid": "<div class="layout layout--col">
+          "half_horizontal.liquid": "<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
         <span class="text--base">Half horizontal</span>
       </div>
       ",
-          "half_vertical.liquid": "<div class="layout layout--col">
+          "half_vertical.liquid": "<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
         <span class="text--base">Half vertical</span>
       </div>
       ",
@@ -86,7 +86,7 @@ describe("buildArtifact", () => {
         "createdAt": "2026-08-21T10:11:12.345Z"
       }
       ",
-          "quadrant.liquid": "<div class="layout layout--col">
+          "quadrant.liquid": "<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
         <span class="text--base">Quadrant</span>
       </div>
       ",
@@ -141,7 +141,7 @@ describe("buildArtifact", () => {
           "manifest.json",
           "quadrant.liquid",
         ],
-        "full": "<div class="layout layout--col">
+        "full": "<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
         <span class="text--base">Second dashboard</span>
       </div>
       ",
@@ -193,7 +193,7 @@ describe("buildArtifact", () => {
             "full.liquid",
             "manifest.json",
           ],
-          "full": "<div class="layout layout--col">
+          "full": "<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
           <span class="text--base">Default entry</span>
         </div>
         ",
@@ -258,11 +258,11 @@ describe("buildArtifact", () => {
     }).toMatchInlineSnapshot(`
       {
         "artifact": {
-          "full.liquid": "<div class="layout layout--col">
+          "full.liquid": "<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
         <span class="text--base">Configured full</span>
       </div>
       ",
-          "half_horizontal.liquid": "<div class="layout layout--col">
+          "half_horizontal.liquid": "<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
         <span class="text--base">Configured wide</span>
       </div>
       ",
@@ -280,7 +280,7 @@ describe("buildArtifact", () => {
         "createdAt": "2026-08-21T00:00:00.000Z"
       }
       ",
-          "quadrant.liquid": "<div class="layout layout--col">
+          "quadrant.liquid": "<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
         <span class="text--base">Configured quadrant</span>
       </div>
       ",
@@ -372,7 +372,7 @@ describe("still build", () => {
       exitCode,
       files: Object.keys(artifact),
       fullIsFrameworkHtml: artifact["full.liquid"]?.startsWith(
-        '<div class="layout layout--col">',
+        '<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">',
       ),
       allFilesAreAscii: Object.values(artifact).every(isAscii),
       manifest: {

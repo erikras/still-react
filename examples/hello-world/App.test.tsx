@@ -23,7 +23,7 @@ describe("hello-world example", () => {
           createElement(Text, null, "Hello Still"),
         ),
       ),
-    ).toBe(`<div class="layout layout--col">
+    ).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
   <span class="text--base">Hello Still</span>
 </div>`);
   });

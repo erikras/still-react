@@ -69,13 +69,13 @@ export default () => <screen><text>{greeting}</text></screen>;`,
       opened: [[`${preview.url}?present=1`]],
       layouts: ["full", "half-vertical"],
       fullHtml: `<div class="view view--full">
-<div class="layout layout--col">
+<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
   <span class="text--base">Morning</span>
 </div>
 </div>`,
       halfHtml: `<div class="mashup mashup--1Lx1R">
 <div class="view view--half_vertical">
-<div class="layout layout--col">
+<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
   <span class="text--base">Half</span>
 </div>
 </div>
@@ -189,8 +189,8 @@ export default () => <screen><text>{greeting}</text></screen>;`,
       outputLine: output.stdout.includes("[still] Output: plugin/full.liquid (+1 mashup file)"),
     }).toEqual({
       written: {
-        full: `<div class="layout layout--col">\n  <span class="text--base">Full</span>\n</div>\n`,
-        half: `<div class="layout layout--col">\n  <span class="text--base">Half</span>\n</div>\n`,
+        full: `<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">\n  <span class="text--base">Full</span>\n</div>\n`,
+        half: `<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">\n  <span class="text--base">Half</span>\n</div>\n`,
       },
       pushes: [[join(project, "plugin")]],
       outputLine: true,

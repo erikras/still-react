@@ -13,7 +13,7 @@ describe("TRMNL Framework markup backend", () => {
       ),
     );
 
-    expect(html).toBe(`<div class="layout layout--col">
+    expect(html).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
   <span class="text--base">Hello TRMNL</span>
 </div>`);
   });
@@ -41,11 +41,11 @@ describe("TRMNL Framework markup backend", () => {
       ),
     );
 
-    expect(html).toBe(`<div class="layout layout--col">
+    expect(html).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
   <span class="text--base">Overview</span>
-  <div class="flex flex--row">
+  <div class="flex flex--row flex--stretch-y flex--content-start gap--none">
     <span class="text--base">Online</span>
-    <div class="flex flex--col">
+    <div class="flex flex--col flex--stretch-x flex--top gap--none">
       <span class="text--base">Updated</span>
     </div>
   </div>
@@ -66,7 +66,7 @@ describe("TRMNL Framework markup backend", () => {
       }),
     );
 
-    expect(html).toBe(`<div class="layout layout--col"></div>
+    expect(html).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none"></div>
 <div class="title_bar">
   <img class="image image--adaptive" src="icons/rocket&#128640;&amp;.svg">
   <span class="title">Caf&#233; &amp; &lt;Alerts&gt;</span>
@@ -81,7 +81,7 @@ describe("TRMNL Framework markup backend", () => {
     [
       "subtitle",
       "Production",
-      `<div class="layout layout--col"></div>
+      `<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none"></div>
 <div class="title_bar">
   <span class="instance">Production</span>
 </div>`,
@@ -89,7 +89,7 @@ describe("TRMNL Framework markup backend", () => {
     [
       "titleIcon",
       "icons/plugin.svg",
-      `<div class="layout layout--col"></div>
+      `<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none"></div>
 <div class="title_bar">
   <img class="image image--adaptive" src="icons/plugin.svg">
 </div>`,
@@ -127,7 +127,7 @@ describe("TRMNL Framework markup backend", () => {
       ),
     );
 
-    expect(html).toBe(`<div class="layout layout--row">
+    expect(html).toBe(`<div class="layout layout--row layout--stretch-cross layout--justify-start gap--none">
   <span class="text--base">Left</span>
   <span class="text--base">Right</span>
 </div>`);
@@ -147,7 +147,7 @@ describe("TRMNL Framework markup backend", () => {
       ),
     );
 
-    expect(html).toBe(`<div class="layout layout--col">
+    expect(html).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
   <span class="text--base">Top</span>
   <span class="text--base">Bottom</span>
 </div>`);
@@ -178,7 +178,7 @@ describe("TRMNL Framework markup backend", () => {
       ),
     );
 
-    expect(html).toBe(`<div class="layout layout--col">
+    expect(html).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
   <span class="text--base">Heading</span>
   <div class="flex flex--row flex--center-y flex--between gap--xsmall grow shrink-0">
     <span class="text--base">A</span>
@@ -244,31 +244,31 @@ describe("TRMNL Framework markup backend", () => {
       ),
     );
 
-    expect(columnLayout).toBe(`<div class="layout layout--col layout--stretch-x layout--justify-start">
+    expect(columnLayout).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
   <span class="text--base">Alignment matrix</span>
-  <div class="flex flex--row flex--top flex--left">
+  <div class="flex flex--row flex--top flex--left gap--none">
     <span class="text--base">Row start</span>
   </div>
-  <div class="flex flex--row flex--bottom flex--right">
+  <div class="flex flex--row flex--bottom flex--right gap--none">
     <span class="text--base">Row end</span>
   </div>
-  <div class="flex flex--row flex--stretch-y flex--center-x">
+  <div class="flex flex--row flex--stretch-y flex--center-x gap--none">
     <span class="text--base">Row stretch</span>
   </div>
-  <div class="flex flex--col flex--left flex--top">
+  <div class="flex flex--col flex--left flex--top gap--none">
     <span class="text--base">Column start</span>
   </div>
-  <div class="flex flex--col flex--center-x flex--center-y">
+  <div class="flex flex--col flex--center-x flex--center-y gap--none">
     <span class="text--base">Column center</span>
   </div>
-  <div class="flex flex--col flex--right flex--bottom">
+  <div class="flex flex--col flex--right flex--bottom gap--none">
     <span class="text--base">Column end</span>
   </div>
-  <div class="flex flex--col flex--stretch-x flex--around">
+  <div class="flex flex--col flex--stretch-x flex--around gap--none">
     <span class="text--base">Column stretch</span>
   </div>
 </div>`);
-    expect(rowLayout).toBe(`<div class="layout layout--row layout--stretch-y layout--justify-end">
+    expect(rowLayout).toBe(`<div class="layout layout--row layout--stretch-cross layout--justify-end gap--none">
   <span class="text--base">Left</span>
   <span class="text--base">Right</span>
 </div>`);
@@ -279,8 +279,8 @@ describe("TRMNL Framework markup backend", () => {
       start: renderToMarkup(createElement("screen", { align: "start" })),
       center: renderToMarkup(createElement("screen", { align: "center" })),
     }).toEqual({
-      start: '<div class="layout layout--col layout--align-start"></div>',
-      center: '<div class="layout layout--col layout--align-center"></div>',
+      start: '<div class="layout layout--col layout--align-start layout--justify-start gap--none"></div>',
+      center: '<div class="layout layout--col layout--align-center layout--justify-start gap--none"></div>',
     });
   });
 
@@ -302,8 +302,8 @@ describe("TRMNL Framework markup backend", () => {
       ),
     );
 
-    expect(html).toBe(`<div class="layout layout--col">
-  <div class="p--2 bg--gray-70 border--h-black border--v-black">
+    expect(html).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
+  <div class="p--2 bg--gray-70 outline">
     <span class="text--base text--gray-30">Card</span>
   </div>
 </div>`);
@@ -331,11 +331,11 @@ describe("TRMNL Framework markup backend", () => {
       ),
     );
 
-    expect(html).toBe(`<div class="layout layout--col">
-  <div class="border--h-30 border--v-30 rounded--xsmall"></div>
-  <div class="border--h-black border--v-black rounded--medium"></div>
+    expect(html).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
+  <div class="outline outline--muted rounded--xsmall"></div>
+  <div class="outline rounded--medium"></div>
   <div class="rounded--large"></div>
-  <div class="border--h-70 border--v-70 rounded--xlarge"></div>
+  <div class="rounded--xlarge"></div>
   <div class="rounded--xxlarge"></div>
   <img class="image image--contain" src="fixtures/photo.png">
 </div>`);
@@ -402,10 +402,10 @@ describe("TRMNL Framework markup backend", () => {
       createElement("screen", null, createElement("text", null, "Off")),
     );
 
-    expect(inverted).toBe(`<div class="layout layout--col inverse">
+    expect(inverted).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none inverse">
   <span class="text--base">On</span>
 </div>`);
-    expect(normal).toBe(`<div class="layout layout--col">
+    expect(normal).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
   <span class="text--base">Off</span>
 </div>`);
   });
@@ -432,10 +432,10 @@ describe("TRMNL Framework markup backend", () => {
       ),
     );
 
-    expect(column).toBe(`<div class="layout layout--col">
+    expect(column).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
   <div class="divider"></div>
 </div>`);
-    expect(row).toBe(`<div class="layout layout--row">
+    expect(row).toBe(`<div class="layout layout--row layout--stretch-cross layout--justify-start gap--none">
   <div class="divider--v"></div>
 </div>`);
   });
@@ -449,7 +449,7 @@ describe("TRMNL Framework markup backend", () => {
       ),
     );
 
-    expect(html).toBe(`<div class="layout layout--col">
+    expect(html).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
   <img class="image image--cover" src="fixtures/photo.png">
 </div>`);
   });
@@ -464,7 +464,7 @@ describe("TRMNL Framework markup backend", () => {
           { kind: "image", props: { src: "fixtures/direct.png" } },
         ],
       }),
-    ).toBe(`<div class="layout layout--col">
+    ).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
   <div></div>
   <div></div>
   <img class="image image--contain" src="fixtures/direct.png">
@@ -491,7 +491,7 @@ describe("TRMNL Framework markup backend", () => {
       ),
     );
 
-    expect(html).toBe(`<div class="layout layout--col">
+    expect(html).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
   <span class="text--base text--black">black</span>
   <div class="bg--black"></div>
   <span class="text--base text--gray-30">dark</span>
@@ -541,7 +541,7 @@ describe("TRMNL Framework markup backend", () => {
       ),
     );
 
-    expect(html).toBe(`<div class="layout layout--col gap--base">
+    expect(html).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--base">
   <span class="text--mega">Status</span>
 </div>`);
   });
@@ -566,7 +566,7 @@ describe("TRMNL Framework markup backend", () => {
     );
 
     expect(html).toBe(
-      `<div class="layout layout--col p--96 px--6 py--0 pt--8"></div>`,
+      `<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none p--96 px--6 py--0 pt--8"></div>`,
     );
   });
 
@@ -607,7 +607,7 @@ describe("TRMNL Framework markup backend", () => {
       ),
     );
 
-    expect(html).toBe(`<div class="layout layout--col p--0 px--1 py--2 pt--3 pr--4 pb--5 pl--8">
+    expect(html).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none p--0 px--1 py--2 pt--3 pr--4 pb--5 pl--8">
   <div class="p--10"></div>
 </div>`);
   });
@@ -646,13 +646,13 @@ describe("TRMNL Framework markup backend", () => {
       ),
     );
 
-    expect(html).toBe(`<div class="layout layout--col">
+    expect(html).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
   <span class="text--base">A &amp; &lt;B&gt; &quot;&#39;</span>
   <img class="image image--contain" src="fixtures/a&amp;&quot;b.png">
 </div>`);
   });
 
-  it("maps boolean and 0/1 grow, shrink, and flex onto grow/shrink-0", () => {
+  it("maps boolean and 0/1 grow, shrink, and flex onto grow, basis--0, and shrink-0", () => {
     const numeric = renderToMarkup(
       createElement(
         "screen",
@@ -689,16 +689,16 @@ describe("TRMNL Framework markup backend", () => {
       ),
     );
 
-    expect(numeric).toBe(`<div class="layout layout--col">
-  <div class="flex flex--row grow shrink-0">
+    expect(numeric).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
+  <div class="flex flex--row flex--stretch-y flex--content-start gap--none grow shrink-0">
     <span class="text--base">Numeric</span>
   </div>
 </div>`);
-    expect(flags).toBe(`<div class="layout layout--col">
-  <div class="flex flex--row grow shrink-0">
+    expect(flags).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
+  <div class="flex flex--row flex--stretch-y flex--content-start gap--none grow basis--0 shrink-0">
     <span class="text--base">Flags</span>
   </div>
-  <div class="flex flex--row">
+  <div class="flex flex--row flex--stretch-y flex--content-start gap--none">
     <span class="text--base">Off</span>
   </div>
 </div>`);
@@ -742,9 +742,9 @@ describe("TRMNL Framework markup backend", () => {
       ),
     );
 
-    expect(html).toBe(`<div class="layout layout--col">
+    expect(html).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
   <span class="text--base">Keep</span>
-  <div class="flex flex--col m--0 mx--1 my--2 mt--3 mr--4 mb--5 ml--8">
+  <div class="flex flex--col flex--stretch-x flex--top gap--none m--0 mx--1 my--2 mt--3 mr--4 mb--5 ml--8">
     <div class="m--10 mt--3"></div>
   </div>
 </div>`);
@@ -776,7 +776,7 @@ describe("TRMNL Framework markup backend", () => {
       ),
     );
 
-    expect(html).toBe(`<div class="layout layout--col">
+    expect(html).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
   <div class="rounded--none"></div>
   <div class="rounded--small"></div>
   <div class="rounded--base"></div>
@@ -807,7 +807,7 @@ describe("TRMNL Framework markup backend", () => {
       ),
     );
 
-    expect(html).toBe(`<div class="layout layout--col">
+    expect(html).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
   <span class="text--base text--bold">Bold</span>
   <span class="text--base">Regular</span>
   <span class="text--base">Book</span>

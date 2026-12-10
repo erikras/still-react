@@ -32,8 +32,21 @@ reported. Nothing is emitted that the Framework CSS would ignore.
   50 px. A value with no exact class throws, naming the nearest values that
   have one, so `padding={10}` asks for 8 or 12. Numeric text sizes throw for
   the same reason: TRMNL sizes type by name.
-- A `Box` with `gap`, `align`, or `justify` becomes a flex column; its
-  children keep full width unless `align` says otherwise.
+- Unset `align`, `justify`, and `gap` behave as in CSS flexbox: children
+  stretch across, pack at the start, and touch, instead of the Framework's
+  centered, 10 px apart defaults. Every layout and flex container states all
+  three.
+- `flex` grows from zero, like CSS `flex: 1`, so siblings split the space
+  evenly; `grow` grows from the content's own size.
+- A `Box` with `gap`, `align`, or `justify` becomes a flex column.
+- A `Screen` whose only child is a `Row` or `Column` emits one layout in that
+  direction, carrying the child's padding, gap, alignment, and paint. It
+  stays a flex child when the layout cannot carry them, such as a
+  `space-between` justify or padding on both.
+- Borders draw the Framework `outline` on all four sides, in black or, for
+  `borderColor="dark"`, gray: dotted on 1-bit screens and solid on 2- and
+  4-bit ones, always with 8 px corners. `light` and `white` borders are
+  reported.
 - Props the Framework cannot express, such as `letterSpacing` or a
   `Divider` `thickness`, leave the markup unchanged. Pass `onWarning` to hear
   about them:

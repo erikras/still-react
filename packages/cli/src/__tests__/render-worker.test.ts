@@ -54,7 +54,7 @@ describe("render worker", () => {
           "kind": "component",
           "response": {
             "durationMs": "<number>",
-            "markup": "<div class=\"layout layout--col\">
+            "markup": "<div class=\"layout layout--col layout--stretch-cross layout--justify-start gap--none\">
         <span class=\"text--base\">Function component</span>
       </div>",
             "type": "success",
@@ -67,7 +67,7 @@ describe("render worker", () => {
           "kind": "element",
           "response": {
             "durationMs": "<number>",
-            "markup": "<div class=\"layout layout--col\">
+            "markup": "<div class=\"layout layout--col layout--stretch-cross layout--justify-start gap--none\">
         <span class=\"text--base\">Element export</span>
       </div>",
             "type": "success",
@@ -80,7 +80,7 @@ describe("render worker", () => {
           "kind": "async component",
           "response": {
             "durationMs": "<number>",
-            "markup": "<div class=\"layout layout--col\">
+            "markup": "<div class=\"layout layout--col layout--stretch-cross layout--justify-start gap--none\">
         <span class=\"text--base\">ok</span>
       </div>",
             "type": "success",
@@ -93,7 +93,7 @@ describe("render worker", () => {
           "kind": "memo",
           "response": {
             "durationMs": "<number>",
-            "markup": "<div class=\"layout layout--col\">
+            "markup": "<div class=\"layout layout--col layout--stretch-cross layout--justify-start gap--none\">
         <span class=\"text--base\">Memo component</span>
       </div>",
             "type": "success",

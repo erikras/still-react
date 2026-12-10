@@ -243,21 +243,21 @@ describe("still CLI", () => {
           Object.values(outputPaths).map((path) => readFile(path, "utf8")),
         ),
       ).resolves.toEqual([
-        `<div class="layout layout--col">
+        `<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
   <span class="text--base">Full dashboard</span>
 </div>\n`,
-        `<div class="layout layout--row">
-  <div class="flex flex--col">
+        `<div class="layout layout--row layout--stretch-cross layout--justify-start gap--none">
+  <div class="flex flex--col flex--stretch-x flex--top gap--none">
     <span class="text--base">Half horizontal</span>
   </div>
 </div>\n`,
-        `<div class="layout layout--col">
-  <div class="flex flex--row">
+        `<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
+  <div class="flex flex--row flex--stretch-y flex--content-start gap--none">
     <span class="text--base">Half vertical</span>
   </div>
 </div>\n`,
-        `<div class="layout layout--row">
-  <div class="flex flex--col">
+        `<div class="layout layout--row layout--stretch-cross layout--justify-start gap--none">
+  <div class="flex flex--col flex--stretch-x flex--top gap--none">
     <span class="text--base">Quadrant</span>
   </div>
 </div>\n`,

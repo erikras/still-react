@@ -115,8 +115,8 @@ describe("illegal Framework trees", () => {
 
   it("rejects nested layout classes in emitted HTML", () => {
     expect(() =>
-      validateFrameworkMarkup(`<div class="layout layout--col">
-  <div class="layout layout--row"></div>
+      validateFrameworkMarkup(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
+  <div class="layout layout--row layout--stretch-cross layout--justify-start gap--none"></div>
 </div>`),
     ).toThrow(
       "Framework forbids nested layouts. Nested Row and Column must compile to flex inside a single layout.",
@@ -125,7 +125,7 @@ describe("illegal Framework trees", () => {
 
   it("rejects a title_bar inside a layout in emitted HTML", () => {
     expect(() =>
-      validateFrameworkMarkup(`<div class="layout layout--col">
+      validateFrameworkMarkup(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
   <div class="title_bar"></div>
 </div>`),
     ).toThrow("Framework forbids a title_bar inside a layout.");
@@ -142,7 +142,7 @@ describe("illegal Framework trees", () => {
   ])("rejects the %s platform wrapper class in emitted HTML", (className) => {
     expect(() =>
       validateFrameworkMarkup(
-        `<div class="layout layout--col"><div class="${className}"></div></div>`,
+        `<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none"><div class="${className}"></div></div>`,
       ),
     ).toThrow(
       "Framework plugin markup must not emit view, mashup, or screen wrappers; the platform provides those.",
@@ -153,8 +153,8 @@ describe("illegal Framework trees", () => {
 describe("legal Framework trees", () => {
   it("allows a title_bar sibling after the single layout", () => {
     expect(() =>
-      validateFrameworkMarkup(`<div class="layout layout--col">
-  <div class="flex flex--row"></div>
+      validateFrameworkMarkup(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
+  <div class="flex flex--row flex--stretch-y flex--content-start gap--none"></div>
 </div>
 <div class="title_bar">
   <span class="title">Legal title</span>
@@ -189,9 +189,9 @@ describe("legal Framework trees", () => {
       ),
     );
 
-    expect(html).toBe(`<div class="layout layout--row">
+    expect(html).toBe(`<div class="layout layout--row layout--stretch-cross layout--justify-start gap--none">
   <span class="text--base">Left</span>
-  <div class="flex flex--col">
+  <div class="flex flex--col flex--stretch-x flex--top gap--none">
     <span class="text--base">Top</span>
     <span class="text--base">Bottom</span>
   </div>
@@ -219,12 +219,12 @@ describe("legal Framework trees", () => {
       ),
     );
 
-    expect(html).toBe(`<div class="layout layout--col">
-  <div class="flex flex--row">
+    expect(html).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
+  <div class="flex flex--row flex--stretch-y flex--content-start gap--none">
     <span class="text--base">First left</span>
     <span class="text--base">First right</span>
   </div>
-  <div class="flex flex--row">
+  <div class="flex flex--row flex--stretch-y flex--content-start gap--none">
     <span class="text--base">Second left</span>
     <span class="text--base">Second right</span>
   </div>
@@ -244,7 +244,7 @@ describe("legal Framework trees", () => {
       ),
     );
 
-    expect(html).toBe(`<div class="layout layout--col">
+    expect(html).toBe(`<div class="layout layout--col layout--stretch-cross layout--justify-start gap--none">
   <div>
     <span class="text--base">Safe</span>
   </div>

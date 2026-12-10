@@ -118,6 +118,10 @@ export function unsupportedProps(tree: ScreenNode): MarkupWarning[] {
 
   function visit(kind: NodeKind, props: HostProps): void {
     const component = COMPONENT_NAMES[kind];
+    const bordered =
+      props.borderWidth === undefined
+        ? props.borderColor !== undefined
+        : props.borderWidth !== 0;
     for (const [prop, value] of Object.entries(props)) {
       if (value === undefined) {
         continue;
@@ -141,6 +145,28 @@ export function unsupportedProps(tree: ScreenNode): MarkupWarning[] {
           "TRMNL borders are 1 px lines.",
         );
       } else if (
+        bordered &&
+        prop === "borderColor" &&
+        (value === "light" || value === "white")
+      ) {
+        warn(
+          component,
+          `borderColor="${value}"`,
+          "TRMNL outlines are black or dark gray.",
+        );
+      } else if (
+        bordered &&
+        prop === "borderRadius" &&
+        value !== 8 &&
+        props.borderColor !== "light" &&
+        props.borderColor !== "white"
+      ) {
+        warn(
+          component,
+          typeof value === "number" ? `borderRadius={${value}}` : `borderRadius="${String(value)}"`,
+          "TRMNL outlines have 8 px corners.",
+        );
+      } else if (
         kind === "screen" &&
         prop === "justify" &&
         (value === "space-between" || value === "space-around")
@@ -148,7 +174,7 @@ export function unsupportedProps(tree: ScreenNode): MarkupWarning[] {
         warn(
           component,
           `justify="${value}"`,
-          "the Framework layout only justifies start, center, or end; put a Column with this justify inside the Screen.",
+          "the Framework layout only justifies start, center, or end; put a Column with grow and this justify inside the Screen.",
         );
       }
     }

@@ -22,7 +22,7 @@ describe("async root rendering", () => {
       children: [{ kind: "text", text: "ok" }],
     });
     expect(markup).toMatchInlineSnapshot(`
-      "<div class=\"layout layout--col\">
+      "<div class=\"layout layout--col layout--stretch-cross layout--justify-start gap--none\">
         <span class=\"text--base\">ok</span>
       </div>"
     `);
@@ -56,7 +56,7 @@ describe("nested async rendering", () => {
       ],
     });
     expect(markup).toMatchInlineSnapshot(`
-      "<div class=\"layout layout--col\">
+      "<div class=\"layout layout--col layout--stretch-cross layout--justify-start gap--none\">
         <span class=\"text--base\">nested</span>
       </div>"
     `);
@@ -96,7 +96,7 @@ describe("nested async rendering", () => {
       ],
     });
     expect(markup).toMatchInlineSnapshot(`
-      "<div class=\"layout layout--col\">
+      "<div class=\"layout layout--col layout--stretch-cross layout--justify-start gap--none\">
         <span class=\"text--base\">first</span>
         <span class=\"text--base\">second</span>
       </div>"

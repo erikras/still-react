@@ -1,8 +1,10 @@
 import type {
+  ColumnNode,
   ContainerChildNode,
   Gap,
   HostProps,
   Ink,
+  RowNode,
   ScreenNode,
   Thickness,
 } from "@still-react/core";
@@ -107,18 +109,30 @@ const MARGIN_PROPERTIES = [
   ["marginLeft", "ml"],
 ] as const;
 
+/** Props a lone top-level Row or Column hands to the layout it becomes. */
+const LAYOUT_PROPS: ReadonlySet<string> = new Set([
+  ...PADDING_PROPERTIES.map(([property]) => property),
+  "gap",
+  "align",
+  "justify",
+  "background",
+  "borderColor",
+  "borderWidth",
+  "borderRadius",
+]);
+
 export function serializeMarkup(tree: ScreenNode): string {
-  const unwrapped =
-    tree.children.length === 1 &&
-    (tree.children[0]?.kind === "row" || tree.children[0]?.kind === "column")
-      ? tree.children[0]
-      : undefined;
+  const screenProps = tree.props ?? {};
+  const unwrapped = unwrappableChild(tree);
   const direction: Direction = unwrapped?.kind === "row" ? "row" : "col";
-  const props = tree.props ?? {};
+  const props =
+    unwrapped === undefined
+      ? screenProps
+      : { ...layoutProps(unwrapped.props ?? {}), ...definedProps(screenProps) };
   const classes = [
     "layout",
     `layout--${direction}`,
-    ...layoutAlignmentClasses(props, direction),
+    ...layoutAlignmentClasses(props),
     ...gapClasses(props),
     ...paddingClasses(props, "Screen"),
     ...backgroundClasses(props, "Screen"),
@@ -145,6 +159,65 @@ export function serializeMarkup(tree: ScreenNode): string {
       : `${layoutMarkup}\n${titleBarMarkup}`;
   validateFrameworkMarkup(markup);
   return markup;
+}
+
+/**
+ * A Screen whose only child is a Row or Column emits one layout in that
+ * direction instead of a layout holding one flex child. The child's props
+ * move onto the layout, so this only happens when the layout can carry all
+ * of them without overriding the Screen's.
+ */
+function unwrappableChild(tree: ScreenNode): RowNode | ColumnNode | undefined {
+  const child = tree.children.length === 1 ? tree.children[0] : undefined;
+  if (child?.kind !== "row" && child?.kind !== "column") {
+    return undefined;
+  }
+  const screenProps = tree.props ?? {};
+  const carried = Object.entries(child.props ?? {}).every(([prop, value]) => {
+    if (value === undefined || fillsLayout(prop, value)) {
+      return true;
+    }
+    if (!LAYOUT_PROPS.has(prop)) {
+      return false;
+    }
+    // The layout only justifies start, center, or end.
+    if (prop === "justify" && (value === "space-between" || value === "space-around")) {
+      return false;
+    }
+    return screenProps[prop] === undefined || screenProps[prop] === value;
+  });
+  return carried ? child : undefined;
+}
+
+/** Props that ask a lone child to fill the screen, which the layout already does. */
+function fillsLayout(prop: string, value: unknown): boolean {
+  switch (prop) {
+    case "width":
+    case "height":
+      return value === "100%";
+    case "minWidth":
+    case "minHeight":
+      return value === 0;
+    case "grow":
+    case "flex":
+      return value === true || value === 1;
+    case "shrink":
+      return true;
+    default:
+      return false;
+  }
+}
+
+function layoutProps(props: HostProps): HostProps {
+  return Object.fromEntries(
+    Object.entries(props).filter(([prop]) => LAYOUT_PROPS.has(prop)),
+  );
+}
+
+function definedProps(props: HostProps): HostProps {
+  return Object.fromEntries(
+    Object.entries(props).filter(([, value]) => value !== undefined),
+  );
 }
 
 function serializeTitleBar(props: HostProps): string | undefined {
@@ -214,18 +287,14 @@ function serializeChild(
       const props = node.props ?? {};
       // A Box stacks its children in normal flow; gap and alignment need a
       // flex container, so a Box that asks for them becomes a flex column.
-      // Framework columns center their children, so keep normal flow's
-      // full-width children unless align says otherwise.
       const flexBox =
         props.gap !== undefined ||
         props.align !== undefined ||
         props.justify !== undefined;
-      const boxAlignment =
-        props.align === undefined
-          ? flexAlignmentClasses({ ...props, align: "stretch" }, "col")
-          : flexAlignmentClasses(props, "col");
       const classes = [
-        ...(flexBox ? ["flex", "flex--col", ...boxAlignment, ...gapClasses(props)] : []),
+        ...(flexBox
+          ? ["flex", "flex--col", ...flexAlignmentClasses(props, "col"), ...gapClasses(props)]
+          : []),
         ...paddingClasses(props, "Box"),
         ...marginClasses(props, "Box"),
         ...backgroundClasses(props, "Box"),
@@ -324,28 +393,33 @@ function serializeImage(props: HostProps, indent: number): string {
   return `${spaces(indent)}<img class="${classes.join(" ")}" src="${escapeHtml(src)}">`;
 }
 
-function layoutAlignmentClasses(
-  props: HostProps,
-  direction: Direction,
-): string[] {
+/**
+ * Unset align, justify, and gap behave as in CSS flexbox: children stretch
+ * across, pack at the start, and touch. The Framework's own defaults center
+ * children both ways and space them 10 px apart, so every container states
+ * all three.
+ */
+function layoutAlignmentClasses(props: HostProps): string[] {
   const classes: string[] = [];
-  switch (props.align) {
+  switch (props.align ?? "stretch") {
     case "start":
     case "center":
     case "end":
       classes.push(`layout--align-${props.align}`);
       break;
     case "stretch":
-      classes.push(
-        direction === "row" ? "layout--stretch-y" : "layout--stretch-x",
-      );
+      // Sets only align-self, so children keep their grow and shrink.
+      classes.push("layout--stretch-cross");
       break;
   }
   switch (props.justify) {
-    case "start":
     case "center":
     case "end":
       classes.push(`layout--justify-${props.justify}`);
+      break;
+    default:
+      // space-between and space-around are reported as unsupported.
+      classes.push("layout--justify-start");
       break;
   }
   return classes;
@@ -355,32 +429,40 @@ function flexAlignmentClasses(
   props: HostProps,
   direction: Direction,
 ): string[] {
+  const row = direction === "row";
+  const align = props.align ?? "stretch";
   const classes: string[] = [];
-  switch (props.align) {
+  switch (align) {
     case "start":
-      classes.push(direction === "row" ? "flex--top" : "flex--left");
+      classes.push(row ? "flex--top" : "flex--left");
       break;
     case "center":
-      classes.push(direction === "row" ? "flex--center-y" : "flex--center-x");
+      classes.push(row ? "flex--center-y" : "flex--center-x");
       break;
     case "end":
-      classes.push(direction === "row" ? "flex--bottom" : "flex--right");
+      classes.push(row ? "flex--bottom" : "flex--right");
       break;
     case "stretch":
-      classes.push(
-        direction === "row" ? "flex--stretch-y" : "flex--stretch-x",
-      );
+      classes.push(row ? "flex--stretch-y" : "flex--stretch-x");
       break;
   }
-  switch (props.justify) {
+  // flex--stretch-y also centers a row's children along it and wins over
+  // flex--left and flex--right. The content-start and content-end classes
+  // come after it in the Framework CSS and pack a one-line row the same way.
+  const stretchedRow = row && align === "stretch";
+  switch (props.justify ?? "start") {
     case "start":
-      classes.push(direction === "row" ? "flex--left" : "flex--top");
+      classes.push(
+        row ? (stretchedRow ? "flex--content-start" : "flex--left") : "flex--top",
+      );
       break;
     case "center":
-      classes.push(direction === "row" ? "flex--center-x" : "flex--center-y");
+      classes.push(row ? "flex--center-x" : "flex--center-y");
       break;
     case "end":
-      classes.push(direction === "row" ? "flex--right" : "flex--bottom");
+      classes.push(
+        row ? (stretchedRow ? "flex--content-end" : "flex--right") : "flex--bottom",
+      );
       break;
     case "space-between":
       classes.push("flex--between");
@@ -394,8 +476,14 @@ function flexAlignmentClasses(
 
 function flexItemClasses(props: HostProps): string[] {
   const classes: string[] = [];
-  if (flexFlag(props, "grow") === true || flexFlag(props, "flex") === true) {
+  const flex = flexFlag(props, "flex") === true;
+  if (flexFlag(props, "grow") === true || flex) {
     classes.push("grow");
+  }
+  // flex grows from zero like CSS flex: 1, so siblings split the space
+  // evenly; grow starts from the content's own size.
+  if (flex) {
+    classes.push("basis--0");
   }
   if (flexFlag(props, "shrink") === false) {
     classes.push("shrink-0");
@@ -419,7 +507,7 @@ function flexFlag(props: HostProps, name: "grow" | "flex" | "shrink"): boolean |
 
 function gapClasses(props: HostProps): string[] {
   if (props.gap === undefined) {
-    return [];
+    return ["gap--none"];
   }
   const gap = props.gap;
   if (isNamedGap(gap)) {
@@ -656,6 +744,12 @@ function backgroundClasses(props: HostProps, owner: string): string[] {
     : [inkClass(props.background, "bg", `${owner} background`)];
 }
 
+/**
+ * The Framework's only four-sided border is outline, with 8 px corners:
+ * dotted on 1-bit screens and solid on 2- and 4-bit ones. Its border--h and
+ * border--v classes draw just the bottom and left edges. A rounded class
+ * beside it no longer sets the corners, but still clips the content.
+ */
 function borderClasses(props: HostProps, owner: string): string[] {
   const borderWidth =
     props.borderWidth === undefined
@@ -670,8 +764,15 @@ function borderClasses(props: HostProps, owner: string): string[] {
     return [];
   }
 
-  const token = inkToken(props.borderColor ?? "black", `${owner} borderColor`);
-  return [`border--h-${token}`, `border--v-${token}`];
+  switch (inkToken(props.borderColor ?? "black", `${owner} borderColor`)) {
+    case INK_TOKENS.black:
+      return ["outline"];
+    case INK_TOKENS.dark:
+      return ["outline", "outline--muted"];
+    default:
+      // Outlines come in black and gray; the warning pass reports the rest.
+      return [];
+  }
 }
 
 function borderRadiusClasses(props: HostProps, owner: string): string[] {

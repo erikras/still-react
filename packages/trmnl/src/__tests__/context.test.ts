@@ -24,7 +24,7 @@ describe("renderToMarkup context", () => {
 
     expect(markup).toContain("40%");
     expect(markup).toMatchInlineSnapshot(`
-      "<div class=\"layout layout--col\">
+      "<div class=\"layout layout--col layout--stretch-cross layout--justify-start gap--none\">
         <span class=\"text--base\">40%</span>
       </div>"
     `);

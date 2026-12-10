@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Changed
+
+- Layouts render as written on TRMNL. When `align`, `justify`, or `gap` is unset, children now stretch across, pack at the start, and touch, as in CSS flexbox. Previously the Framework's defaults centered them both ways and spaced them 10 px apart. Dashboards that relied on that centering need `align="center"` or `justify="center"`.
+- `flex` now compiles to `grow basis--0`, so siblings with `flex` split the space evenly like CSS `flex: 1`. `grow` still starts from the content's own size.
+- Borders draw the Framework `outline` on all four sides (dotted on 1-bit screens, solid on 2- and 4-bit ones, 8 px corners). Previously `border--h` and `border--v` drew only the bottom and left edges. `borderColor="dark"` draws the muted outline; `light` and `white` borders, and corners other than 8 px on an outline, are reported as warnings.
+
+### Fixed
+
+- A lone top-level `Row` or `Column` lost its own props (padding, gap, alignment, paint) when it became the Screen's layout. They now move onto the layout, and the child stays a flex container when the layout cannot carry them.
+- A `Row` with `align="stretch"` and `justify="start"` or `"end"` was centered, because the Framework's `flex--stretch-y` overrides `flex--left` and `flex--right`. A `Column` with `align` set to `start`, `center`, or `end` and no `justify` was centered vertically for the same reason.
+
 ## [0.2.0] - 2026-12-10
 
 ### Added

@@ -73,7 +73,7 @@ describe("buildArtifact", () => {
       ",
           "manifest.json": "{
         "schemaVersion": 1,
-        "frameworkVersion": "0.1.0",
+        "frameworkVersion": "0.2.0",
         "commitSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "layouts": {
           "full": "full.liquid",
@@ -95,7 +95,7 @@ describe("buildArtifact", () => {
           "assets": [],
           "commitSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "createdAt": "2026-08-21T10:11:12.345Z",
-          "frameworkVersion": "0.1.0",
+          "frameworkVersion": "0.2.0",
           "layouts": {
             "full": "full.liquid",
             "half-horizontal": "half_horizontal.liquid",
@@ -149,7 +149,7 @@ describe("buildArtifact", () => {
           "assets": [],
           "commitSha": null,
           "createdAt": "2026-08-21T10:12:13.456Z",
-          "frameworkVersion": "0.1.0",
+          "frameworkVersion": "0.2.0",
           "layouts": {
             "full": "full.liquid",
             "half-horizontal": "half_horizontal.liquid",
@@ -202,7 +202,7 @@ describe("buildArtifact", () => {
             "commitSha": null,
             "createdAt": "<dynamic>",
             "createdAtIsIsoUtc": true,
-            "frameworkVersion": "0.1.0",
+            "frameworkVersion": "0.2.0",
             "layouts": {
               "full": "full.liquid",
             },
@@ -268,7 +268,7 @@ describe("buildArtifact", () => {
       ",
           "manifest.json": "{
         "schemaVersion": 1,
-        "frameworkVersion": "0.1.0",
+        "frameworkVersion": "0.2.0",
         "commitSha": null,
         "layouts": {
           "full": "full.liquid",
@@ -289,7 +289,7 @@ describe("buildArtifact", () => {
           "assets": [],
           "commitSha": null,
           "createdAt": "2026-08-21T00:00:00.000Z",
-          "frameworkVersion": "0.1.0",
+          "frameworkVersion": "0.2.0",
           "layouts": {
             "full": "full.liquid",
             "half-horizontal": "half_horizontal.liquid",
@@ -404,7 +404,7 @@ describe("still build", () => {
           "assets": [],
           "commitSha": null,
           "createdAtIsIsoUtc": true,
-          "frameworkVersion": "0.1.0",
+          "frameworkVersion": "0.2.0",
           "layouts": {
             "full": "full.liquid",
             "half-horizontal": "half_horizontal.liquid",

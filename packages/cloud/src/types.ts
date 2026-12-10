@@ -193,7 +193,11 @@ export type CloudFetch = typeof globalThis.fetch;
 
 export type CloudValue = {
   calendars?: readonly CalendarSource[];
+  /** Events the host already resolved; useCalendar prefers them to calendars. */
+  calendarEvents?: readonly CalendarEvent[] | null;
   github?: GitHubSource | null;
+  /** Pull requests the host already resolved; usePullRequests prefers them to github. */
+  githubPullRequests?: readonly PullRequest[] | null;
   githubNotifications?: readonly GitHubNotification[] | null;
   linear?: readonly LinearIssue[] | null;
   linearByFilter?: Readonly<Record<string, readonly LinearIssue[]>>;

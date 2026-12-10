@@ -25,8 +25,8 @@ export {
   useLunchMoney,
 } from "./hooks.js";
 export { fetchWeather, MISSING_WEATHER, weatherCondition } from "./weather.js";
-export { fetchCalendars } from "./calendar.js";
-export { fetchGitHubNotifications, fetchPullRequests } from "./github.js";
+export { fetchCalendars, fetchLiveCalendarEvents } from "./calendar.js";
+export { fetchGitHubNotifications, fetchLivePullRequests, fetchPullRequests } from "./github.js";
 export {
   DEFAULT_LINEAR_ISSUE_FILTER,
   fetchLinear,

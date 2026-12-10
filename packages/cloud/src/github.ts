@@ -135,6 +135,37 @@ function pullRequestState(
   }
 }
 
+export async function fetchLivePullRequests(
+  pullRequests: readonly PullRequest[] | null | undefined,
+  _cloud: CloudValue | null = null,
+): Promise<readonly PullRequest[]> {
+  return mapLiveArray(pullRequests, toLivePullRequest);
+}
+
+function toLivePullRequest(value: unknown): PullRequest | null {
+  if (typeof value !== "object" || value === null) {
+    return null;
+  }
+  const item = value as Partial<PullRequest>;
+  if (typeof item.number !== "number" || !Number.isInteger(item.number) || item.number <= 0) {
+    return null;
+  }
+  const title = liveText(item.title, "Untitled pull request");
+  const repository = liveText(item.repository);
+  const state =
+    item.state === "draft" ||
+    item.state === "review" ||
+    item.state === "changes" ||
+    item.state === "approved" ||
+    item.state === "ready"
+      ? item.state
+      : "ready";
+  if (!title || !repository) {
+    return null;
+  }
+  return { number: item.number, title, repository, state };
+}
+
 export async function fetchGitHubNotifications(
   notifications: readonly GitHubNotification[] | null | undefined,
   _cloud: CloudValue | null = null,

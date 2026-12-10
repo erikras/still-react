@@ -1,7 +1,7 @@
 import { useCloudValue } from "./provider.js";
-import { fetchCalendars } from "./calendar.js";
+import { fetchCalendars, fetchLiveCalendarEvents } from "./calendar.js";
 import { fetchEnphase } from "./enphase.js";
-import { fetchGitHubNotifications, fetchPullRequests } from "./github.js";
+import { fetchGitHubNotifications, fetchLivePullRequests, fetchPullRequests } from "./github.js";
 import { fetchGmail } from "./gmail.js";
 import { fetchHomeAssistant } from "./home-assistant.js";
 import { fetchJira } from "./jira.js";
@@ -63,6 +63,13 @@ export async function useWeather(location: WeatherLocation): Promise<Weather> {
 
 export async function useCalendar(): Promise<readonly CalendarEvent[]> {
   const cloud = useCloudValue();
+  if (cloud.calendarEvents != null) {
+    try {
+      return await fetchLiveCalendarEvents(cloud.calendarEvents, cloud);
+    } catch {
+      return [];
+    }
+  }
   const calendars = cloud.calendars ?? [];
   if (calendars.length === 0) {
     return [];
@@ -76,6 +83,13 @@ export async function useCalendar(): Promise<readonly CalendarEvent[]> {
 
 export async function usePullRequests(): Promise<readonly PullRequest[]> {
   const cloud = useCloudValue();
+  if (cloud.githubPullRequests != null) {
+    try {
+      return await fetchLivePullRequests(cloud.githubPullRequests, cloud);
+    } catch {
+      return [];
+    }
+  }
   if (!cloud.github) {
     return [];
   }

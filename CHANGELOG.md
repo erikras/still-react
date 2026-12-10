@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 - `still dev` opens a live browser preview: the entry and its mashup layouts render through `renderToMarkup` inside TRMNL's screen, mashup, and view markup with TRMNL's `plugins.css` and `plugins.js` at 800x480, and each save swaps the screen in place over server-sent events. The preview has a layout, bit-depth, e-ink approximation, scale, and presentation toolbar; shows render errors as an overlay over the last good screen; and reports save-to-repaint time. TRMNL's Framework files are cached in `~/.cache/still/trmnl-framework` so later runs work offline. New flags: `--port`, `--host`, `--no-open`, `--present`, `--framework-dir`, `--offline`, `--refresh-framework`, and `--no-serve`.
 - `pnpm demo` starts the preview for the starter dashboard.
+- `@still-react/cloud`: `CloudValue` takes host-resolved `calendarEvents` and `githubPullRequests`, which `useCalendar` and `usePullRequests` prefer to fetching with tokens. This matches the copy Still Cloud vendors, so a host can hand a desk data without handing it credentials.
 
 - New `@still-react/cloud` workspace package with `CloudProvider`, `useWeather`, `useCalendar`, and `usePullRequests`. Queries (Open-Meteo, Google Calendar, GitHub pull requests) live in the package; the Worker passes tokens as the Provider value.
 - Wave-1 `@still-react/cloud` hooks: `useGitHubNotifications`, `useLinear`, `useTodoist`, and `useRss`. Optional `CloudValue` fields `githubNotifications`, `linear`, `todoist`, and `rss` hold Worker-injected live arrays.

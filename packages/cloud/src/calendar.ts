@@ -1,3 +1,4 @@
+import { liveText, mapLiveArray } from "./live.js";
 import { REQUEST_TIMEOUT_MS, cloudFetch } from "./request.js";
 import { asciiSanitize } from "./sanitize.js";
 import type { CalendarEvent, CalendarSource, CloudValue } from "./types.js";
@@ -252,4 +253,28 @@ function datePart(
     throw new Error("Calendar timezone conversion failed");
   }
   return result;
+}
+
+export async function fetchLiveCalendarEvents(
+  events: readonly CalendarEvent[] | null | undefined,
+  _cloud: CloudValue | null = null,
+): Promise<readonly CalendarEvent[]> {
+  return mapLiveArray(events, toLiveCalendarEvent);
+}
+
+function toLiveCalendarEvent(value: unknown): CalendarEvent | null {
+  if (typeof value !== "object" || value === null) {
+    return null;
+  }
+  const item = value as Partial<CalendarEvent>;
+  const time = liveText(item.time);
+  const title = liveText(item.title, "Untitled event");
+  if (!time || !title) {
+    return null;
+  }
+  return {
+    time,
+    title,
+    detail: liveText(item.detail) ?? "",
+  };
 }

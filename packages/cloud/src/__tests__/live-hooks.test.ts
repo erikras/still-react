@@ -8,6 +8,7 @@ import {
 } from "../linear.js";
 import {
   useCalendar,
+  usePullRequests,
   useGitHubNotifications,
   useGmail,
   useLinear,
@@ -502,3 +503,75 @@ describe("useStocks", () => {
     );
   });
 });
+
+describe("host-resolved calendar events and pull requests", () => {
+  const unreachable = async (): Promise<Response> => {
+    throw new Error("a host-resolved hook must not fetch");
+  };
+
+  it("prefers resolved events and pull requests over sources, and cleans them", async () => {
+    async function Child() {
+      const eventsPromise = useCalendar();
+      const pullsPromise = usePullRequests();
+      const events = await eventsPromise;
+      const pulls = await pullsPromise;
+      return createElement(
+        "text",
+        null,
+        JSON.stringify({ events, pulls }),
+      );
+    }
+    const tree = await renderHookText(
+      {
+        calendars: [{ accessToken: "t", calendarId: "primary", timezone: "UTC" }],
+        github: { token: "t", search: "is:pr" },
+        fetch: unreachable,
+        calendarEvents: [
+          { time: "09:30", title: "Standup", detail: "" },
+          { time: "", title: "No time", detail: "" },
+          { time: "11:00", title: "", detail: "Room 2" } as never,
+        ],
+        githubPullRequests: [
+          { number: 7, title: "Ship it", repository: "still", state: "approved" },
+          { number: 0, title: "Bad number", repository: "still", state: "ready" },
+          { number: 8, title: "Odd state", repository: "still", state: "merged" } as never,
+        ],
+      },
+      Child,
+    );
+    expect(tree).toEqual({
+      kind: "screen",
+      children: [
+        {
+          kind: "text",
+          text: JSON.stringify({
+            events: [
+              { time: "09:30", title: "Standup", detail: "" },
+              { time: "11:00", title: "Untitled event", detail: "Room 2" },
+            ],
+            pulls: [
+              { number: 7, title: "Ship it", repository: "still", state: "approved" },
+              { number: 8, title: "Odd state", repository: "still", state: "ready" },
+            ],
+          }),
+        },
+      ],
+    });
+  });
+
+  it("falls back to fetching when the host resolved nothing", async () => {
+    async function Child() {
+      const eventsPromise = useCalendar();
+      const pullsPromise = usePullRequests();
+      const events = await eventsPromise;
+      const pulls = await pullsPromise;
+      return createElement("text", null, `${events.length} ${pulls.length}`);
+    }
+    const tree = await renderHookText(
+      { calendarEvents: null, githubPullRequests: undefined, fetch: unreachable },
+      Child,
+    );
+    expect(tree).toEqual({ kind: "screen", children: [{ kind: "text", text: "0 0" }] });
+  });
+});
+

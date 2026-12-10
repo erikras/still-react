@@ -123,12 +123,12 @@ The four starter entries generate full, half-horizontal, half-vertical, and quad
 1. Emit one layout root: `layout layout--row` or `layout layout--col`.
 2. Unwrap one top-level `Row`/`Column`; nested rows and columns become flex containers.
 3. `Screen invert={true}` emits `inverse` and flips supported ink classes during serialization.
-4. Named props map to Framework tokens; numeric hatches remain exact pixels.
+4. Named props map to Framework tokens; numeric hatches remain exact pixels. A hatch compiles to the Framework class of exactly that size (Framework 3.4 has no bracket classes for padding, margin, or text size; padding and margin use its 4 px scale) and fails with the nearest valid values when no such class exists.
 5. `grow`/`flex` true emit `grow`; `shrink` false emits `shrink-0`.
 6. `Image` is a pass-through `<img>` with contain/cover classes; never load or transform it.
 7. Output remains ASCII-safe for Liquid.
 8. Optional title, subtitle, and title icon emit one sibling `title_bar` after the layout.
-9. Unknown props must not leak platform wrapper or arbitrary class names.
+9. Unknown props must not leak platform wrapper or arbitrary class names, and every emitted class must exist in the Framework CSS. Props the Framework cannot express are reported through `renderToMarkup`'s `onWarning`, never dropped silently.
 
 The compiler rejects a missing or non-root `Screen`, nested `Screen` nodes, nested layouts, a title bar inside the layout, illegal host children, and emitted platform wrappers.
 

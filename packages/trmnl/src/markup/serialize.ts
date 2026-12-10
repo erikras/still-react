@@ -42,6 +42,35 @@ const NAMED_GAP_SIZE_TOKENS = {
   xxlarge: "10",
 } as const satisfies Record<Exclude<Gap, number>, string>;
 
+/**
+ * Framework utilities are fixed scales, not arbitrary values (Framework 3.4).
+ * Padding and margin are p--N = N * 4 px for these steps, with no bracket
+ * classes such as p--[24px]. Sizes and insets use the same scale plus half
+ * steps below 4. Sizes also have exact bracket classes from 0 to 128 px.
+ */
+const SCALE_STEP_PX = 4;
+const SPACING_SCALE_STEPS: readonly number[] = [
+  0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 20, 24, 28, 32, 36, 40,
+  44, 48, 52, 56, 60, 64, 72, 80, 96,
+];
+const SIZE_SCALE_STEPS: readonly number[] = [
+  0.5, 1.5, 2.5, 3.5, ...SPACING_SCALE_STEPS,
+].sort((left, right) => left - right);
+const SIZE_BRACKET_MAX_PX = 128;
+const GAP_BRACKET_MAX_PX = 50;
+const ROUNDED_BRACKET_MAX_PX = 50;
+
+const SIZE_PROPERTIES = [
+  ["width", "w--"],
+  ["height", "h--"],
+  ["minWidth", "w--min-"],
+  ["maxWidth", "w--max-"],
+  ["minHeight", "h--min-"],
+  ["maxHeight", "h--max-"],
+] as const;
+
+const INSET_PROPERTIES = ["top", "right", "bottom", "left"] as const;
+
 const NAMED_ROUNDED_TOKENS = [
   "none",
   "xsmall",
@@ -93,6 +122,8 @@ export function serializeMarkup(tree: ScreenNode): string {
     ...gapClasses(props),
     ...paddingClasses(props, "Screen"),
     ...backgroundClasses(props, "Screen"),
+    ...borderClasses(props, "Screen"),
+    ...borderRadiusClasses(props, "Screen"),
   ];
 
   if (screenInvert(props)) {
@@ -164,6 +195,12 @@ function serializeChild(
         ...gapClasses(props),
         ...flexItemClasses(props),
         ...marginClasses(props, owner),
+        ...paddingClasses(props, owner),
+        ...sizeClasses(props, owner),
+        ...positionClasses(props, owner),
+        ...backgroundClasses(props, owner),
+        ...borderClasses(props, owner),
+        ...borderRadiusClasses(props, owner),
       ];
       return serializeContainer(
         "div",
@@ -175,12 +212,26 @@ function serializeChild(
     }
     case "box": {
       const props = node.props ?? {};
+      // A Box stacks its children in normal flow; gap and alignment need a
+      // flex container, so a Box that asks for them becomes a flex column.
+      // Framework columns center their children, so keep normal flow's
+      // full-width children unless align says otherwise.
+      const flexBox =
+        props.gap !== undefined ||
+        props.align !== undefined ||
+        props.justify !== undefined;
+      const boxAlignment =
+        props.align === undefined
+          ? flexAlignmentClasses({ ...props, align: "stretch" }, "col")
+          : flexAlignmentClasses(props, "col");
       const classes = [
+        ...(flexBox ? ["flex", "flex--col", ...boxAlignment, ...gapClasses(props)] : []),
         ...paddingClasses(props, "Box"),
         ...marginClasses(props, "Box"),
         ...backgroundClasses(props, "Box"),
-        ...borderClasses(props),
-        ...borderRadiusClasses(props),
+        ...borderClasses(props, "Box"),
+        ...borderRadiusClasses(props, "Box"),
+        ...itemClasses(props, "Box"),
       ];
       return serializeContainer("div", classes, node.children, "col", indent);
     }
@@ -188,11 +239,25 @@ function serializeChild(
       return [serializeText(node.text, node.props ?? {}, indent)];
     case "image":
       return [serializeImage(node.props ?? {}, indent)];
-    case "divider":
-      return [
-        `${spaces(indent)}<div class="${parentDirection === "row" ? "divider--v" : "divider"}"></div>`,
+    case "divider": {
+      const props = node.props ?? {};
+      const classes = [
+        parentDirection === "row" ? "divider--v" : "divider",
+        ...leafClasses(props, "Divider"),
       ];
+      return [`${spaces(indent)}<div class="${classes.join(" ")}"></div>`];
+    }
   }
+}
+
+/** Spacing, flex-item, size, position, and self-alignment for nodes without children. */
+function leafClasses(props: HostProps, owner: string): string[] {
+  return [
+    ...paddingClasses(props, owner),
+    ...marginClasses(props, owner),
+    ...selfAlignmentClasses(props),
+    ...itemClasses(props, owner),
+  ];
 }
 
 function serializeContainer(
@@ -232,11 +297,14 @@ function serializeText(text: string, props: HostProps, indent: number): string {
   if (weightClass !== undefined) {
     classes.push(weightClass);
   }
-  if (props.maxLines !== undefined) {
-    positiveIntegerProp(props.maxLines, "Text maxLines");
-  }
+  classes.push(...leafClasses(props, "Text"));
+  // TRMNL's runtime clamps any element with data-clamp to that many lines.
+  const clamp =
+    props.maxLines === undefined
+      ? ""
+      : ` data-clamp="${positiveIntegerProp(props.maxLines, "Text maxLines")}"`;
 
-  return `${spaces(indent)}<span class="${classes.join(" ")}">${escapeHtml(text)}</span>`;
+  return `${spaces(indent)}<span class="${classes.join(" ")}"${clamp}>${escapeHtml(text)}</span>`;
 }
 
 function serializeImage(props: HostProps, indent: number): string {
@@ -252,7 +320,8 @@ function serializeImage(props: HostProps, indent: number): string {
     throw new Error("Image fit must be one of contain, cover.");
   }
   const fit = props.fit === "cover" ? "cover" : "contain";
-  return `${spaces(indent)}<img class="image image--${fit}" src="${escapeHtml(src)}">`;
+  const classes = ["image", `image--${fit}`, ...leafClasses(props, "Image")];
+  return `${spaces(indent)}<img class="${classes.join(" ")}" src="${escapeHtml(src)}">`;
 }
 
 function layoutAlignmentClasses(
@@ -361,7 +430,7 @@ function gapClasses(props: HostProps): string[] {
     Number.isFinite(gap) &&
     Number.isInteger(gap) &&
     gap >= 0 &&
-    gap <= 50
+    gap <= GAP_BRACKET_MAX_PX
   ) {
     return [`gap--[${gap}px]`];
   }
@@ -392,12 +461,146 @@ function spacingClasses(
       return [`${prefix}--${NAMED_GAP_SIZE_TOKENS[value]}`];
     }
     if (isNonNegativeInteger(value)) {
-      return [`${prefix}--[${value}px]`];
+      return [
+        scaleClass(
+          `${prefix}--`,
+          value,
+          SPACING_SCALE_STEPS,
+          `${owner} ${property}`,
+          'padding and margin come in 4 px steps. Use VALUES, or a named gap such as "small".',
+        ),
+      ];
     }
     throw new Error(
       `${owner} ${property} must be a named Framework gap or a finite non-negative integer pixel number.`,
     );
   });
+}
+
+/**
+ * An exact Framework class for a pixel value on a 4 px scale, or an error
+ * naming the nearest values that have one. Never snaps.
+ */
+function scaleClass(
+  prefix: string,
+  value: number,
+  steps: readonly number[],
+  owner: string,
+  advice: string,
+): string {
+  const step = value / SCALE_STEP_PX;
+  if (steps.includes(step)) {
+    return `${prefix}${step}`;
+  }
+  throw offScaleError(
+    owner,
+    value,
+    steps.map((candidate) => candidate * SCALE_STEP_PX),
+    advice,
+  );
+}
+
+function offScaleError(
+  owner: string,
+  value: number,
+  allowedPx: readonly number[],
+  advice: string,
+): Error {
+  const lower = allowedPx.filter((px) => px < value).at(-1);
+  const upper = allowedPx.find((px) => px > value);
+  const values = [lower, upper]
+    .filter((px): px is number => px !== undefined)
+    .join(" or ");
+  return new Error(
+    `${owner} ${value} has no TRMNL Framework class; ${advice.replace("VALUES", values)}`,
+  );
+}
+
+function sizeClasses(props: HostProps, owner: string): string[] {
+  return SIZE_PROPERTIES.flatMap(([property, prefix]) => {
+    const value = props[property];
+    if (value === undefined) {
+      return [];
+    }
+    if (value === "100%") {
+      return [`${prefix}full`];
+    }
+    if (typeof value === "string" && /^\d+(\.\d+)?%$/u.test(value)) {
+      // No Framework class means "percent of the parent" except 100%; the
+      // warning pass reports it.
+      return [];
+    }
+    if (!isNonNegativeInteger(value)) {
+      throw new Error(
+        `${owner} ${property} must be a finite non-negative integer pixel number or a percentage.`,
+      );
+    }
+    if (value <= SIZE_BRACKET_MAX_PX) {
+      return [`${prefix}[${value}px]`];
+    }
+    return [
+      scaleClass(
+        prefix,
+        value,
+        SIZE_SCALE_STEPS,
+        `${owner} ${property}`,
+        `sizes are exact up to ${SIZE_BRACKET_MAX_PX} px and on a scale above that. Use VALUES, or "100%".`,
+      ),
+    ];
+  });
+}
+
+function positionClasses(props: HostProps, owner: string): string[] {
+  const classes: string[] = [];
+  if (props.position !== undefined) {
+    if (props.position !== "relative" && props.position !== "absolute") {
+      throw new Error(`${owner} position must be one of relative, absolute.`);
+    }
+    classes.push(props.position);
+  }
+  for (const property of INSET_PROPERTIES) {
+    const value = props[property];
+    if (value === undefined) {
+      continue;
+    }
+    if (!isNonNegativeInteger(value)) {
+      throw new Error(
+        `${owner} ${property} must be a finite non-negative integer pixel number.`,
+      );
+    }
+    classes.push(
+      scaleClass(
+        `${property}--`,
+        value,
+        SIZE_SCALE_STEPS,
+        `${owner} ${property}`,
+        "offsets come in 2 px steps up to 14 px, then 4 px steps. Use VALUES.",
+      ),
+    );
+  }
+  return classes;
+}
+
+/** align on a node without children positions the node itself. */
+function selfAlignmentClasses(props: HostProps): string[] {
+  switch (props.align) {
+    case "start":
+    case "center":
+    case "end":
+    case "stretch":
+      return [`self--${props.align}`];
+    default:
+      return [];
+  }
+}
+
+/** The classes every child node accepts, after its own. */
+function itemClasses(props: HostProps, owner: string): string[] {
+  return [
+    ...flexItemClasses(props),
+    ...sizeClasses(props, owner),
+    ...positionClasses(props, owner),
+  ];
 }
 
 function isNamedGap(value: unknown): value is Exclude<Gap, number> {
@@ -453,7 +656,7 @@ function backgroundClasses(props: HostProps, owner: string): string[] {
     : [inkClass(props.background, "bg", `${owner} background`)];
 }
 
-function borderClasses(props: HostProps): string[] {
+function borderClasses(props: HostProps, owner: string): string[] {
   const borderWidth =
     props.borderWidth === undefined
       ? props.borderColor === undefined
@@ -461,17 +664,17 @@ function borderClasses(props: HostProps): string[] {
         : 1
       : props.borderWidth;
   if (borderWidth !== 0 && !isThickness(borderWidth)) {
-    throw new Error("Box borderWidth must be one of 0, 1, 2, 4.");
+    throw new Error(`${owner} borderWidth must be one of 0, 1, 2, 4.`);
   }
   if (borderWidth === 0) {
     return [];
   }
 
-  const token = inkToken(props.borderColor ?? "black", "Box borderColor");
+  const token = inkToken(props.borderColor ?? "black", `${owner} borderColor`);
   return [`border--h-${token}`, `border--v-${token}`];
 }
 
-function borderRadiusClasses(props: HostProps): string[] {
+function borderRadiusClasses(props: HostProps, owner: string): string[] {
   if (props.borderRadius === undefined) {
     return [];
   }
@@ -480,10 +683,15 @@ function borderRadiusClasses(props: HostProps): string[] {
     return [`rounded--${value}`];
   }
   if (isNonNegativeInteger(value)) {
+    if (value > ROUNDED_BRACKET_MAX_PX) {
+      throw new Error(
+        `${owner} borderRadius ${value} has no TRMNL Framework class; pixel radii go up to ${ROUNDED_BRACKET_MAX_PX}. Use ${ROUNDED_BRACKET_MAX_PX} or "full".`,
+      );
+    }
     return [`rounded--[${value}px]`];
   }
   throw new Error(
-    "Box borderRadius must be one of none, xsmall, small, base, medium, large, xlarge, xxlarge, full, or a finite non-negative integer pixel number.",
+    `${owner} borderRadius must be one of none, xsmall, small, base, medium, large, xlarge, xxlarge, full, or a finite non-negative integer pixel number.`,
   );
 }
 
@@ -495,7 +703,9 @@ function textSizeClass(value: unknown): string {
     return `text--${value}`;
   }
   if (isNonNegativeInteger(value)) {
-    return `text--[${value}px]`;
+    throw new Error(
+      `Text size ${value} has no TRMNL Framework class; TRMNL sets type in named sizes tuned to its fonts. Use one of ${TEXT_SIZE_TOKENS.join(", ")}.`,
+    );
   }
   throw new Error(
     "Text size must be one of small, base, large, xlarge, xxlarge, xxxlarge, mega, giga, tera, peta, or a finite non-negative integer pixel number.",

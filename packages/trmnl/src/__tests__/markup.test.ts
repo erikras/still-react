@@ -303,7 +303,7 @@ describe("TRMNL Framework markup backend", () => {
     );
 
     expect(html).toBe(`<div class="layout layout--col">
-  <div class="p--[8px] bg--gray-70 border--h-black border--v-black">
+  <div class="p--2 bg--gray-70 border--h-black border--v-black">
     <span class="text--base text--gray-30">Card</span>
   </div>
 </div>`);
@@ -511,13 +511,13 @@ describe("TRMNL Framework markup backend", () => {
           align: "end",
           justify: "center",
           gap: 12,
-          paddingX: 10,
+          paddingX: 12,
           background: "dark",
         },
         createElement(
           "text",
           {
-            size: 20,
+            size: "large",
             weight: 600,
             textAlign: "right",
             color: "white",
@@ -527,8 +527,8 @@ describe("TRMNL Framework markup backend", () => {
       ),
     );
 
-    expect(html).toBe(`<div class="layout layout--col layout--align-end layout--justify-center gap--[12px] px--[10px] bg--gray-30">
-  <span class="text--[20px] text--right text--white text--bold">Status</span>
+    expect(html).toBe(`<div class="layout layout--col layout--align-end layout--justify-center gap--[12px] px--3 bg--gray-30">
+  <span class="text--large text--right text--white text--bold">Status</span>
 </div>`);
   });
 
@@ -555,34 +555,39 @@ describe("TRMNL Framework markup backend", () => {
     },
   );
 
-  it("emits exact pixel padding instead of snapping to Size tokens", () => {
+  it("maps exact pixel padding onto the Framework's 4 px spacing scale", () => {
     const html = renderToMarkup(
       createElement("screen", {
-        padding: 250,
-        paddingX: 22,
+        padding: 384,
+        paddingX: 24,
         paddingY: 0,
         paddingTop: 32,
       }),
     );
 
     expect(html).toBe(
-      `<div class="layout layout--col p--[250px] px--[22px] py--[0px] pt--[32px]"></div>`,
+      `<div class="layout layout--col p--96 px--6 py--0 pt--8"></div>`,
     );
   });
 
-  it("emits exact pixel text size instead of snapping to named sizes", () => {
-    const html = renderToMarkup(
-      createElement(
-        "screen",
-        null,
-        createElement("text", { size: 54 }, "Hero"),
-      ),
-    );
+  it.each([
+    [{ padding: 10 }, 'Screen padding 10 has no TRMNL Framework class; padding and margin come in 4 px steps. Use 8 or 12, or a named gap such as "small".'],
+    [{ paddingX: 52 }, 'Screen paddingX 52 has no TRMNL Framework class; padding and margin come in 4 px steps. Use 48 or 56, or a named gap such as "small".'],
+    [{ padding: 400 }, 'Screen padding 400 has no TRMNL Framework class; padding and margin come in 4 px steps. Use 384, or a named gap such as "small".'],
+  ])("rejects padding off the Framework scale instead of snapping %#", (props, message) => {
+    expect(() =>
+      renderToMarkup(createElement("screen", props as Record<string, number>)),
+    ).toThrow(message);
+  });
 
-    expect(html).toBe(`<div class="layout layout--col">
-  <span class="text--[54px]">Hero</span>
-</div>`);
-    expect(html).not.toContain("text--xxxlarge");
+  it("rejects numeric text sizes, which have no Framework class", () => {
+    expect(() =>
+      renderToMarkup(
+        createElement("screen", null, createElement("text", { size: 54 }, "Hero")),
+      ),
+    ).toThrow(
+      "Text size 54 has no TRMNL Framework class; TRMNL sets type in named sizes tuned to its fonts. Use one of small, base, large, xlarge, xxlarge, xxxlarge, mega, giga, tera, peta.",
+    );
   });
 
   it("maps named padding values onto documented Size tokens", () => {
@@ -740,7 +745,7 @@ describe("TRMNL Framework markup backend", () => {
     expect(html).toBe(`<div class="layout layout--col">
   <span class="text--base">Keep</span>
   <div class="flex flex--col m--0 mx--1 my--2 mt--3 mr--4 mb--5 ml--8">
-    <div class="m--10 mt--[12px]"></div>
+    <div class="m--10 mt--3"></div>
   </div>
 </div>`);
   });

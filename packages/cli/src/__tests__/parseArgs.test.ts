@@ -15,7 +15,7 @@ describe("parseCliArgs", () => {
     }).toMatchInlineSnapshot(`
       {
         "defaultHelp": {
-          "message": "still 0.2.0
+          "message": "still 0.3.0
 
       Build React applications for still displays. TRMNL is the first target.
 
@@ -37,7 +37,7 @@ describe("parseCliArgs", () => {
           "type": "message",
         },
         "longHelp": {
-          "message": "still 0.2.0
+          "message": "still 0.3.0
 
       Build React applications for still displays. TRMNL is the first target.
 
@@ -59,11 +59,11 @@ describe("parseCliArgs", () => {
           "type": "message",
         },
         "longVersion": {
-          "message": "0.2.0",
+          "message": "0.3.0",
           "type": "message",
         },
         "shortHelp": {
-          "message": "still 0.2.0
+          "message": "still 0.3.0
 
       Build React applications for still displays. TRMNL is the first target.
 
@@ -85,7 +85,7 @@ describe("parseCliArgs", () => {
           "type": "message",
         },
         "shortVersion": {
-          "message": "0.2.0",
+          "message": "0.3.0",
           "type": "message",
         },
       }

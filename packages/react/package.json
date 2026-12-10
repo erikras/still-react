@@ -1,6 +1,6 @@
 {
   "name": "@still-react/react",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": false,
   "description": "Screen, Box, Row, Column, Text, Image, and Divider primitives",
   "license": "MIT",

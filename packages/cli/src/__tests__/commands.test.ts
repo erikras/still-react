@@ -554,6 +554,7 @@ describe("runCommand", () => {
     const [options] = mocks.startDevPreview.mock.calls[0] as [Record<string, unknown>];
     expect({
       layouts: options.layouts,
+      projectRoot: options.projectRoot,
       outputPath: options.outputPath,
       markupPush: options.markupPush,
       port: options.port,
@@ -571,6 +572,7 @@ describe("runCommand", () => {
         "half-vertical": "/repo/docs/HalfVertical.tsx",
         quadrant: "/repo/docs/layouts/Quadrant.tsx",
       },
+      projectRoot: "/repo",
       outputPath: undefined,
       markupPush: undefined,
       port: 4567,
@@ -663,6 +665,7 @@ describe("runCommand", () => {
     const [options] = mocks.startDevPreview.mock.calls[0] as [Record<string, unknown>];
     expect({
       layouts: options.layouts,
+      projectRoot: options.projectRoot,
       stderr: output.stderr,
       withoutEntry: (withoutEntry as Error).message,
     }).toEqual({
@@ -672,6 +675,7 @@ describe("runCommand", () => {
         "half-vertical": "/repo/src/HalfVertical.tsx",
         quadrant: "/repo/src/Quadrant.tsx",
       },
+      projectRoot: undefined,
       stderr:
         "[still] Could not import Still config: /repo/still.config.ts.\n[still] Using the layouts next to the entry instead.\n",
       withoutEntry: "Could not import Still config: /repo/still.config.ts.",

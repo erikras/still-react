@@ -34,6 +34,12 @@ export interface DevPreviewOptions {
   cwd: string;
   /** Resolved entry per layout; full must exist, others are optional. */
   layouts: Record<StillLayoutName, string>;
+  /**
+   * The project directory (where still.config lives). It is watched and its
+   * modules re-imported on each save, so edits outside the entries' own
+   * folder still reload. Defaults to the folder holding the entries.
+   */
+  projectRoot?: string;
   /** When set, also write plugin Liquid here (and let markupPush upload it). */
   outputPath?: string;
   markupPush?: TrmnlMarkupPush;
@@ -89,7 +95,10 @@ export async function startDevPreview(
       hint: "Pass the path to a .tsx, .ts, .jsx, or .js module, or set entry in still.config.ts.",
     });
   }
-  const root = commonDirectory(entries.map((entry) => dirname(entry.entryPath)));
+  const root = commonDirectory([
+    ...entries.map((entry) => dirname(entry.entryPath)),
+    ...(options.projectRoot === undefined ? [] : [options.projectRoot]),
+  ]);
   const latest = new Map<StillLayoutName, LayoutPayload>();
   const pendingPaints = new Map<string, PendingPaint>();
   let server: PreviewServer | undefined;

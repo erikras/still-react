@@ -4,7 +4,7 @@ import { basename, extname, join, relative, resolve } from "node:path";
 import { CliError } from "./errors.js";
 
 const SOURCE_EXTENSIONS = new Set([".js", ".jsx", ".ts", ".tsx"]);
-const IGNORED_DIRECTORIES = new Set([".git", "dist", "node_modules"]);
+const IGNORED_DIRECTORIES = new Set([".git", "coverage", "dist", "node_modules"]);
 const DEFAULT_DEBOUNCE_MS = 75;
 const DIRECTORY_POLL_INTERVAL_MS = 250;
 type WatchListener = (

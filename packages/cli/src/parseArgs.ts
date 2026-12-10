@@ -418,7 +418,8 @@ Options:
   -h, --help              Show this help
 
 The entry defaults to the still.config entry; mashup layouts come from the
-config or sit next to the entry. Files in the entry's directory are watched.
+config or sit next to the entry. The project (the directory holding
+still.config, or the entry's directory without one) is watched.
 The TRMNL Framework is downloaded once to ~/.cache/still/trmnl-framework
 (override with STILL_CACHE_DIR); copy that directory to vendor it.`;
 }

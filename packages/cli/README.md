@@ -37,7 +37,9 @@ swaps the screen in place: no reload, no white flash. Ruby, Docker, and
 
 The entry defaults to `entry` in `still.config.ts`. The mashup layouts come
 from the config's `layouts`, or sit next to the entry as `HalfHorizontal.tsx`,
-`HalfVertical.tsx`, and `Quadrant.tsx`. The entry's directory is watched.
+`HalfVertical.tsx`, and `Quadrant.tsx`. The project is watched, and its own
+modules re-imported on each save: the directory holding `still.config.ts`, or
+the entry's directory when there is no config.
 
 | Option | Effect |
 | --- | --- |

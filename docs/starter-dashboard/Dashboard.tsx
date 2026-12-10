@@ -71,7 +71,7 @@ function AgendaPanel({ items }: { items: readonly PanelItem[] }) {
         </Text>
       </Row>
       <Divider color="light" />
-      <Column grow={1} gap="small">
+      <Column grow={1} gap="small" align="stretch">
         {items.map((item) => (
           <Row key={`${item.label}-${item.detail}`} align="center" gap="small">
             <Text width={64} size="base" weight={700}>
@@ -94,7 +94,7 @@ function NotesPanel({ items }: { items: readonly PanelItem[] }) {
         NOTES
       </Text>
       <Divider color="dark" />
-      <Column grow={1} gap="small">
+      <Column grow={1} gap="small" align="stretch">
         {items.map((item) => (
           <Row key={`${item.label}-${item.detail}`} align="center" gap="small">
             <Text width={72} size="small" weight={700} letterSpacing={1} color="dark">

@@ -236,6 +236,37 @@ export default () => <screen><text>{greeting}</text></screen>;`,
     });
   }, 30_000);
 
+  it("reloads when a project file outside the entries' folder changes", async () => {
+    const project = await temporaryProject({});
+    await mkdir(join(project, "src"));
+    await mkdir(join(project, "preview"));
+    await writeFile(join(project, "src", "Widget.tsx"), `export const label = "before";`);
+    await writeFile(
+      join(project, "preview", "Dashboard.tsx"),
+      `import { label } from "../src/Widget.js";
+export default () => <screen><text>{label}</text></screen>;`,
+    );
+    const { preview } = await start(project, {
+      layouts: {
+        full: join(project, "preview", "Dashboard.tsx"),
+        "half-horizontal": join(project, "preview", "HalfHorizontal.tsx"),
+        "half-vertical": join(project, "preview", "HalfVertical.tsx"),
+        quadrant: join(project, "preview", "Quadrant.tsx"),
+      },
+      projectRoot: project,
+    });
+    const events = await listen(preview, "full");
+    const first = (await events.next("hello")).data as { layouts: Record<string, LayoutPayload> };
+
+    await writeFile(join(project, "src", "Widget.tsx"), `export const label = "after";`);
+    const update = (await events.next("layout")).data as LayoutPayload;
+
+    expect({
+      first: first.layouts.full?.html?.includes(">before<"),
+      update: update.html?.includes(">after<"),
+    }).toEqual({ first: true, update: true });
+  }, 30_000);
+
   it("refuses to start without a Full entry", async () => {
     const project = await temporaryProject({});
     const error = await start(project).catch((caught: unknown) => caught);

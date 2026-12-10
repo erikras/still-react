@@ -126,8 +126,10 @@ async function runDevPreview(
   process.once("SIGINT", stop);
 
   try {
-    const layouts = await resolveDevLayouts(options.entryPath, cwd, (message) =>
-      io.stderr.write(`${message}\n`),
+    const { layouts, projectRoot } = await resolveDevProject(
+      options.entryPath,
+      cwd,
+      (message) => io.stderr.write(`${message}\n`),
     );
     // Uploading needs plugin files on disk, so previews without --output never upload.
     if (options.outputPath !== undefined) {
@@ -144,6 +146,7 @@ async function runDevPreview(
     preview = await startDevPreview({
       cwd,
       layouts,
+      ...(projectRoot === undefined ? {} : { projectRoot }),
       ...(options.outputPath === undefined ? {} : { outputPath: options.outputPath }),
       ...(markupPush === undefined ? {} : { markupPush }),
       port: options.port ?? DEFAULT_PREVIEW_PORT,
@@ -172,12 +175,13 @@ async function runDevPreview(
 /**
  * Layout entries for the preview: still.config's layouts when the entry is
  * the configured one (or omitted), otherwise siblings named by convention.
+ * The project root is the config's directory, when there is a config.
  */
-export async function resolveDevLayouts(
+export async function resolveDevProject(
   entryPath: string | undefined,
   cwd: string,
   warn: (message: string) => void = () => undefined,
-): Promise<Record<StillLayoutName, string>> {
+): Promise<{ layouts: Record<StillLayoutName, string>; projectRoot?: string }> {
   const siblings = (entry: string): Record<StillLayoutName, string> =>
     mapLayouts(parseStillConfig({ entry: resolve(cwd, entry) }).layouts, (path) =>
       resolve(cwd, path),
@@ -191,13 +195,15 @@ export async function resolveDevLayouts(
       throw error;
     }
     warn(`${formatError(error)}\n[still] Using the layouts next to the entry instead.`);
-    return siblings(entryPath);
+    return { layouts: siblings(entryPath) };
   }
+  const projectRoot =
+    config.configFile === undefined ? {} : { projectRoot: dirname(config.configFile) };
   const configured = mapLayouts(config.layouts, (path) => resolve(cwd, path));
   if (entryPath === undefined || resolve(entryPath) === configured.full) {
-    return configured;
+    return { layouts: configured, ...projectRoot };
   }
-  return siblings(entryPath);
+  return { layouts: siblings(entryPath), ...projectRoot };
 }
 
 function mapLayouts(

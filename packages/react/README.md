@@ -1,7 +1,9 @@
 # @still-react/react
 
 React is Still's frontend, providing `Screen`, `Box`, `Row`, `Column`, `Text`,
-`Image`, and `Divider` host components.
+`Image`, and `Divider` host components, and charts: `LineChart`, `AreaChart`,
+`ColumnChart`, `BarChart`, `PieChart`, `ScatterChart`, `BubbleChart`,
+`GaugeChart`, `RadarChart`, `WaterfallChart`, `Chart`, and `ChartSwatch`.
 
 ```bash
 pnpm add react @still-react/react

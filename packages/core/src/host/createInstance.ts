@@ -8,7 +8,7 @@ import type {
 export function createInstance(type: string, props: unknown): HostInstance {
   if (!isHostType(type)) {
     throw new Error(
-      `Unsupported host primitive <${type}>. Supported primitives are <Screen>, <Box>, <Row>, <Column>, <Text>, <Image>, and <Divider>.`,
+      `Unsupported host primitive <${type}>. Supported primitives are <Screen>, <Box>, <Row>, <Column>, <Text>, <Image>, <Divider>, <Chart>, and <ChartSwatch>.`,
     );
   }
 
@@ -34,7 +34,9 @@ function isHostType(type: string): type is HostType {
     type === "column" ||
     type === "text" ||
     type === "image" ||
-    type === "divider"
+    type === "divider" ||
+    type === "chart" ||
+    type === "swatch"
   );
 }
 

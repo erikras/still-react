@@ -66,6 +66,27 @@ const EXPRESSED: Record<NodeKind, ReadonlySet<string>> = {
   text: new Set([...LEAF, "size", "weight", "textAlign", "color", "maxLines"]),
   image: new Set([...LEAF, "src", "fit"]),
   divider: new Set(LEAF),
+  chart: new Set([
+    ...LEAF,
+    "type",
+    "series",
+    "data",
+    "categories",
+    "curve",
+    "stacked",
+    "labels",
+    "legend",
+    "xAxis",
+    "yAxis",
+    "value",
+    "min",
+    "max",
+    "label",
+    "donut",
+    "timeZone",
+    "format",
+  ]),
+  swatch: new Set([...LEAF, "series", "of", "rounded"]),
 };
 
 const COMPONENT_NAMES: Record<NodeKind, string> = {
@@ -76,6 +97,8 @@ const COMPONENT_NAMES: Record<NodeKind, string> = {
   text: "Text",
   image: "Image",
   divider: "Divider",
+  chart: "Chart",
+  swatch: "ChartSwatch",
 };
 
 const REASONS: Record<string, string> = {

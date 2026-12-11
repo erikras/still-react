@@ -1,6 +1,10 @@
 import type {
   BoxInstance,
   BoxNode,
+  ChartInstance,
+  ChartNode,
+  SwatchInstance,
+  SwatchNode,
   ColumnInstance,
   ColumnNode,
   ContainerChildNode,
@@ -86,6 +90,10 @@ function serializeContainerChildren(
         return serializeImage(child);
       case "divider":
         return serializeDivider(child);
+      case "chart":
+        return serializeChart(child);
+      case "swatch":
+        return serializeSwatch(child);
       case "screen":
       case "raw-text":
         throw invalidChild(parent, child);
@@ -99,6 +107,22 @@ function serializeImage(image: ImageInstance): ImageNode {
   }
 
   return withProps({ kind: "image" }, image.props);
+}
+
+function serializeChart(chart: ChartInstance): ChartNode {
+  if (chart.children.length > 0) {
+    throw invalidChild("<Chart>", chart.children[0] as HostChild);
+  }
+
+  return withProps({ kind: "chart" }, chart.props);
+}
+
+function serializeSwatch(swatch: SwatchInstance): SwatchNode {
+  if (swatch.children.length > 0) {
+    throw invalidChild("<ChartSwatch>", swatch.children[0] as HostChild);
+  }
+
+  return withProps({ kind: "swatch" }, swatch.props);
 }
 
 function serializeText(text: TextInstance): TextNode {
@@ -142,6 +166,10 @@ function invalidChild(parent: string, child: HostChild): Error {
     requirement = "A <Divider> cannot contain children.";
   } else if (parent === "<Image>") {
     requirement = "An <Image> cannot contain children.";
+  } else if (parent === "<Chart>") {
+    requirement = "A <Chart> takes its data as props, not children.";
+  } else if (parent === "<ChartSwatch>") {
+    requirement = "A <ChartSwatch> cannot contain children.";
   } else {
     requirement = "<Text> may only contain text values.";
   }
@@ -155,5 +183,8 @@ function describeChild(child: HostChild): string {
 }
 
 function capitalize(value: HostInstance["kind"]): string {
+  if (value === "swatch") {
+    return "ChartSwatch";
+  }
   return `${value[0]?.toUpperCase()}${value.slice(1)}`;
 }

@@ -1,5 +1,11 @@
 export type {
   BorderRadius,
+  ChartAxis,
+  ChartPoint,
+  ChartPointOptions,
+  ChartSeries,
+  ChartType,
+  ChartX,
   FlexFlag,
   FontWeight,
   Gap,
@@ -8,6 +14,23 @@ export type {
   Thickness,
 } from "@still-react/core";
 export { Box, type BoxProps } from "./Box.js";
+export {
+  AreaChart,
+  BarChart,
+  BubbleChart,
+  Chart,
+  ChartSwatch,
+  ColumnChart,
+  GaugeChart,
+  LineChart,
+  PieChart,
+  RadarChart,
+  ScatterChart,
+  WaterfallChart,
+  type ChartProps,
+  type ChartSwatchProps,
+  type TypedChartProps,
+} from "./Chart.js";
 export { Column, type ColumnProps } from "./Column.js";
 export { Divider, type DividerProps } from "./Divider.js";
 export { Image, type ImageProps } from "./Image.js";

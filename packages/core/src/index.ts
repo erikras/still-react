@@ -4,6 +4,7 @@ export type { Thickness } from "./thickness.js";
 export { renderToTree } from "./render.js";
 export type {
   BoxNode,
+  ChartNode,
   ColumnNode,
   ContainerChildNode,
   ContainerNode,
@@ -13,8 +14,19 @@ export type {
   ImageNode,
   RowNode,
   ScreenNode,
+  SwatchNode,
   TextNode,
 } from "./host/types.js";
+export type {
+  ChartAxis,
+  ChartPoint,
+  ChartPointOptions,
+  ChartProps,
+  ChartSeries,
+  ChartSwatchProps,
+  ChartType,
+  ChartX,
+} from "./chart/types.js";
 export type { ImageFit, ImageProps } from "./image/types.js";
 export type {
   BorderRadius,

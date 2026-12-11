@@ -88,7 +88,7 @@ describe("host instances", () => {
 
   it("rejects unsupported host primitives", () => {
     expect(() => createInstance("meter", {})).toThrowErrorMatchingInlineSnapshot(
-      `[Error: Unsupported host primitive <meter>. Supported primitives are <Screen>, <Box>, <Row>, <Column>, <Text>, <Image>, and <Divider>.]`,
+      `[Error: Unsupported host primitive <meter>. Supported primitives are <Screen>, <Box>, <Row>, <Column>, <Text>, <Image>, <Divider>, <Chart>, and <ChartSwatch>.]`,
     );
   });
 });

@@ -5,7 +5,9 @@ export type HostType =
   | "column"
   | "text"
   | "image"
-  | "divider";
+  | "divider"
+  | "chart"
+  | "swatch";
 
 export type HostProps = Record<string, unknown>;
 
@@ -15,7 +17,7 @@ export type RootContainer = {
 };
 
 type ChildBearingInstance<
-  Kind extends Exclude<HostType, "text" | "image">
+  Kind extends Exclude<HostType, "text" | "image" | "chart" | "swatch">
 > = {
   kind: Kind;
   props: HostProps;
@@ -40,6 +42,18 @@ export type ImageInstance = {
   children: HostChild[];
 };
 
+export type ChartInstance = {
+  kind: "chart";
+  props: HostProps;
+  children: HostChild[];
+};
+
+export type SwatchInstance = {
+  kind: "swatch";
+  props: HostProps;
+  children: HostChild[];
+};
+
 export type RawTextInstance = {
   kind: "raw-text";
   text: string;
@@ -52,7 +66,9 @@ export type HostInstance =
   | ColumnInstance
   | TextInstance
   | ImageInstance
-  | DividerInstance;
+  | DividerInstance
+  | ChartInstance
+  | SwatchInstance;
 export type HostChild = HostInstance | RawTextInstance;
 
 type SerializedProps = {
@@ -92,6 +108,14 @@ export type DividerNode = SerializedProps & {
   kind: "divider";
 };
 
+export type ChartNode = SerializedProps & {
+  kind: "chart";
+};
+
+export type SwatchNode = SerializedProps & {
+  kind: "swatch";
+};
+
 export type ContainerNode = ScreenNode | BoxNode | RowNode | ColumnNode;
 export type ContainerChildNode =
   | BoxNode
@@ -99,5 +123,13 @@ export type ContainerChildNode =
   | ColumnNode
   | TextNode
   | ImageNode
-  | DividerNode;
-export type HostNode = ContainerNode | TextNode | ImageNode | DividerNode;
+  | DividerNode
+  | ChartNode
+  | SwatchNode;
+export type HostNode =
+  | ContainerNode
+  | TextNode
+  | ImageNode
+  | DividerNode
+  | ChartNode
+  | SwatchNode;

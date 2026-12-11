@@ -8,6 +8,7 @@ import type {
   ScreenNode,
   Thickness,
 } from "@still-react/core";
+import { chartMarkup, Paints, swatchMarkup } from "./chart/index.js";
 import { validateFrameworkMarkup } from "./validate.js";
 
 type Direction = "row" | "col";
@@ -121,7 +122,19 @@ const LAYOUT_PROPS: ReadonlySet<string> = new Set([
   "borderRadius",
 ]);
 
+/** The chart series paints the markup being serialized uses. */
+let paints: Paints | undefined;
+
 export function serializeMarkup(tree: ScreenNode): string {
+  paints = new Paints();
+  try {
+    return serializeScreen(tree, paints);
+  } finally {
+    paints = undefined;
+  }
+}
+
+function serializeScreen(tree: ScreenNode, seriesPaints: Paints): string {
   const screenProps = tree.props ?? {};
   const unwrapped = unwrappableChild(tree);
   const direction: Direction = unwrapped?.kind === "row" ? "row" : "col";
@@ -153,10 +166,11 @@ export function serializeMarkup(tree: ScreenNode): string {
     0,
   ).join("\n");
   const titleBarMarkup = serializeTitleBar(props);
-  const markup =
-    titleBarMarkup === undefined
-      ? layoutMarkup
-      : `${layoutMarkup}\n${titleBarMarkup}`;
+  const markup = [
+    layoutMarkup,
+    ...(titleBarMarkup === undefined ? [] : [titleBarMarkup]),
+    ...(seriesPaints.size === 0 ? [] : [seriesPaints.style()]),
+  ].join("\n");
   validateFrameworkMarkup(markup);
   return markup;
 }
@@ -308,6 +322,10 @@ function serializeChild(
       return [serializeText(node.text, node.props ?? {}, indent)];
     case "image":
       return [serializeImage(node.props ?? {}, indent)];
+    case "chart":
+      return [serializeChart(node.props ?? {}, parentDirection, indent)];
+    case "swatch":
+      return [serializeSwatch(node.props ?? {}, indent)];
     case "divider": {
       const props = node.props ?? {};
       const classes = [
@@ -374,6 +392,38 @@ function serializeText(text: string, props: HostProps, indent: number): string {
       : ` data-clamp="${positiveIntegerProp(props.maxLines, "Text maxLines")}"`;
 
   return `${spaces(indent)}<span class="${classes.join(" ")}"${clamp}>${escapeHtml(text)}</span>`;
+}
+
+/**
+ * A chart Still draws itself (see chart/index.ts). Its pixel width and height
+ * size it with inline styles, so they may be any number. Without a height the
+ * chart fills the space it is given, so it grows by default.
+ */
+function serializeChart(props: HostProps, parentDirection: Direction, indent: number): string {
+  if (paints === undefined) {
+    throw new Error("A Chart can only be serialized inside serializeMarkup.");
+  }
+  const { width, height, ...layout } = props;
+  const sized = props.flex !== undefined || props.grow !== undefined;
+  const fill =
+    height === undefined && !sized
+      ? { flex: true, minHeight: 0, minWidth: 0 }
+      : parentDirection === "row" && !sized && width === undefined
+        ? { flex: true, minWidth: 0 }
+        : {};
+  const percent = (value: unknown, name: "width" | "height") => (value === "100%" ? { [name]: "100%" } : {});
+  const classes = leafClasses({ ...fill, ...layout, ...percent(width, "width"), ...percent(height, "height") }, "Chart");
+  return chartMarkup(props, classes, spaces(indent), paints);
+}
+
+/** A legend swatch, 56 × 6 px with round ends unless sized otherwise, as in TRMNL's chart examples. */
+function serializeSwatch(props: HostProps, indent: number): string {
+  if (paints === undefined) {
+    throw new Error("A ChartSwatch can only be serialized inside serializeMarkup.");
+  }
+  const { series: _series, of: _of, rounded: _rounded, ...layout } = props;
+  const classes = leafClasses({ width: 56, height: 6, ...layout }, "ChartSwatch");
+  return swatchMarkup(props, classes, spaces(indent), paints);
 }
 
 function serializeImage(props: HostProps, indent: number): string {

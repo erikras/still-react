@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Changed
+
+- Every component renders once, in a single pass like a server render: `useState` keeps its initial value, `useMemo` computes once, and effects never run. Previously only async components and a sync root rendered this way, and nested sync components ran in the reconciler.
+
+### Fixed
+
+- An async component read the default context when the Provider above it came from a component rather than a bare `Context.Provider`: `CloudProvider` inside a sync wrapper, nested under a host, or returned from an async root. It now reads the Provider's value.
+- An async component inside a nested sync component, such as a sync `Page` under `CloudProvider`, failed with React's "async/await is not yet supported in Client Components". It is now awaited like any other.
+
 ## [0.3.0] - 2026-12-10
 
 ### Changed

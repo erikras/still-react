@@ -1,12 +1,16 @@
 import {
   cloneElement,
+  createElement,
+  Fragment,
   isValidElement,
   type ReactElement,
   type ReactNode,
 } from "react";
 import type { ScreenNode } from "./host/types.js";
 import {
+  isConsumerElement,
   isProviderElement,
+  renderConsumer,
   runWithContextStack,
   snapshotContextStack,
   withContextDispatcher,
@@ -14,15 +18,19 @@ import {
 } from "./prewalkContext.js";
 import { renderWithReconciler } from "./reconciler/renderer.js";
 
-type AsyncFunctionComponent = (props: unknown) => Promise<ReactNode>;
-type AsyncElement = ReactElement<unknown, AsyncFunctionComponent>;
-type ElementWithChildren = ReactElement<{ children?: ReactNode }>;
+type Props = Record<string, unknown>;
 type MaybePromise<T> = T | Promise<T>;
+
+const REACT_MEMO_TYPE = Symbol.for("react.memo");
+const REACT_FORWARD_REF_TYPE = Symbol.for("react.forward_ref");
+
+/** Elements the reconciler renders itself: hosts, Fragments, Providers, classes. */
+const NOT_A_COMPONENT = Symbol("not a component");
 
 export function renderToTree(
   element: ReactElement,
 ): ScreenNode | Promise<ScreenNode> {
-  const resolved = resolveRoot(element);
+  const resolved = resolveAsyncElements(element);
 
   return isPromise(resolved)
     ? resolved.then((node) => renderWithReconciler(asElement(node)))
@@ -36,17 +44,11 @@ function asElement(node: ReactNode): ReactElement {
   return node;
 }
 
-function resolveRoot(element: ReactElement): MaybePromise<ReactNode> {
-  if (!isAsyncElement(element as ElementWithChildren) && typeof element.type === "function") {
-    return resolveAsyncElements(
-      withContextDispatcher(() =>
-        (element.type as (props: unknown) => ReactNode)(element.props),
-      ),
-    );
-  }
-  return resolveAsyncElements(element);
-}
-
+/**
+ * Renders every function component, sync or async, in place, so the
+ * reconciler only sees hosts. Rendering sync components too is what lets an
+ * async child below them see the Providers they render.
+ */
 function resolveAsyncElements(node: ReactNode): MaybePromise<ReactNode> {
   if (Array.isArray(node)) {
     return resolveAsyncChildren(node);
@@ -56,35 +58,77 @@ function resolveAsyncElements(node: ReactNode): MaybePromise<ReactNode> {
     return node;
   }
 
-  if (isAsyncElement(node)) {
-    const stack = snapshotContextStack();
-    return withContextDispatcher(() => node.type(node.props)).then((resolved) =>
-      runWithContextStack(stack, () => resolveAsyncElements(resolved)),
-    );
-  }
-
   if (isProviderElement(node)) {
     return withProviderFrame(node, () => resolveElementChildren(node));
   }
 
-  return resolveElementChildren(node);
+  const rendered = isConsumerElement(node)
+    ? renderConsumer(node)
+    : renderComponent(node.type, node.props as Props);
+
+  if (rendered === NOT_A_COMPONENT) {
+    return resolveElementChildren(node);
+  }
+
+  const resolved = isThenable(rendered)
+    ? resolveLater(rendered)
+    : resolveAsyncElements(rendered);
+  return node.key === null
+    ? resolved
+    : then(resolved, (output) => createElement(Fragment, { key: node.key }, output));
+}
+
+function renderComponent(
+  type: unknown,
+  props: Props,
+): ReactNode | PromiseLike<ReactNode> | typeof NOT_A_COMPONENT {
+  if (typeof type === "function") {
+    if ((type as { prototype?: { isReactComponent?: unknown } }).prototype?.isReactComponent) {
+      return NOT_A_COMPONENT;
+    }
+    return withContextDispatcher(() =>
+      (type as (props: Props) => ReactNode | PromiseLike<ReactNode>)(props),
+    );
+  }
+
+  if (typeof type === "object" && type !== null) {
+    const exotic = type as {
+      $$typeof?: symbol;
+      type?: unknown;
+      render?: (props: Props, ref: null) => ReactNode;
+    };
+    if (exotic.$$typeof === REACT_MEMO_TYPE) {
+      return renderComponent(exotic.type, props);
+    }
+    if (exotic.$$typeof === REACT_FORWARD_REF_TYPE && exotic.render !== undefined) {
+      const render = exotic.render;
+      return withContextDispatcher(() => render(props, null));
+    }
+  }
+
+  return NOT_A_COMPONENT;
+}
+
+function resolveLater(rendered: PromiseLike<ReactNode>): Promise<ReactNode> {
+  const stack = snapshotContextStack();
+  return Promise.resolve(rendered).then((output) =>
+    runWithContextStack(stack, () => resolveAsyncElements(output)),
+  );
 }
 
 function resolveElementChildren(
   node: ReactElement<{ children?: ReactNode }>,
 ): MaybePromise<ReactNode> {
   const children = node.props.children;
-  const resolvedChildren = resolveAsyncElements(children);
 
-  if (isPromise(resolvedChildren)) {
-    return resolvedChildren.then((result) =>
-      Array.isArray(result)
-        ? cloneElement(node, undefined, ...result)
-        : cloneElement(node, undefined, result),
-    );
-  }
-
-  return node;
+  return then(resolveAsyncElements(children), (resolved) => {
+    if (resolved === children) {
+      return node;
+    }
+    return Array.isArray(resolved)
+      ? cloneElement(node, undefined, ...resolved)
+      : cloneElement(node, undefined, resolved);
+  });
 }
 
 function resolveAsyncChildren(children: ReactNode[]): MaybePromise<ReactNode[]> {
@@ -94,15 +138,20 @@ function resolveAsyncChildren(children: ReactNode[]): MaybePromise<ReactNode[]> 
     return Promise.all(resolved);
   }
 
-  return children;
+  return resolved.every((child, index) => child === children[index])
+    ? children
+    : (resolved as ReactNode[]);
 }
 
-function isAsyncElement(
-  element: ElementWithChildren,
-): element is ElementWithChildren & AsyncElement {
+function then<T, U>(value: MaybePromise<T>, next: (value: T) => U): MaybePromise<U> {
+  return isPromise(value) ? value.then(next) : next(value);
+}
+
+function isThenable(value: unknown): value is PromiseLike<ReactNode> {
   return (
-    typeof element.type === "function" &&
-    element.type.constructor.name === "AsyncFunction"
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as { then?: unknown }).then === "function"
   );
 }
 

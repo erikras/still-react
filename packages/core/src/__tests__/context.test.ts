@@ -1,10 +1,18 @@
 import {
+  Component,
   createContext,
   createElement,
+  forwardRef,
+  memo,
   useContext,
+  useId,
+  useMemo,
+  useRef,
+  useState,
   type ReactElement,
+  type ReactNode,
 } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderToTree } from "../render.js";
 
 const LabelContext = createContext("default-label");
@@ -182,6 +190,185 @@ describe("pre-walker context stack", () => {
     expect(tree).toEqual({
       kind: "screen",
       children: [{ kind: "text", text: "hop" }],
+    });
+  });
+
+  it("lets an async child read a Provider that sync wrappers render", async () => {
+    function Provide({ children }: { children?: ReactNode }) {
+      return createElement(LabelContext.Provider, { value: "wrapped" }, children);
+    }
+
+    function Frame({ children }: { children?: ReactNode }) {
+      return createElement(Provide, null, children);
+    }
+
+    async function Metric() {
+      const label = useContext(LabelContext);
+      await Promise.resolve();
+      return createElement("text", null, label);
+    }
+
+    const element = (child: ReactElement) =>
+      createElement(Frame, null, createElement("screen", null, child));
+
+    await expect(renderToTree(element(createElement(Metric)))).resolves.toEqual({
+      kind: "screen",
+      children: [{ kind: "text", text: "wrapped" }],
+    });
+    await expect(
+      renderToTree(
+        createElement(
+          "screen",
+          null,
+          createElement(Provide, null, createElement(Metric)),
+        ),
+      ),
+    ).resolves.toEqual({
+      kind: "screen",
+      children: [{ kind: "text", text: "wrapped" }],
+    });
+  });
+
+  it("lets an async root return a Provider component", async () => {
+    function Provide({ children }: { children?: ReactNode }) {
+      return createElement(LabelContext.Provider, { value: "loaded" }, children);
+    }
+
+    async function Metric() {
+      const label = useContext(LabelContext);
+      await Promise.resolve();
+      return createElement("text", null, label);
+    }
+
+    async function Preview() {
+      await Promise.resolve();
+      return createElement(Provide, null, createElement("screen", null, createElement(Metric)));
+    }
+
+    await expect(renderToTree(createElement(Preview))).resolves.toEqual({
+      kind: "screen",
+      children: [{ kind: "text", text: "loaded" }],
+    });
+  });
+
+  it("awaits async children that a nested sync component renders", async () => {
+    async function Metric() {
+      const label = useContext(LabelContext);
+      await Promise.resolve();
+      return createElement("text", null, label);
+    }
+
+    function Page() {
+      const [title] = useState(() => "title");
+      const upper = useMemo(() => title.toUpperCase(), [title]);
+      const ref = useRef(upper);
+      return createElement(
+        "screen",
+        null,
+        createElement("text", null, ref.current),
+        createElement(Metric),
+      );
+    }
+
+    const tree = await renderToTree(
+      createElement(LabelContext.Provider, { value: "nested" }, createElement(Page)),
+    );
+
+    expect(tree).toEqual({
+      kind: "screen",
+      children: [
+        { kind: "text", text: "TITLE" },
+        { kind: "text", text: "nested" },
+      ],
+    });
+  });
+
+  it("renders through Consumer, memo, and forwardRef", async () => {
+    async function Metric() {
+      const label = useContext(LabelContext);
+      await Promise.resolve();
+      return createElement("text", null, label);
+    }
+
+    const Memoized = memo(function Memoized() {
+      return createElement(Metric);
+    });
+    const Forwarded = forwardRef<unknown, { suffix: string }>(function Forwarded(
+      { suffix },
+      _ref,
+    ) {
+      return createElement("text", null, `${useContext(LabelContext)}${suffix}`);
+    });
+
+    const tree = await renderToTree(
+      createElement(
+        LabelContext.Provider,
+        { value: "seen" },
+        createElement(
+          "screen",
+          null,
+          createElement(LabelContext.Consumer, {
+            children: (label: string) => createElement("text", null, label),
+          }),
+          createElement(Memoized),
+          createElement(Forwarded, { suffix: "!" }),
+        ),
+      ),
+    );
+
+    expect(tree).toEqual({
+      kind: "screen",
+      children: [
+        { kind: "text", text: "seen" },
+        { kind: "text", text: "seen" },
+        { kind: "text", text: "seen!" },
+      ],
+    });
+  });
+
+  it("renders each sync component once and keeps list keys", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    let renders = 0;
+
+    function Item({ label }: { label: string }) {
+      renders += 1;
+      return createElement("text", { "data-id": useId() }, label);
+    }
+
+    const tree = await renderToTree(
+      createElement(
+        "screen",
+        null,
+        createElement("text", null, "list"),
+        ["a", "b"].map((label) => createElement(Item, { key: label, label })),
+      ),
+    );
+
+    expect(tree).toMatchObject({
+      kind: "screen",
+      children: [
+        { kind: "text", text: "list" },
+        { kind: "text", text: "a" },
+        { kind: "text", text: "b" },
+      ],
+    });
+    expect(renders).toBe(2);
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it("leaves class components to the reconciler", () => {
+    class Label extends Component<{ text: string }> {
+      override render() {
+        return createElement("text", null, this.props.text);
+      }
+    }
+
+    expect(
+      renderToTree(createElement("screen", null, createElement(Label, { text: "class" }))),
+    ).toEqual({
+      kind: "screen",
+      children: [{ kind: "text", text: "class" }],
     });
   });
 });

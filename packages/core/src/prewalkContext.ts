@@ -3,6 +3,8 @@ import React from "react";
 
 const REACT_CONTEXT_TYPE = Symbol.for("react.context");
 const REACT_PROVIDER_TYPE = Symbol.for("react.provider");
+const REACT_CONSUMER_TYPE = Symbol.for("react.consumer");
+const REACT_MEMO_CACHE_SENTINEL = Symbol.for("react.memo_cache_sentinel");
 const REACT_INTERNALS_KEY =
   "__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE";
 
@@ -17,10 +19,7 @@ export type ProviderFrame = {
   value: unknown;
 };
 
-type ReactDispatcher = {
-  useContext: (context: ReactContext) => unknown;
-  use: (usable: unknown) => unknown;
-};
+type ReactDispatcher = Record<string, (...args: never[]) => unknown>;
 
 type ReactSharedInternals = {
   H: ReactDispatcher | null;
@@ -46,6 +45,25 @@ function isReactContext(value: unknown): value is ReactContext {
     value !== null &&
     (value as ReactContext).$$typeof === REACT_CONTEXT_TYPE
   );
+}
+
+export function isConsumerElement(
+  element: ReactElement,
+): element is ReactElement<{ children: (value: unknown) => ReactNode }> {
+  const type = element.type;
+  return (
+    typeof type === "object" &&
+    type !== null &&
+    (type as ReactContext).$$typeof === REACT_CONSUMER_TYPE
+  );
+}
+
+/** What a Context.Consumer renders for the innermost Provider above it. */
+export function renderConsumer(
+  element: ReactElement<{ children: (value: unknown) => ReactNode }>,
+): ReactNode {
+  const context = (element.type as unknown as ReactContext)._context as ReactContext;
+  return element.props.children(readContext(context));
 }
 
 export function isProviderElement(
@@ -80,15 +98,56 @@ function readContext(context: ReactContext): unknown {
   return context._currentValue;
 }
 
+let nextId = 0;
+
+function noop(): void {}
+
+/**
+ * Hooks for one static pass, like a server render: state keeps its initial
+ * value, memos compute once, and effects never run.
+ */
 const prewalkDispatcher: ReactDispatcher = {
   useContext: readContext,
-  use(usable) {
+  use(usable: unknown) {
     if (isReactContext(usable)) {
       return readContext(usable);
     }
 
     throw new Error("Still's pre-walker use() only reads React context.");
   },
+  useState: (initial: unknown) => [
+    typeof initial === "function" ? (initial as () => unknown)() : initial,
+    noop,
+  ],
+  useReducer: (
+    _reducer: unknown,
+    initialArg: unknown,
+    init?: (arg: unknown) => unknown,
+  ) => [init === undefined ? initialArg : init(initialArg), noop],
+  useMemo: (create: () => unknown) => create(),
+  useCallback: (callback: unknown) => callback,
+  useRef: (initial: unknown) => ({ current: initial }),
+  useEffect: noop,
+  useLayoutEffect: noop,
+  useInsertionEffect: noop,
+  useImperativeHandle: noop,
+  useDebugValue: noop,
+  useId: () => `:s${(nextId++).toString(32)}:`,
+  useSyncExternalStore: (
+    _subscribe: unknown,
+    getSnapshot: () => unknown,
+    getServerSnapshot?: () => unknown,
+  ) => (getServerSnapshot ?? getSnapshot)(),
+  useTransition: () => [false, noop],
+  useDeferredValue: (value: unknown) => value,
+  useOptimistic: (passthrough: unknown) => [passthrough, noop],
+  useActionState: (_action: unknown, initialState: unknown) => [
+    initialState,
+    noop,
+    false,
+  ],
+  useMemoCache: (size: number) =>
+    Array.from({ length: size }, () => REACT_MEMO_CACHE_SENTINEL),
 };
 
 export function withContextDispatcher<T>(invoke: () => T): T {

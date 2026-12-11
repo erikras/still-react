@@ -51,6 +51,7 @@ the entry's directory when there is no config.
 | `--framework-dir <dir>` | Use a vendored copy of the TRMNL Framework instead of the download cache. |
 | `--offline` | Never download the TRMNL Framework; use the cache or a vendored copy. |
 | `--refresh-framework` | Download the latest TRMNL Framework again. |
+| `--rerender <seconds>` | Also re-render every `<seconds>` without a save, so data hooks fetch again. Only layouts whose markup changed are repainted, and nothing runs while no browser is open (unless `--output` is set). |
 | `--no-serve` | No preview server: watch and write `--output` only, as `still dev` did before the preview. |
 
 Previewing never uploads. Liquid is only written, and the archive only

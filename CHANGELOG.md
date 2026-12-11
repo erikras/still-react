@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+
+- `still dev --rerender <seconds>` re-renders on a timer as well as on save, so a preview's live data stays current. Layouts whose markup did not change are not repainted, and the timer skips while no browser is open unless `--output` is set.
+
 ### Changed
 
 - Every component renders once, in a single pass like a server render: `useState` keeps its initial value, `useMemo` computes once, and effects never run. Previously only async components and a sync root rendered this way, and nested sync components ran in the reconciler.

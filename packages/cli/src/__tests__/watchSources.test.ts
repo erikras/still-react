@@ -141,6 +141,44 @@ describe("watchSources", () => {
     ]);
   });
 
+  it("reruns with no change when idle, but not over a run or a waiting batch", async () => {
+    const changes: Array<SourceChange | undefined> = [];
+    const finishers: Array<() => void> = [];
+    const handle = await watchSources({
+      entryPath: "/repo/src/Dashboard.tsx",
+      directory: "/repo/src",
+      debounceMs: 10,
+      run(change) {
+        changes.push(change);
+        if (changes.length === 1) {
+          return Promise.resolve();
+        }
+        return new Promise((resolve) => {
+          finishers.push(resolve);
+        });
+      },
+    });
+    const directoryListener = listeners[1] as WatchListener;
+
+    handle.rerun();
+    handle.rerun();
+    finishers.shift()?.();
+    await vi.advanceTimersByTimeAsync(0);
+    vi.setSystemTime(2_000);
+    directoryListener("change", "a.ts");
+    handle.rerun();
+    await vi.advanceTimersByTimeAsync(10);
+    finishers.shift()?.();
+    await vi.advanceTimersByTimeAsync(0);
+    await handle.close();
+
+    expect(changes).toEqual([
+      undefined,
+      undefined,
+      { firstEventAt: 2_000, paths: ["/repo/src/a.ts"] },
+    ]);
+  });
+
   it("names added, changed, and removed files when polling", async () => {
     mocks.readdir
       .mockResolvedValueOnce([file("kept.ts"), file("removed.ts")])

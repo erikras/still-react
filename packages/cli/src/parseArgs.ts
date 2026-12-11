@@ -25,6 +25,8 @@ export interface DevCommandOptions {
   frameworkDirectory?: string;
   offline?: boolean;
   refreshFramework?: boolean;
+  /** Re-render this often without a save. */
+  rerenderSeconds?: number;
 }
 
 export interface BuildCommandOptions {
@@ -214,6 +216,7 @@ function parseDev(args: readonly string[], cwd: string): ParseResult {
       "framework-dir": { type: "string" },
       offline: { type: "boolean", default: false },
       "refresh-framework": { type: "boolean", default: false },
+      rerender: { type: "string" },
     },
   });
   if (parsed.values.help) {
@@ -241,6 +244,7 @@ function parseDev(args: readonly string[], cwd: string): ParseResult {
       "framework-dir",
       "offline",
       "refresh-framework",
+      "rerender",
     ].filter((flag) => {
       const value = parsed.values[flag as keyof typeof parsed.values];
       return value !== undefined && value !== false;
@@ -256,6 +260,8 @@ function parseDev(args: readonly string[], cwd: string): ParseResult {
   }
 
   const port = parsed.values.port === undefined ? undefined : parsePort(parsed.values.port);
+  const rerenderSeconds =
+    parsed.values.rerender === undefined ? undefined : parseSeconds(parsed.values.rerender);
   const host = parsed.values.host;
   if (host !== undefined && host.trim().length === 0) {
     throw new CliError("Host must not be empty.");
@@ -276,6 +282,7 @@ function parseDev(args: readonly string[], cwd: string): ParseResult {
             refreshFramework: parsed.values["refresh-framework"],
             ...(port === undefined ? {} : { port }),
             ...(host === undefined ? {} : { host }),
+            ...(rerenderSeconds === undefined ? {} : { rerenderSeconds }),
             ...(parsed.values["framework-dir"] === undefined
               ? {}
               : { frameworkDirectory: resolve(cwd, parsed.values["framework-dir"]) }),
@@ -291,6 +298,14 @@ function parsePort(value: string): number {
     throw new CliError(`Port must be a whole number from 1 to 65535; received ${JSON.stringify(value)}.`);
   }
   return port;
+}
+
+function parseSeconds(value: string): number {
+  const seconds = Number(value);
+  if (!/^\d+$/u.test(value) || seconds < 1) {
+    throw new CliError(`--rerender takes a whole number of seconds, 1 or more; received ${JSON.stringify(value)}.`);
+  }
+  return seconds;
 }
 
 function requiredEntry(
@@ -414,6 +429,9 @@ Options:
                           plugins.js, fonts/) instead of the download cache
       --offline           Never download the TRMNL Framework; use the cache
       --refresh-framework Download the latest TRMNL Framework again
+      --rerender <seconds>
+                          Also re-render every <seconds> without a save, so
+                          data hooks fetch again
       --no-serve          Skip the preview server: watch and write --output only
   -h, --help              Show this help
 

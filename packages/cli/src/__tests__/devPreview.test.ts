@@ -267,6 +267,35 @@ export default () => <screen><text>{label}</text></screen>;`,
     }).toEqual({ first: true, update: true });
   }, 30_000);
 
+  it("re-renders on a timer and repaints only the layouts that changed", async () => {
+    const project = await temporaryProject({
+      "status.txt": "Calm",
+      "Dashboard.tsx": `import { readFileSync } from "node:fs";
+export default () => <screen><text>{readFileSync(new URL("./status.txt", import.meta.url), "utf8")}</text></screen>;`,
+      "HalfVertical.tsx": `export default () => <screen><text>Half</text></screen>;`,
+    });
+    const { preview, output } = await start(project, { rerenderMs: 50 });
+    const events = await listen(preview, "full");
+    const first = (await events.next("hello")).data as { layouts: Record<string, LayoutPayload> };
+
+    // .txt is not a source file, so only the timer can pick this up.
+    await writeFile(join(project, "status.txt"), "Busy");
+    const update = (await events.next("layout")).data as LayoutPayload;
+    await vi.waitFor(() => expect(output.stdout).toContain("Re-rendered"));
+
+    expect({
+      first: first.layouts.full?.html?.includes(">Calm<"),
+      update: { layout: update.layout, busy: update.html?.includes(">Busy<") },
+      log: output.stdout.match(/\[still\] Re-render.*/gu),
+      stderr: output.stderr,
+    }).toEqual({
+      first: true,
+      update: { layout: "full", busy: true },
+      log: ["[still] Re-rendering every 0.05 s", "[still] Re-rendered: Full changed"],
+      stderr: "",
+    });
+  }, 30_000);
+
   it("refuses to start without a Full entry", async () => {
     const project = await temporaryProject({});
     const error = await start(project).catch((caught: unknown) => caught);

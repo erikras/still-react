@@ -154,6 +154,9 @@ async function runDevPreview(
       host: options.host ?? DEFAULT_PREVIEW_HOST,
       open: options.open ?? true,
       present: options.present ?? false,
+      ...(options.rerenderSeconds === undefined
+        ? {}
+        : { rerenderMs: options.rerenderSeconds * 1000 }),
       framework: {
         ...(options.frameworkDirectory === undefined
           ? {}

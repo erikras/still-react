@@ -52,6 +52,11 @@ export interface DevPreviewOptions {
   io: DevPreviewIo;
   signal?: AbortSignal;
   debounceMs?: number;
+  /**
+   * Also re-render this often without a save, so data hooks fetch again.
+   * Layouts whose markup did not change are not repainted.
+   */
+  rerenderMs?: number;
   renderTimeoutMs?: number;
   openBrowser?: (url: string) => void;
 }
@@ -104,6 +109,8 @@ export async function startDevPreview(
   let server: PreviewServer | undefined;
   let watcher: SourceWatchHandle | undefined;
   let host: RenderHost | undefined;
+  let rerenderTimer: NodeJS.Timeout | undefined;
+  let started = false;
 
   try {
     host = createRenderHost({
@@ -162,12 +169,25 @@ export async function startDevPreview(
         io.stderr.write(`${formatError(error)}\n`);
       },
     });
+    started = true;
+    if (options.rerenderMs !== undefined) {
+      rerenderTimer = setInterval(() => {
+        // Nobody to show it to and no --output to write: skip the fetches.
+        if (server?.clientCount() !== 0 || options.outputPath !== undefined) {
+          watcher?.rerun();
+        }
+      }, options.rerenderMs);
+      rerenderTimer.unref();
+    }
 
     const failed = entries.filter((entry) => latest.get(entry.name)?.error !== undefined);
     io.stdout.write(
       `[still] Rendered ${entries.length - failed.length} of ${entries.length} layout${entries.length === 1 ? "" : "s"} in ${Math.round(performance.now() - startedAt)} ms\n`,
     );
     io.stdout.write(`[still] Watching ${displayPath(root, cwd)} (${entries.map((entry) => entry.label).join(", ")})\n`);
+    if (options.rerenderMs !== undefined) {
+      io.stdout.write(`[still] Re-rendering every ${options.rerenderMs / 1000} s\n`);
+    }
     io.stdout.write(
       `[still] TRMNL Framework${framework.version === undefined ? "" : ` ${framework.version}`} (${framework.source})\n`,
     );
@@ -184,6 +204,7 @@ export async function startDevPreview(
   return { url: server.url, close: closeAll };
 
   async function closeAll(): Promise<void> {
+    clearInterval(rerenderTimer);
     for (const pending of pendingPaints.values()) {
       clearTimeout(pending.timer);
     }
@@ -203,7 +224,12 @@ export async function startDevPreview(
     const detectedAt = change?.firstEventAt ?? Date.now();
     const savedAt = change === undefined ? detectedAt : await saveTime(change);
     const files = change === undefined ? "" : changedFiles(change);
-    activeServer.broadcast("rendering", { generation });
+    // A timed re-render stays quiet unless a layout comes out different.
+    const timed = change === undefined && started;
+    const changed: string[] = [];
+    if (!timed) {
+      activeServer.broadcast("rendering", { generation });
+    }
 
     const viewed = activeServer.viewedLayouts();
     const ordered = [...entries].sort(
@@ -223,6 +249,9 @@ export async function startDevPreview(
 
       if (result instanceof Error) {
         const error = await errorPayload(result, root, cwd);
+        if (timed && previous?.error?.message === error.message) {
+          continue;
+        }
         // One broken shared module fails every layout; say it once.
         if (!reported.has(error.message)) {
           reported.add(error.message);
@@ -237,6 +266,7 @@ export async function startDevPreview(
           ...(previous?.warnings === undefined ? {} : { warnings: previous.warnings }),
           error,
         });
+        changed.push(entry.label);
         continue;
       }
 
@@ -252,18 +282,24 @@ export async function startDevPreview(
         renderMs: result.durationMs,
       };
       const warnings = result.warnings ?? [];
+      const html = wrapLayoutMarkup(result.markup, entry.name);
+      const sameWarnings = warnings.join("\n") === (previous?.warnings ?? []).join("\n");
+      if (timed && previous?.error === undefined && previous?.html === html && sameWarnings) {
+        continue;
+      }
       // Say it when the set changes, not on every save.
-      if (warnings.join("\n") !== (previous?.warnings ?? []).join("\n")) {
+      if (!sameWarnings) {
         io.stderr.write(`${formatIgnoredProps(entry.label, warnings)}\n`);
       }
       publish({
         layout: entry.name,
         generation,
-        html: wrapLayoutMarkup(result.markup, entry.name),
+        html,
         htmlGeneration: generation,
         timing,
         ...(warnings.length === 0 ? {} : { warnings }),
       });
+      changed.push(entry.label);
       if (change !== undefined) {
         awaitPaint(entry, generation, {
           ...timing,
@@ -274,7 +310,10 @@ export async function startDevPreview(
       }
     }
 
-    if (options.outputPath !== undefined && !signal.aborted) {
+    if (timed && changed.length > 0) {
+      io.stdout.write(`[still] Re-rendered: ${changed.join(", ")} changed\n`);
+    }
+    if (options.outputPath !== undefined && !signal.aborted && (!timed || changed.length > 0)) {
       await writeLiquid(options.outputPath, results, renderOnce);
     }
 

@@ -35,6 +35,11 @@ export interface WatchSourcesOptions {
 }
 
 export interface SourceWatchHandle {
+  /**
+   * Runs again with no change, unless a run is active or a batch is waiting:
+   * that run renders the latest sources anyway.
+   */
+  rerun(): void;
   close(): Promise<void>;
 }
 
@@ -70,7 +75,7 @@ export async function watchSources(
     options.signal?.addEventListener("abort", closeOnAbort, { once: true });
   }
 
-  const handle: SourceWatchHandle = { close };
+  const handle: SourceWatchHandle = { rerun, close };
 
   try {
     if (closed) {
@@ -307,6 +312,13 @@ export async function watchSources(
       });
     activeRun = run;
     return run;
+  }
+
+  function rerun(): void {
+    if (closed || activeRun !== undefined || debounceTimer !== undefined) {
+      return;
+    }
+    void beginRun(true);
   }
 
   function close(): Promise<void> {

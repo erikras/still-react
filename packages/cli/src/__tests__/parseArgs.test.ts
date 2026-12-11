@@ -145,6 +145,9 @@ describe("parseCliArgs", () => {
                                 plugins.js, fonts/) instead of the download cache
             --offline           Never download the TRMNL Framework; use the cache
             --refresh-framework Download the latest TRMNL Framework again
+            --rerender <seconds>
+                                Also re-render every <seconds> without a save, so
+                                data hooks fetch again
             --no-serve          Skip the preview server: watch and write --output only
         -h, --help              Show this help
 
@@ -174,6 +177,9 @@ describe("parseCliArgs", () => {
                                 plugins.js, fonts/) instead of the download cache
             --offline           Never download the TRMNL Framework; use the cache
             --refresh-framework Download the latest TRMNL Framework again
+            --rerender <seconds>
+                                Also re-render every <seconds> without a save, so
+                                data hooks fetch again
             --no-serve          Skip the preview server: watch and write --output only
         -h, --help              Show this help
 
@@ -282,6 +288,8 @@ describe("parseCliArgs", () => {
           "--framework-dir",
           "vendor/trmnl",
           "--offline",
+          "--rerender",
+          "60",
         ],
         cwd,
       ),
@@ -346,6 +354,7 @@ describe("parseCliArgs", () => {
             "port": 5000,
             "present": true,
             "refreshFramework": false,
+            "rerenderSeconds": 60,
             "serve": true,
           },
           "type": "command",
@@ -402,6 +411,8 @@ describe("parseCliArgs", () => {
       captureError(["dev", "--host", " "]),
       captureError(["dev", "Dashboard.tsx", "--no-serve", "-o", "full.liquid", "--port", "4567"]),
       captureError(["dev", "--offline", "--refresh-framework"]),
+      captureError(["dev", "--rerender", "0"]),
+      captureError(["dev", "--rerender", "1.5"]),
       captureError(["preview", "Dashboard.tsx", "--output", "   "]),
       captureError(["preview", "Dashboard.tsx", "--output", "frame.png"]),
       captureError(["preview", "Dashboard.tsx", "--unknown"]),
@@ -469,6 +480,16 @@ describe("parseCliArgs", () => {
         {
           "hint": undefined,
           "message": "--offline and --refresh-framework cannot be combined.",
+          "name": "CliError",
+        },
+        {
+          "hint": undefined,
+          "message": "--rerender takes a whole number of seconds, 1 or more; received "0".",
+          "name": "CliError",
+        },
+        {
+          "hint": undefined,
+          "message": "--rerender takes a whole number of seconds, 1 or more; received "1.5".",
           "name": "CliError",
         },
         {

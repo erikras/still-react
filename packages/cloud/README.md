@@ -70,6 +70,10 @@ import {
 </CloudProvider>
 ```
 
+Each hook below is shown on its own. In one async component, call every hook
+before the first `await`, for example with `Promise.all`; a hook that runs after
+an `await` throws a `LateHookError` naming it and the component.
+
 ```tsx
 const weather = await useWeather({
   latitude: 40.42,

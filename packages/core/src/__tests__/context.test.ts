@@ -12,7 +12,9 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
+import React from "react";
 import { describe, expect, it, vi } from "vitest";
+import { LateHookError } from "../prewalkContext.js";
 import { renderToTree } from "../render.js";
 
 const LabelContext = createContext("default-label");
@@ -369,6 +371,65 @@ describe("pre-walker context stack", () => {
     ).toEqual({
       kind: "screen",
       children: [{ kind: "text", text: "class" }],
+    });
+  });
+});
+
+describe("hooks after an await", () => {
+  const internals = (
+    React as unknown as Record<string, { H: unknown }>
+  ).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE!;
+
+  it("names the hook and the component instead of React's null dispatcher", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    async function Dashboard() {
+      useContext(LabelContext);
+      await Promise.resolve();
+      useContext(LabelContext);
+      return textScreen("never");
+    }
+
+    const error = await (renderToTree(createElement(Dashboard)) as Promise<unknown>).catch(
+      (caught: unknown) => caught,
+    );
+
+    expect(error).toBeInstanceOf(LateHookError);
+    expect((error as Error).message).toBe(
+      "useContext ran after an await in <Dashboard>. Still can only run hooks before an async component's first await: call them all first, for example with Promise.all.",
+    );
+    expect(consoleError).not.toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
+
+  it("puts the outside dispatcher back after every pass, even with two in flight", async () => {
+    const outside = internals.H;
+    async function Slow({ label }: { label: string }) {
+      const value = useContext(LabelContext);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      return textScreen(`${label} ${value}`);
+    }
+    async function Late() {
+      await Promise.resolve();
+      useState(0);
+      return textScreen("never");
+    }
+
+    const slow = renderToTree(createElement(Slow, { label: "slow" }));
+    const late = renderToTree(createElement(Late)) as Promise<unknown>;
+    const lateError = await late.catch((caught: unknown) => caught);
+    const duringSlow = internals.H;
+    const tree = await slow;
+
+    expect({
+      lateMessage: (lateError as Error).message.split(".")[0],
+      guardedWhileSlowRuns: duringSlow !== outside,
+      tree,
+      restored: internals.H === outside,
+    }).toEqual({
+      lateMessage: "useState ran after an await in <Late>",
+      guardedWhileSlowRuns: true,
+      tree: { kind: "screen", children: [{ kind: "text", text: "slow default-label" }] },
+      restored: true,
     });
   });
 });

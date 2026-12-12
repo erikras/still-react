@@ -10,10 +10,12 @@ import type { ScreenNode } from "./host/types.js";
 import {
   isConsumerElement,
   isProviderElement,
+  LateHookError,
   renderConsumer,
   runWithContextStack,
   snapshotContextStack,
   withContextDispatcher,
+  withLateHookGuard,
   withProviderFrame,
 } from "./prewalkContext.js";
 import { renderWithReconciler } from "./reconciler/renderer.js";
@@ -30,7 +32,7 @@ const NOT_A_COMPONENT = Symbol("not a component");
 export function renderToTree(
   element: ReactElement,
 ): ScreenNode | Promise<ScreenNode> {
-  const resolved = resolveAsyncElements(element);
+  const resolved = withLateHookGuard(() => resolveAsyncElements(element));
 
   return isPromise(resolved)
     ? resolved.then((node) => renderWithReconciler(asElement(node)))
@@ -71,7 +73,7 @@ function resolveAsyncElements(node: ReactNode): MaybePromise<ReactNode> {
   }
 
   const resolved = isThenable(rendered)
-    ? resolveLater(rendered)
+    ? resolveLater(rendered, node.type)
     : resolveAsyncElements(rendered);
   return node.key === null
     ? resolved
@@ -109,11 +111,29 @@ function renderComponent(
   return NOT_A_COMPONENT;
 }
 
-function resolveLater(rendered: PromiseLike<ReactNode>): Promise<ReactNode> {
+function resolveLater(rendered: PromiseLike<ReactNode>, type: unknown): Promise<ReactNode> {
   const stack = snapshotContextStack();
-  return Promise.resolve(rendered).then((output) =>
-    runWithContextStack(stack, () => resolveAsyncElements(output)),
+  return Promise.resolve(rendered).then(
+    (output) => runWithContextStack(stack, () => resolveAsyncElements(output)),
+    (error: unknown) => {
+      // Only this component's own body can have run the hook, so name it.
+      throw error instanceof LateHookError && error.component === undefined
+        ? new LateHookError(error.hook, componentName(type))
+        : error;
+    },
   );
+}
+
+function componentName(type: unknown): string | undefined {
+  if (typeof type === "function") {
+    const named = type as { displayName?: string; name?: string };
+    return named.displayName ?? (named.name || undefined);
+  }
+  if (typeof type === "object" && type !== null) {
+    const exotic = type as { displayName?: string; type?: unknown; render?: unknown };
+    return exotic.displayName ?? componentName(exotic.type ?? exotic.render);
+  }
+  return undefined;
 }
 
 function resolveElementChildren(

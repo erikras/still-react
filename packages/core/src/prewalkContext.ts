@@ -150,6 +150,68 @@ const prewalkDispatcher: ReactDispatcher = {
     Array.from({ length: size }, () => REACT_MEMO_CACHE_SENTINEL),
 };
 
+/**
+ * A hook that runs after an await in an async component. By then Still has put
+ * the previous dispatcher back, so React itself would only report a null.
+ */
+export class LateHookError extends Error {
+  constructor(
+    readonly hook: string,
+    readonly component?: string,
+  ) {
+    super(
+      `${hook} ran after an await${component === undefined ? "" : ` in <${component}>`}. ` +
+        "Still can only run hooks before an async component's first await: call them all first, for example with Promise.all.",
+    );
+    this.name = "LateHookError";
+  }
+}
+
+/** Stands in between component calls while a pass is walking, so a late hook fails clearly. */
+const lateHookDispatcher: ReactDispatcher = Object.fromEntries(
+  Object.keys(prewalkDispatcher).map((hook) => [
+    hook,
+    () => {
+      throw new LateHookError(hook);
+    },
+  ]),
+);
+
+let activePasses = 0;
+let outsideDispatcher: ReactDispatcher | null = null;
+
+/**
+ * Runs one pre-walk with lateHookDispatcher installed until every pass in
+ * flight has finished. Component calls swap prewalkDispatcher in and back out
+ * around it, and React's own render restores it too, so between awaits it is
+ * always the one a hook finds.
+ */
+export function withLateHookGuard<T>(walk: () => T | Promise<T>): T | Promise<T> {
+  const internals = getSharedInternals();
+  if (activePasses++ === 0) {
+    outsideDispatcher = internals.H;
+    internals.H = lateHookDispatcher;
+  }
+  const end = (): void => {
+    if (--activePasses === 0) {
+      internals.H = outsideDispatcher;
+      outsideDispatcher = null;
+    }
+  };
+  let result: T | Promise<T>;
+  try {
+    result = walk();
+  } catch (error) {
+    end();
+    throw error;
+  }
+  if (result instanceof Promise) {
+    return result.finally(end);
+  }
+  end();
+  return result;
+}
+
 export function withContextDispatcher<T>(invoke: () => T): T {
   const internals = getSharedInternals();
   const previous = internals.H;

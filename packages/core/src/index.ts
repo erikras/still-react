@@ -2,6 +2,7 @@ export type { Gap } from "./gap.js";
 export type { Ink } from "./ink.js";
 export type { Thickness } from "./thickness.js";
 export { renderToTree } from "./render.js";
+export { LateHookError } from "./prewalkContext.js";
 export type {
   BoxNode,
   ChartNode,

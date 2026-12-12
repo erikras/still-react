@@ -27,6 +27,8 @@ export interface DevCommandOptions {
   refreshFramework?: boolean;
   /** Re-render this often without a save. */
   rerenderSeconds?: number;
+  /** Markdown whose "## 1." section holds screen 1's speaker notes. */
+  notesPath?: string;
 }
 
 export interface BuildCommandOptions {
@@ -217,6 +219,7 @@ function parseDev(args: readonly string[], cwd: string): ParseResult {
       offline: { type: "boolean", default: false },
       "refresh-framework": { type: "boolean", default: false },
       rerender: { type: "string" },
+      notes: { type: "string" },
     },
   });
   if (parsed.values.help) {
@@ -245,6 +248,7 @@ function parseDev(args: readonly string[], cwd: string): ParseResult {
       "offline",
       "refresh-framework",
       "rerender",
+      "notes",
     ].filter((flag) => {
       const value = parsed.values[flag as keyof typeof parsed.values];
       return value !== undefined && value !== false;
@@ -283,6 +287,9 @@ function parseDev(args: readonly string[], cwd: string): ParseResult {
             ...(port === undefined ? {} : { port }),
             ...(host === undefined ? {} : { host }),
             ...(rerenderSeconds === undefined ? {} : { rerenderSeconds }),
+            ...(parsed.values.notes === undefined
+              ? {}
+              : { notesPath: resolve(cwd, parsed.values.notes) }),
             ...(parsed.values["framework-dir"] === undefined
               ? {}
               : { frameworkDirectory: resolve(cwd, parsed.values["framework-dir"]) }),
@@ -432,6 +439,9 @@ Options:
       --rerender <seconds>
                           Also re-render every <seconds> without a save, so
                           data hooks fetch again
+      --notes <file>      Speaker notes for an entry that exports screens: a
+                          Markdown file where "## 1." starts screen 1's notes.
+                          The speaker view at /speaker shows them
       --no-serve          Skip the preview server: watch and write --output only
   -h, --help              Show this help
 

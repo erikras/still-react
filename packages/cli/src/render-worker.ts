@@ -8,7 +8,7 @@ async function main(): Promise<void> {
     throw new Error("The render worker did not receive a request.");
   }
   const request = JSON.parse(serializedRequest) as WorkerRequest;
-  const { durationMs, markup, warnings } = await renderModule(
+  const { durationMs, markup, screens, warnings } = await renderModule(
     pathToFileURL(request.entryPath).href,
   );
   send(
@@ -16,6 +16,7 @@ async function main(): Promise<void> {
       type: "success",
       durationMs,
       markup,
+      ...(screens === undefined ? {} : { screens }),
       ...(warnings.length === 0 ? {} : { warnings }),
     },
     0,

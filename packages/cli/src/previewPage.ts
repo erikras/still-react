@@ -138,7 +138,8 @@ export function previewPageDocument(config: PreviewPageConfig): string {
   <div class="status">
     <span class="pill" id="status" title="Connection to still dev"><span class="dot" aria-hidden="true"></span><span id="status-text">Connecting</span></span>
     <span class="latency" id="latency" title="Wall-clock time from the file's save to the browser painting the new screen"></span>
-    <button type="button" class="present" id="present" title="Presentation mode: hide the chrome (P, F for fullscreen, Esc to leave)">Present</button>
+    <button type="button" class="present" id="speaker" hidden title="Open the speaker view: this screen, the next one, speaker notes, and a timer. Every window follows the same screen.">Speaker view</button>
+    <button type="button" class="present" id="present" title="Presentation mode: hide the chrome (P, F for fullscreen, Esc to leave). Arrow keys step through the screens an entry exports as an array.">Present</button>
   </div>
 </header>
 <main class="stage" id="stage">
@@ -377,6 +378,10 @@ const CLIENT_SCRIPT = `
   // Recent swaps, for anyone poking at window.stillPreview in devtools.
   var timings = [];
   var settleFirst = {};
+  // Zero-based; the URL hash holds it one-based so a reload keeps the place.
+  var screenIndex = readHash();
+  // Whether the server has said hello since this page loaded.
+  var greeted = false;
   window.stillPreview = { timings: timings, settings: settings, settleFirst: settleFirst };
 
   function byId(id) { return document.getElementById(id); }
@@ -400,6 +405,14 @@ const CLIENT_SCRIPT = `
     if (query.has("present")) out.present = query.get("present") !== "0";
     return out;
   }
+  function readHash() {
+    var number = parseInt(location.hash.slice(1), 10);
+    return number > 0 ? number - 1 : 0;
+  }
+  function hasHash() { return parseInt(location.hash.slice(1), 10) > 0; }
+  // An entry that default-exports an array sends one HTML per screen.
+  function screenCount(state) { return state && state.screens ? state.screens.length : 1; }
+  function shownIndex(state) { return Math.min(screenIndex, screenCount(state) - 1); }
   function frameReady(frame) {
     return new Promise(function (resolve) {
       function check() {
@@ -422,12 +435,14 @@ const CLIENT_SCRIPT = `
     renderOverlay(state);
     renderIgnored(state);
     renderStatus();
+    renderCaption();
     if (!state || state.html === undefined) return;
-    var key = settings.layout + "|" + state.htmlGeneration + "|" + settings.depth;
+    var index = shownIndex(state);
+    var key = settings.layout + "|" + state.htmlGeneration + "|" + index + "|" + settings.depth;
     if (key === shownKey || (wanted && wanted.key === key)) return;
     wanted = {
       key: key,
-      html: state.html,
+      html: state.screens ? state.screens[index] : state.html,
       screenClass: screenClass(settings.depth),
       report: update && state.timing && state.htmlGeneration === state.generation
         ? { layout: settings.layout, generation: state.generation, receivedAt: update.receivedAt }
@@ -574,7 +589,11 @@ const CLIENT_SCRIPT = `
       button.setAttribute("aria-checked", String(button.dataset.scale === settings.scale));
     });
     byId("eink").setAttribute("aria-pressed", String(settings.eink));
+    renderCaption();
+  }
+  function renderCaption() {
     var layout = byName[settings.layout];
+    var state = states[settings.layout];
     var framework = config.framework.version
       ? "TRMNL Framework " + config.framework.version
       : config.framework.cssHref ? "TRMNL Framework" : "no Framework CSS";
@@ -587,8 +606,10 @@ const CLIENT_SCRIPT = `
       " \\u00b7 " + layout.width + " \\u00d7 " + layout.height +
       (layout.name === "full" ? "" : " of 800 \\u00d7 480") +
       " \\u00b7 " + settings.depth + "-bit \\u00b7 " + framework +
-      (settings.eink ? " \\u00b7 e-ink look (approximation)" : "")
+      (settings.eink ? " \\u00b7 e-ink look (approximation)" : "") +
+      (state && state.screens ? " \\u00b7 screen " + (shownIndex(state) + 1) + " of " + state.screens.length : "")
     ));
+    byId("speaker").hidden = !(state && state.screens);
     document.title = "Still preview - " + layout.label + " - " + config.title;
   }
   function fit() {
@@ -613,12 +634,18 @@ const CLIENT_SCRIPT = `
     value.textContent = report.totalMs + " ms";
     latency.appendChild(value);
     latency.title = report.breakdown;
+    var content = document.createDocumentFragment();
+    content.appendChild(document.createTextNode(text));
+    content.appendChild(value.cloneNode(true));
+    flashHud(content, 2500);
+  }
+  function flashHud(content, ms) {
     var hud = byId("hud");
-    hud.textContent = text;
-    hud.appendChild(value.cloneNode(true));
+    hud.textContent = "";
+    hud.appendChild(content);
     hud.classList.add("is-visible");
     clearTimeout(hudTimer);
-    hudTimer = setTimeout(function () { hud.classList.remove("is-visible"); }, 2500);
+    hudTimer = setTimeout(function () { hud.classList.remove("is-visible"); }, ms);
   }
 
   function setLayout(name) {
@@ -633,6 +660,24 @@ const CLIENT_SCRIPT = `
   function setEink(on) { settings.eink = on; save(); renderControls(); }
   function setScale(scale) { settings.scale = scale; save(); renderControls(); fit(); }
   function setPresent(on) { settings.present = on; renderControls(); fit(); }
+  // False when the entry has one screen, so the key does its usual job.
+  function goToScreen(index) {
+    var count = screenCount(states[settings.layout]);
+    if (count < 2) return false;
+    followScreen(Math.max(0, Math.min(count - 1, index)));
+    shareScreen();
+    flashHud(document.createTextNode((screenIndex + 1) + " / " + count), 1200);
+    return true;
+  }
+  function followScreen(index) {
+    screenIndex = index;
+    history.replaceState(null, "", location.pathname + location.search + "#" + (screenIndex + 1));
+    show();
+  }
+  // Every window, the speaker view included, follows the same screen.
+  function shareScreen() {
+    fetch("/__still/slide", { method: "POST", body: JSON.stringify({ client: clientId, index: screenIndex }) }).catch(function () {});
+  }
 
   document.querySelectorAll("[data-layout]").forEach(function (button) {
     button.addEventListener("click", function () { setLayout(button.dataset.layout); });
@@ -645,11 +690,15 @@ const CLIENT_SCRIPT = `
   });
   byId("eink").addEventListener("click", function () { setEink(!settings.eink); });
   byId("present").addEventListener("click", function () { setPresent(true); });
+  byId("speaker").addEventListener("click", function () {
+    window.open("/speaker#" + (screenIndex + 1), "still-speaker");
+  });
   byId("stage").addEventListener("dblclick", function () { setPresent(!settings.present); });
   document.addEventListener("keydown", function (event) {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     var key = event.key.toLowerCase();
     var index = "1234".indexOf(key);
+    var at = shownIndex(states[settings.layout]);
     if (index >= 0 && config.layouts[index]) setLayout(config.layouts[index].name);
     else if (key === "b") setDepth(settings.depth === 1 ? 2 : 1);
     else if (key === "e") setEink(!settings.eink);
@@ -659,13 +708,34 @@ const CLIENT_SCRIPT = `
       setPresent(true);
       if (!document.fullscreenElement && root.requestFullscreen) root.requestFullscreen().catch(function () {});
     } else if (key === "escape" && settings.present) setPresent(false);
-    else return;
+    else if (key === "arrowright" || key === "arrowdown" || key === "pagedown" || (key === " " && !event.shiftKey)) {
+      if (!goToScreen(at + 1)) return;
+    } else if (key === "arrowleft" || key === "arrowup" || key === "pageup" || key === " ") {
+      if (!goToScreen(at - 1)) return;
+    } else if (key === "home") {
+      if (!goToScreen(0)) return;
+    } else if (key === "end") {
+      if (!goToScreen(screenCount(states[settings.layout]) - 1)) return;
+    } else return;
     event.preventDefault();
   });
   document.addEventListener("fullscreenchange", function () {
     if (!document.fullscreenElement && settings.present) setPresent(false);
   });
   window.addEventListener("resize", fit);
+  window.addEventListener("hashchange", function () { screenIndex = readHash(); show(); shareScreen(); });
+  // B or E in another window, the speaker view included: draw the same panel.
+  window.addEventListener("storage", function (event) {
+    if (event.key !== STORAGE_KEY) return;
+    var stored = readStorage();
+    var depth = stored.depth === 2 ? 2 : 1;
+    var eink = stored.eink === true;
+    if (depth === settings.depth && eink === settings.eink) return;
+    settings.depth = depth;
+    settings.eink = eink;
+    renderControls();
+    show();
+  });
 
   if (config.framework.warning) {
     var banner = byId("banner");
@@ -678,9 +748,18 @@ const CLIENT_SCRIPT = `
     source.addEventListener("open", function () { connected = true; renderStatus(); });
     source.addEventListener("error", function () { connected = false; renderStatus(); });
     source.addEventListener("hello", function (event) {
-      states = JSON.parse(event.data).layouts || {};
+      var hello = JSON.parse(event.data);
+      states = hello.layouts || {};
       connected = true;
-      show();
+      // On load a screen number in the URL wins; after that, and without
+      // one, follow the other windows.
+      if (typeof hello.slide !== "number" || (!greeted && hasHash())) { show(); shareScreen(); }
+      else followScreen(hello.slide);
+      greeted = true;
+    });
+    source.addEventListener("slide", function (event) {
+      var payload = JSON.parse(event.data);
+      if (payload.client !== clientId && payload.index !== screenIndex) followScreen(payload.index);
     });
     source.addEventListener("rendering", function () { renderStatus(true); });
     source.addEventListener("layout", function (event) {

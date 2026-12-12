@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { realpathSync } from "node:fs";
+import { realpathSync, watch, type FSWatcher } from "node:fs";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,6 +16,7 @@ import {
 import { CliError, formatError } from "./errors.js";
 import { PREVIEW_LAYOUTS, wrapLayoutMarkup } from "./previewMarkup.js";
 import { createRenderHost, type HostRenderedMarkup, type RenderHost } from "./renderHost.js";
+import { parseSpeakerNotes, type SpeakerNotes } from "./speakerNotes.js";
 import { loadFrameworkAssets, type LoadFrameworkOptions } from "./trmnlFramework.js";
 import { renderTargets } from "./watchEntry.js";
 import { watchSources, type SourceChange, type SourceWatchHandle } from "./watchSources.js";
@@ -57,6 +58,8 @@ export interface DevPreviewOptions {
    * Layouts whose markup did not change are not repainted.
    */
   rerenderMs?: number;
+  /** Markdown whose "## 1." section holds screen 1's notes, for /speaker. */
+  notesPath?: string;
   renderTimeoutMs?: number;
   openBrowser?: (url: string) => void;
 }
@@ -110,6 +113,8 @@ export async function startDevPreview(
   let watcher: SourceWatchHandle | undefined;
   let host: RenderHost | undefined;
   let rerenderTimer: NodeJS.Timeout | undefined;
+  let notesWatcher: FSWatcher | undefined;
+  let notesTimer: NodeJS.Timeout | undefined;
   let started = false;
 
   try {
@@ -156,6 +161,10 @@ export async function startDevPreview(
       },
       onPainted: reportPaint,
     });
+    if (options.notesPath !== undefined) {
+      server.publishNotes(await readNotes(options.notesPath));
+      notesWatcher = watchNotes(options.notesPath);
+    }
 
     const startedAt = performance.now();
     watcher = await watchSources({
@@ -193,6 +202,9 @@ export async function startDevPreview(
     );
     const pageUrl = options.present === true ? `${server.url}?present=1` : server.url;
     io.stdout.write(`[still] Preview: ${pageUrl}\n`);
+    if (options.notesPath !== undefined) {
+      io.stdout.write(`[still] Speaker view: ${server.url}speaker\n`);
+    }
     if (options.open) {
       (options.openBrowser ?? openBrowser)(pageUrl);
     }
@@ -205,6 +217,8 @@ export async function startDevPreview(
 
   async function closeAll(): Promise<void> {
     clearInterval(rerenderTimer);
+    clearTimeout(notesTimer);
+    notesWatcher?.close();
     for (const pending of pendingPaints.values()) {
       clearTimeout(pending.timer);
     }
@@ -212,6 +226,39 @@ export async function startDevPreview(
     await watcher?.close();
     await server?.close();
     await host?.close();
+  }
+
+  async function readNotes(path: string): Promise<SpeakerNotes> {
+    let source: string;
+    try {
+      source = await readFile(path, "utf8");
+    } catch (error) {
+      throw new CliError(`Could not read the notes file ${displayPath(path, cwd)}.`, {
+        cause: error,
+        hint: 'Pass --notes with a Markdown file whose "## 1." heading starts screen 1\'s notes.',
+      });
+    }
+    return { file: displayPath(path, cwd), screens: parseSpeakerNotes(source) };
+  }
+
+  // The directory, not the file: editors save by replacing the file.
+  function watchNotes(path: string): FSWatcher {
+    const name = basename(path);
+    return watch(dirname(path), (_event, filename) => {
+      if (filename !== name) {
+        return;
+      }
+      clearTimeout(notesTimer);
+      notesTimer = setTimeout(() => {
+        readNotes(path).then(
+          (notes) => {
+            server?.publishNotes(notes);
+            io.stdout.write(`[still] ${name} saved -> speaker notes updated\n`);
+          },
+          (error: unknown) => io.stderr.write(`${formatError(error)}\n`),
+        );
+      }, options.debounceMs ?? PREVIEW_DEBOUNCE_MS);
+    });
   }
 
   async function renderChange(
@@ -263,6 +310,7 @@ export async function startDevPreview(
           ...(previous?.html === undefined
             ? {}
             : { html: previous.html, htmlGeneration: previous.htmlGeneration as number }),
+          ...(previous?.screens === undefined ? {} : { screens: previous.screens }),
           ...(previous?.warnings === undefined ? {} : { warnings: previous.warnings }),
           error,
         });
@@ -283,8 +331,15 @@ export async function startDevPreview(
       };
       const warnings = result.warnings ?? [];
       const html = wrapLayoutMarkup(result.markup, entry.name);
+      const screens = result.screens?.map((markup) => wrapLayoutMarkup(markup, entry.name));
       const sameWarnings = warnings.join("\n") === (previous?.warnings ?? []).join("\n");
-      if (timed && previous?.error === undefined && previous?.html === html && sameWarnings) {
+      if (
+        timed &&
+        previous?.error === undefined &&
+        previous?.html === html &&
+        sameScreens(previous.screens, screens) &&
+        sameWarnings
+      ) {
         continue;
       }
       // Say it when the set changes, not on every save.
@@ -295,6 +350,7 @@ export async function startDevPreview(
         layout: entry.name,
         generation,
         html,
+        ...(screens === undefined ? {} : { screens }),
         htmlGeneration: generation,
         timing,
         ...(warnings.length === 0 ? {} : { warnings }),
@@ -436,6 +492,16 @@ export function formatIgnoredProps(label: string, warnings: readonly string[]): 
     `[still] ${label}: ${warnings.length === 1 ? "1 prop is" : `${warnings.length} props are`} ignored on TRMNL:`,
     ...warnings.map((warning) => `  ${warning}`),
   ].join("\n");
+}
+
+function sameScreens(
+  left: readonly string[] | undefined,
+  right: readonly string[] | undefined,
+): boolean {
+  return (
+    left?.length === right?.length &&
+    (left ?? []).every((screen, index) => screen === right?.[index])
+  );
 }
 
 function renderedLine(pending: Omit<PendingPaint, "timer">): string {

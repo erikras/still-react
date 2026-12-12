@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+
+- An entry can default-export an array of screens, and `still dev` steps through them with the arrow keys, Space, Page Up and Page Down, or Home and End, like slides. The URL hash keeps your place across reloads. `still preview`, `still validate`, and `--output` use the first screen.
+- `still dev --notes <file>` and a speaker view at `/speaker`: this screen, the next one, its speaker notes, a timer, and the clock. Every window follows the same screen, so the speaker view moves the presentation, and `B` and `E` there change the bit depth and the e-ink look everywhere. In the Markdown file, a `## 1.` heading starts screen 1's notes.
+
 ### Changed
 
 - A hook that runs after an `await` in an async component now throws a `LateHookError` naming the hook and the component, with the fix: call every hook before the first `await`. Previously React logged "Invalid hook call" and the render failed with a `TypeError` about `null`.

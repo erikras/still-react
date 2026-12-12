@@ -137,6 +137,37 @@ describe("render worker", () => {
       `);
   });
 
+  it("renders each screen of a default-exported array, first screen as the markup", async () => {
+    const deck = await runWorker({
+      entrySource: `const screen = (text) => React.createElement("screen", null, React.createElement("text", null, text));
+export default [() => screen("One"), screen("Two"), async () => screen(await Promise.resolve("Three"))];`,
+    });
+    const invalid = await runWorker({ entrySource: `export default [() => null, 42];` });
+    const empty = await runWorker({ entrySource: `export default [];` });
+
+    const response = deck.responses[0] as Extract<WorkerResponse, { type: "success" }>;
+    const text = (markup: string) => /<span[^>]*>([^<]*)</u.exec(markup)?.[1];
+    expect({
+      markup: text(response.markup),
+      screens: response.screens?.map(text),
+      invalid: normalizeResponse(invalid.responses[0]),
+      empty: normalizeResponse(empty.responses[0]),
+    }).toEqual({
+      markup: "One",
+      screens: ["One", "Two", "Three"],
+      invalid: {
+        type: "error",
+        message: "Screen 2 of the entry's default array is not a React component or React element.",
+        stackIncludesMessage: true,
+      },
+      empty: {
+        type: "error",
+        message: "Dashboard entry's default array has no screens.",
+        stackIncludesMessage: true,
+      },
+    });
+  });
+
   it("serializes request and module failures", async () => {
     const missingRequest = await runWorker({ serializedRequest: undefined });
     const invalidJson = await runWorker({ serializedRequest: "{invalid" });

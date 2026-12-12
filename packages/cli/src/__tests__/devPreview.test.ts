@@ -296,6 +296,79 @@ export default () => <screen><text>{readFileSync(new URL("./status.txt", import.
     });
   }, 30_000);
 
+  it("sends every screen of an entry that exports an array, and keeps them under an error", async () => {
+    const project = await temporaryProject({
+      "Dashboard.tsx": `const slide = (text: string) => () => <screen><text>{text}</text></screen>;
+export default [slide("Hello"), slide("World")];`,
+    });
+    const { preview } = await start(project);
+    const events = await listen(preview, "full");
+    const text = (html: string | undefined) => /<span[^>]*>([^<]*)</u.exec(html ?? "")?.[1];
+
+    const hello = (await events.next("hello")).data as { layouts: Record<string, LayoutPayload> };
+    await writeFile(
+      join(project, "Dashboard.tsx"),
+      `const slide = (text: string) => () => <screen><text>{text}</text></screen>;
+export default [slide("Hello"), slide("again"), slide("World")];`,
+    );
+    const update = (await events.next("layout")).data as LayoutPayload;
+    await writeFile(join(project, "Dashboard.tsx"), `export default [() => { throw new Error("Broken slide"); }];`);
+    const broken = (await events.next("layout")).data as LayoutPayload;
+
+    expect({
+      first: { html: text(hello.layouts.full?.html), screens: hello.layouts.full?.screens?.map(text) },
+      update: { html: text(update.html), screens: update.screens?.map(text) },
+      broken: { error: broken.error?.message, screens: broken.screens?.map(text) },
+      wrapped: update.screens?.every((html) => html.startsWith('<div class="view view--full">')),
+    }).toEqual({
+      first: { html: "Hello", screens: ["Hello", "World"] },
+      update: { html: "Hello", screens: ["Hello", "again", "World"] },
+      broken: { error: "Broken slide", screens: ["Hello", "again", "World"] },
+      wrapped: true,
+    });
+  }, 30_000);
+
+  it("sends speaker notes with hello and again when the notes file is saved", async () => {
+    const project = await temporaryProject({
+      "Dashboard.tsx": `export default [() => <screen><text>One</text></screen>, () => <screen><text>Two</text></screen>];`,
+      "NOTES.md": "## 1. Open\n\nHello.\n",
+    });
+    const { preview, output } = await start(project, { notesPath: join(project, "NOTES.md") });
+    const events = await listen(preview, "full");
+
+    const hello = (await events.next("hello")).data as { notes: unknown };
+    await writeFile(join(project, "NOTES.md"), "## 1. Open\n\nHello.\n\n## 2. Close\n\nBye.\n");
+    const saved = (await events.next("notes")).data;
+    const page = await fetch(`${preview.url}speaker`);
+
+    expect({
+      hello: hello.notes,
+      saved,
+      speaker: { status: page.status, title: /<title>([^<]*)</u.exec(await page.text())?.[1] },
+      logged: output.stdout.includes(`[still] Speaker view: ${preview.url}speaker`),
+    }).toEqual({
+      hello: { file: "NOTES.md", screens: { 1: { title: "Open", html: "<p>Hello.</p>" } } },
+      saved: {
+        file: "NOTES.md",
+        screens: {
+          1: { title: "Open", html: "<p>Hello.</p>" },
+          2: { title: "Close", html: "<p>Bye.</p>" },
+        },
+      },
+      speaker: { status: 200, title: "Speaker view - Dashboard.tsx" },
+      logged: true,
+    });
+  }, 30_000);
+
+  it("refuses to start when the notes file is missing", async () => {
+    const project = await temporaryProject({ "Dashboard.tsx": "export default () => <screen />;" });
+    const error = await start(project, { notesPath: join(project, "NOTES.md") }).catch(
+      (caught: unknown) => caught,
+    );
+    expect(error).toBeInstanceOf(CliError);
+    expect((error as CliError).message).toBe("Could not read the notes file NOTES.md.");
+  }, 30_000);
+
   it("refuses to start without a Full entry", async () => {
     const project = await temporaryProject({});
     const error = await start(project).catch((caught: unknown) => caught);

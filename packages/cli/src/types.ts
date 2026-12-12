@@ -2,6 +2,8 @@ export interface RenderedMarkup {
   durationMs: number;
   logs?: string;
   markup: string;
+  /** Each screen's markup when the entry exports an array; markup is the first. */
+  screens?: string[];
   /** Props the TRMNL target ignored. */
   warnings?: string[];
 }
@@ -15,6 +17,7 @@ export type WorkerResponse =
       type: "success";
       durationMs: number;
       markup: string;
+      screens?: string[];
       warnings?: string[];
     }
   | {
@@ -38,6 +41,7 @@ export type HostResponse =
       durationMs: number;
       importMs: number;
       markup: string;
+      screens?: string[];
       warnings: string[];
     }
   | {

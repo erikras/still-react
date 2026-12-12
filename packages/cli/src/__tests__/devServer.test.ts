@@ -153,6 +153,41 @@ describe("startPreviewServer", () => {
     });
   });
 
+  it("keeps every window on one screen and greets late ones with it and the notes", async () => {
+    const server = await start();
+    const first = await openEvents(`${server.url}__still/events?client=a&layout=full`);
+    cleanups.push(first.close);
+    const greeted = await first.next("hello");
+
+    await post(server, "/__still/slide", { client: "a", index: 3 });
+    const moved = await first.next("slide");
+    await post(server, "/__still/slide", { client: "a", index: -1 });
+    await post(server, "/__still/slide", { client: "a", index: 1.5 });
+    server.publishNotes({ file: "NOTES.md", screens: { 4: { title: "TRMNL", html: "<p>Hi.</p>" } } });
+    const notes = await first.next("notes");
+    const late = await openEvents(`${server.url}__still/events?client=b&layout=full`);
+    cleanups.push(late.close);
+    const page = await get(server, "/speaker");
+
+    expect({
+      greeted: greeted.data,
+      moved: moved.data,
+      notes: notes.data,
+      late: (await late.next("hello")).data,
+      speaker: page.status,
+    }).toEqual({
+      greeted: { layouts: {} },
+      moved: { client: "a", index: 3 },
+      notes: { file: "NOTES.md", screens: { 4: { title: "TRMNL", html: "<p>Hi.</p>" } } },
+      late: {
+        layouts: {},
+        slide: 3,
+        notes: { file: "NOTES.md", screens: { 4: { title: "TRMNL", html: "<p>Hi.</p>" } } },
+      },
+      speaker: 200,
+    });
+  });
+
   it("timestamps paint reports on arrival and ignores malformed ones", async () => {
     const reports: PaintReport[] = [];
     const server = await start({ now: () => 5_000, onPainted: (report) => reports.push(report) });

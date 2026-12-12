@@ -220,6 +220,7 @@ export function createRenderHost(options: RenderHostOptions): RenderHost {
       durationMs: response.durationMs,
       importMs: response.importMs,
       markup: response.markup,
+      ...(response.screens === undefined ? {} : { screens: response.screens }),
       ...(response.warnings.length === 0 ? {} : { warnings: response.warnings }),
       generation: renderGeneration,
       wallMs: Math.round(performance.now() - startedAt),

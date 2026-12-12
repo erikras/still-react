@@ -148,6 +148,9 @@ describe("parseCliArgs", () => {
             --rerender <seconds>
                                 Also re-render every <seconds> without a save, so
                                 data hooks fetch again
+            --notes <file>      Speaker notes for an entry that exports screens: a
+                                Markdown file where "## 1." starts screen 1's notes.
+                                The speaker view at /speaker shows them
             --no-serve          Skip the preview server: watch and write --output only
         -h, --help              Show this help
 
@@ -180,6 +183,9 @@ describe("parseCliArgs", () => {
             --rerender <seconds>
                                 Also re-render every <seconds> without a save, so
                                 data hooks fetch again
+            --notes <file>      Speaker notes for an entry that exports screens: a
+                                Markdown file where "## 1." starts screen 1's notes.
+                                The speaker view at /speaker shows them
             --no-serve          Skip the preview server: watch and write --output only
         -h, --help              Show this help
 
@@ -290,6 +296,8 @@ describe("parseCliArgs", () => {
           "--offline",
           "--rerender",
           "60",
+          "--notes",
+          "NOTES.md",
         ],
         cwd,
       ),
@@ -349,6 +357,7 @@ describe("parseCliArgs", () => {
             "command": "dev",
             "frameworkDirectory": "/workspace/project/vendor/trmnl",
             "host": "0.0.0.0",
+            "notesPath": "/workspace/project/NOTES.md",
             "offline": true,
             "open": false,
             "port": 5000,

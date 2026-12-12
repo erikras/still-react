@@ -15,6 +15,8 @@ import {
   screenDocument,
   type PreviewPageConfig,
 } from "./previewPage.js";
+import { speakerPageDocument } from "./speakerPage.js";
+import type { SpeakerNotes } from "./speakerNotes.js";
 import type { FrameworkAssets } from "./trmnlFramework.js";
 
 const PORT_ATTEMPTS = 10;
@@ -58,6 +60,8 @@ export interface LayoutPayload {
   layout: StillLayoutName;
   generation: number;
   html?: string;
+  /** Each screen's HTML when the entry exports an array; html is the first. */
+  screens?: string[];
   htmlGeneration?: number;
   error?: RenderErrorPayload;
   timing?: RenderTiming;
@@ -92,6 +96,8 @@ export interface PreviewServer {
   readonly url: string;
   readonly port: number;
   publishLayout(payload: LayoutPayload): void;
+  /** Speaker notes for /speaker, from the --notes file. */
+  publishNotes(notes: SpeakerNotes): void;
   broadcast(event: string, data: unknown): void;
   /** Layouts some connected browser is showing. */
   viewedLayouts(): Set<StillLayoutName>;
@@ -112,6 +118,9 @@ export async function startPreviewServer(
   const layoutNames = new Set(options.page.layouts.map((layout) => layout.name));
   const states = new Map<StillLayoutName, LayoutPayload>();
   const clients = new Set<Client>();
+  // The screen every window shows, zero-based, once one of them has said.
+  let slide: number | undefined;
+  let notes: SpeakerNotes | undefined;
   const frameworkBase = `/__still/framework/${encodeURIComponent(options.framework.version ?? "local")}/`;
   const pageConfig: PreviewPageConfig = {
     ...options.page,
@@ -126,6 +135,7 @@ export async function startPreviewServer(
     },
   };
   const page = previewPageDocument(pageConfig);
+  const speaker = speakerPageDocument({ title: options.page.title });
   const screen = screenDocument(pageConfig.framework);
   const checkHost = LOOPBACK_HOSTS.has(options.host);
 
@@ -155,6 +165,10 @@ export async function startPreviewServer(
     publishLayout(payload) {
       states.set(payload.layout, payload);
       broadcast("layout", payload);
+    },
+    publishNotes(next) {
+      notes = next;
+      broadcast("notes", next);
     },
     broadcast,
     viewedLayouts() {
@@ -198,8 +212,22 @@ export async function startPreviewServer(
       send(response, 200, "text/html; charset=utf-8", page, { "cache-control": "no-store" });
       return;
     }
+    if (method === "GET" && url.pathname === "/speaker") {
+      send(response, 200, "text/html; charset=utf-8", speaker, { "cache-control": "no-store" });
+      return;
+    }
     if (method === "GET" && url.pathname === "/__still/screen") {
       send(response, 200, "text/html; charset=utf-8", screen, { "cache-control": "no-store" });
+      return;
+    }
+    if (method === "POST" && url.pathname === "/__still/slide") {
+      const body = await readJson(request);
+      const index = body?.index;
+      if (typeof index === "number" && Number.isInteger(index) && index >= 0) {
+        slide = index;
+        broadcast("slide", { client: String(body?.client ?? ""), index });
+      }
+      send(response, 204);
       return;
     }
     if (method === "GET" && url.pathname === "/__still/events") {
@@ -283,7 +311,11 @@ export async function startPreviewServer(
     });
     response.write("retry: 500\n\n");
     response.write(
-      sseMessage("hello", { layouts: Object.fromEntries(states) }),
+      sseMessage("hello", {
+        layouts: Object.fromEntries(states),
+        ...(slide === undefined ? {} : { slide }),
+        ...(notes === undefined ? {} : { notes }),
+      }),
     );
     clients.add(client);
     options.onView?.(client.id, client.layout);

@@ -157,6 +157,7 @@ async function runDevPreview(
       ...(options.rerenderSeconds === undefined
         ? {}
         : { rerenderMs: options.rerenderSeconds * 1000 }),
+      ...(options.notesPath === undefined ? {} : { notesPath: options.notesPath }),
       framework: {
         ...(options.frameworkDirectory === undefined
           ? {}

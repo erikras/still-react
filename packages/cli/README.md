@@ -68,6 +68,29 @@ upload is immediate, and later ones are coalesced to one every two minutes.
 | E-ink look | `E` | A preview approximation of the glass: luminance plus a 4x4 ordered (Bayer) dither to 2 or 4 ink-to-paper levels, as an SVG filter on the live screen. It is labeled on screen and is never part of the output. |
 | Fit / Pixel | `S` | Fit the window, or scale by whole numbers for crisp pixels. |
 | Present | `P`, `F` | Hide the chrome. `F` also goes fullscreen; `Esc` or a double-click leaves. |
+| Screens | `←` `→`, `Space`, `Page Up` `Page Down`, `Home` `End` | Step through the screens of an entry that default-exports an array. The URL hash holds the screen number, so a reload keeps your place. |
+
+An entry can default-export an array of components or elements instead of one:
+the same dashboard with different data, or the slides of a talk. Every save
+renders them all, and the arrow keys step through them. `still preview`,
+`still validate`, and `--output` use the first screen.
+
+```tsx
+export default [MorningDashboard, BusyDashboard, EmptyDashboard];
+```
+
+For a talk, `--notes NOTES.md` adds speaker notes, and the **Speaker view**
+button (or `/speaker`) opens this screen, the next one, the notes, a timer, and
+the clock. Every window follows the same screen, so the arrow keys in the
+speaker view move the presentation too, and `B` and `E` there change the bit
+depth and the e-ink look on every preview window. A `## 1.` heading starts screen 1's
+notes; other headings, such as `## Before the talk`, are left out. A paragraph
+in `[brackets]` shows as a stage direction, and saving the file updates the
+speaker view.
+
+```bash
+still dev --present --notes NOTES.md
+```
 
 Render errors appear as an overlay with the message, a code frame, and a hint,
 over the last good screen, and in the terminal. The next good save clears them.

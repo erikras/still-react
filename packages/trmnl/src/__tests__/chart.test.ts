@@ -94,6 +94,14 @@ describe("Chart", () => {
     );
   });
 
+  it("ends value and category labels 6 px left of the plot, inside the space it leaves for them", () => {
+    const yLabel = '<span class="text--small" style="position:absolute;left:-6px;top:0%;transform:translate(-100%,-50%);white-space:nowrap">';
+    expect(chart({ type: "line", data: [1, 2, 3] })).toContain(yLabel);
+    expect(chart({ type: "bar", categories: ["Lisbon"], data: [22] })).toContain(
+      '<span class="text--small" style="position:absolute;left:-6px;top:50%;transform:translate(-100%,-50%);white-space:nowrap">Lisbon</span>',
+    );
+  });
+
   it("rounds only the end of each stack", () => {
     const html = chart({
       type: "column",

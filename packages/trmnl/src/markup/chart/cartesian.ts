@@ -203,7 +203,7 @@ function continuousChart(model: ChartModel, paints: Paints): string[] {
 
   for (const [i, tick] of y.ticks.entries()) {
     body.push(hGrid(pct(fy(tick))));
-    body.push(label(yTexts[i] as string, `right:calc(100% + 6px);top:${pct(fy(tick))}`, "right"));
+    body.push(label(yTexts[i] as string, `left:-6px;top:${pct(fy(tick))}`, "right"));
   }
   for (const tick of x.ticks) {
     body.push(vGrid(pct(tick.at)));
@@ -383,7 +383,7 @@ function slotChart(model: ChartModel, paints: Paints): string[] {
     body.push(
       horizontal
         ? label(valueTexts[i] as string, `left:${pct(at)};top:calc(100% + ${px(X_LABEL_CENTER)})`)
-        : label(valueTexts[i] as string, `right:calc(100% + 6px);top:${pct(1 - at)}`, "right"),
+        : label(valueTexts[i] as string, `left:-6px;top:${pct(1 - at)}`, "right"),
     );
   }
   const slots = categories.length;
@@ -393,7 +393,7 @@ function slotChart(model: ChartModel, paints: Paints): string[] {
   for (const [c, category] of categories.entries()) {
     body.push(
       horizontal
-        ? label(category.text, `right:calc(100% + 6px);top:${pct((c + 0.5) / slots)}`, "right")
+        ? label(category.text, `left:-6px;top:${pct((c + 0.5) / slots)}`, "right")
         : label(category.text, `left:${pct((c + 0.5) / slots)};top:calc(100% + ${px(X_LABEL_CENTER)})`),
     );
   }

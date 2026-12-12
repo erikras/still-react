@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Fixed
+
+- A chart's y-axis labels, and a bar chart's category and value labels, sat one label-width too far left of the plot, so a chart inside a bordered box clipped them.
+
 ## [0.4.0] - 2026-12-12
 
 ### Added

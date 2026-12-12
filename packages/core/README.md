@@ -20,4 +20,4 @@ const tree = renderToTree(
 The core IR contains neither Liquid nor TRMNL Framework classes.
 `renderToMarkup` lives in `@still-react/trmnl`, not this package.
 
-See the [GitHub repository](https://github.com/erikras/react-trmnl). Licensed under MIT.
+See the [GitHub repository](https://github.com/erikras/still-react). Licensed under MIT.

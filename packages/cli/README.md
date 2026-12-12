@@ -109,4 +109,4 @@ const config: StillConfig = defineConfig({ entry: "src/Dashboard.tsx" });
 export default config;
 ```
 
-See the [GitHub repository](https://github.com/erikras/react-trmnl). Licensed under MIT.
+See the [GitHub repository](https://github.com/erikras/still-react). Licensed under MIT.

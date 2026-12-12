@@ -56,7 +56,7 @@ later runs work offline. `pnpm preview:html` writes the raw markup to
 
 Doctor may warn about missing keys or trmnlp; that is ok, and it never uploads.
 
-The current GitHub repo is erikras/react-trmnl. A teaching starter lives in docs/starter-dashboard/; see docs/starter-dashboard.md. Those files are React
+The current GitHub repo is erikras/still-react. A teaching starter lives in docs/starter-dashboard/; see docs/starter-dashboard.md. Those files are React
 components and do not need a DOM or browser runtime to compile.
 
 ## Install from the public registry

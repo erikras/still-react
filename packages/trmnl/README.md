@@ -60,4 +60,4 @@ renderToMarkup(<Dashboard />, {
 `still dev` shows these warnings in the terminal and under the preview, and
 `still validate` prints them.
 
-See the [GitHub repository](https://github.com/erikras/react-trmnl). Licensed under MIT.
+See the [GitHub repository](https://github.com/erikras/still-react). Licensed under MIT.

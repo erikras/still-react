@@ -6,10 +6,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/erikras/react-trmnl.git",
+    "url": "git+https://github.com/erikras/still-react.git",
     "directory": "packages/cloud"
   },
-  "homepage": "https://github.com/erikras/react-trmnl",
+  "homepage": "https://github.com/erikras/still-react",
   "engines": {
     "node": ">=20"
   },

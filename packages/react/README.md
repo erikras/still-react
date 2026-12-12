@@ -4,7 +4,7 @@ React is Still's frontend, providing `Screen`, `Box`, `Row`, `Column`, `Text`,
 `Image`, and `Divider` host components, and charts: `LineChart`, `AreaChart`,
 `ColumnChart`, `BarChart`, `PieChart`, `ScatterChart`, `BubbleChart`,
 `GaugeChart`, `RadarChart`, `WaterfallChart`, `Chart`, and `ChartSwatch`; see
-the [charts guide](https://github.com/erikras/react-trmnl/blob/main/docs/charts.md).
+the [charts guide](https://github.com/erikras/still-react/blob/main/docs/charts.md).
 
 ```bash
 pnpm add react @still-react/react
@@ -24,4 +24,4 @@ export function Dashboard() {
 }
 ```
 
-See the [GitHub repository](https://github.com/erikras/react-trmnl). Licensed under MIT.
+See the [GitHub repository](https://github.com/erikras/still-react). Licensed under MIT.

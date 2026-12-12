@@ -6,9 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-12
+
 ### Added
 
-- Charts: `LineChart`, `AreaChart`, `ColumnChart`, `BarChart`, `PieChart` (and donuts), `ScatterChart`, `BubbleChart`, `GaugeChart`, `RadarChart`, `WaterfallChart`, and `Chart` for area and column ranges and box plots. Still draws them when it renders, painted with the Framework's chart colors and dither patterns so they look like TRMNL's own charts, and TRMNL's renderer runs no JavaScript for them. `ChartSwatch` paints a series' marker for the values beside a chart. See [docs/charts.md](docs/charts.md).
+- Charts: `LineChart`, `AreaChart`, `ColumnChart`, `BarChart`, `PieChart` (and donuts), `ScatterChart`, `BubbleChart`, `GaugeChart`, `RadarChart`, `WaterfallChart`, and `Chart` for area and column ranges and box plots. Still draws them when it renders, painted with the Framework's chart colors and dither patterns so they look like TRMNL's own charts, and TRMNL's renderer runs no JavaScript for them. `ChartSwatch` paints a series' marker for the values beside a chart. See [docs/charts.md](docs/charts.md). Chart props may change before 1.0.
 - `still dev --rerender <seconds>` re-renders on a timer as well as on save, so a preview's live data stays current. Layouts whose markup did not change are not repainted, and the timer skips while no browser is open unless `--output` is set.
 
 ### Changed

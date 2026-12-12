@@ -1,6 +1,6 @@
 {
   "name": "@still-react/cloud",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": false,
   "description": "CloudProvider and live data hooks for weather, calendar, pull requests, GitHub notifications, Linear, Todoist, RSS, Gmail, transit, Outlook, stocks, Home Assistant, Notion, Slack, parcels, Jira, Toggl, Strava, Readwise, Oura, PagerDuty, Enphase, and Lunch Money",
   "license": "MIT",

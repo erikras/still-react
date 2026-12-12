@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-12
+
 ### Added
 
 - An entry can default-export an array of screens, and `still dev` steps through them with the arrow keys, Space, Page Up and Page Down, or Home and End, like slides. The URL hash keeps your place across reloads. `still preview`, `still validate`, and `--output` use the first screen.

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Entries render in a project whose `package.json` has `"type": "commonjs"`, which `npm init` writes, or no `type`. They failed with `No "exports" main defined`.
+
 ## [0.4.1] - 2026-12-12
 
 ### Added

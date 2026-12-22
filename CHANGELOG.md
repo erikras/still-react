@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-22
+
 ### Added
 
 - `still dev`, `still preview`, and `still validate` render a desk that uses `@still-react/cloud` hooks without a `CloudProvider`, which failed with `Still Cloud provider is missing`. Hooks return sample data, or your own with a Still Cloud preview key in `STILL_PREVIEW_KEY`, and the preview says which. A component also gets the `now` prop Still Cloud passes. Samples are never written to files a device can get: `still build`, `still dev --output`, and `still preview` to a `.liquid` file need the key.
@@ -14,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 ### Changed
 
 - The README opens with a screenshot, its code, and a quickstart for an empty folder. Working on this repository moved to `CONTRIBUTING.md`.
+- The `@still-react/cloud` README is for people writing a desk: install, preview with sample data, and the hooks Still Cloud offers.
 - Every copy of `@still-react/cloud` in a process shares one context, so a provider from one copy reaches the hooks of another.
 
 ### Fixed

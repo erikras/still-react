@@ -1,130 +1,123 @@
 # @still-react/cloud
 
-`CloudProvider` plus live data hooks.
+Your calendar, pull requests, weather and more as React hooks, for a TRMNL
+screen made with [Still](https://github.com/erikras/still-react).
 
-Queries for weather, calendar, and pull requests live in this package
-(Open-Meteo, Google Calendar, GitHub pull requests). The Worker passes tokens
-as the Provider value. Tokens never go in markup. Weather location is the hook
-argument, not a Cloud setting.
-
-Wave hooks read already-live arrays the Worker injects on `CloudValue`. Missing
-or null fields return `[]` and never throw. `useOutlook` returns `CalendarEvent`
-meetings and does not use Google `calendars`. `useParcels` reads the `packages`
-key.
+```bash
+npm install @still-react/react @still-react/cloud
+npm install --save-dev @still-react/cli
+```
 
 ```tsx
-import {
-  CloudProvider,
-  useWeather,
-  useCalendar,
-  usePullRequests,
-  useGitHubNotifications,
-  useLinear,
-  useTodoist,
-  useRss,
-  useGmail,
-  useTransit,
-  useOutlook,
-  useStocks,
-  useHomeAssistant,
-  useNotion,
-  useSlack,
-  useParcels,
-  useJira,
-  useToggl,
-  useStrava,
-  useReadwise,
-  useOura,
-  usePagerDuty,
-  useEnphase,
-  useLunchMoney,
-} from "@still-react/cloud";
+// src/Dashboard.tsx
+import { useCalendar } from "@still-react/cloud";
+import { Screen, Text } from "@still-react/react";
 
-<CloudProvider
-  value={{
-    calendars,
-    github,
-    githubNotifications,
-    linear,
-    todoist,
-    rss,
-    gmail,
-    transit,
-    outlook,
-    stocks,
-    homeAssistant,
-    notion,
-    slack,
-    packages,
-    jira,
-    toggl,
-    strava,
-    readwise,
-    oura,
-    pagerduty,
-    enphase,
-    lunchMoney,
-  }}
->
+export default async function Dashboard() {
+  const events = await useCalendar();
+  return (
+    <Screen padding={24} gap={16}>
+      <Text size="xlarge">Today</Text>
+      {events.map(({ time, title }) => (
+        <Text key={time + title}>
+          {time} {title}
+        </Text>
+      ))}
+    </Screen>
+  );
+}
+```
+
+```bash
+npx still dev src/Dashboard.tsx
+```
+
+The preview opens with sample data, with no account and nothing connected.
+[Still Cloud](https://stillcloud.dev) runs the same code with your own data
+every 15 minutes and sends it to your TRMNL.
+[Getting started](https://stillcloud.dev/docs/getting-started) goes from
+nothing to a screen on your desk.
+
+## Hooks
+
+| Hook | Returns |
+| --- | --- |
+| `useWeather({ latitude, longitude, timezone })` | The weather there. Needs no account |
+| `useCalendar()` | Google Calendar events |
+| `usePullRequests()`, `useGitHubNotifications()` | GitHub |
+| `useLinear()` | Linear issues |
+| `useJira()` | Jira issues |
+| `useTodoist()` | Todoist tasks |
+| `useNotion()` | Notion pages |
+| `useSlack()` | Slack messages |
+| `usePagerDuty()` | PagerDuty incidents |
+| `useRss()` | Headlines from a feed |
+| `useStocks()` | Stock prices |
+| `useTransit()` | Departures |
+| `useParcels()` | Parcels on their way |
+| `useHomeAssistant()` | Home Assistant entities |
+| `useEnphase()` | Solar production |
+| `useToggl()` | Toggl time entries |
+| `useReadwise()` | Readwise highlights |
+| `useLunchMoney()` | Lunch Money budgets |
+
+A hook whose service is not connected returns an empty list and does not throw.
+[The docs](https://stillcloud.dev/docs) have the fields each one returns.
+
+Call every hook before the first `await`. With more than one, use `Promise.all`:
+
+```tsx
+const [events, pullRequests] = await Promise.all([
+  useCalendar(),
+  usePullRequests(),
+]);
+```
+
+A hook that runs after an `await` throws a `LateHookError` naming the hook and
+the component.
+
+`useLinear()` returns the open issues assigned to you. Pass a Linear issue
+filter to choose others; it replaces the default filter in full:
+
+```tsx
+const issues = await useLinear({ team: { key: { eq: "WEB" } } });
+```
+
+## Your own data in the preview
+
+Create a preview key under [Connections](https://stillcloud.dev/app/connections)
+and put it in the project's `.env`:
+
+```bash
+STILL_PREVIEW_KEY=your-key
+```
+
+`still dev` and `still preview` then show your data, fetched at most once a
+minute. The key reads that data and nothing else. The preview and the terminal
+say which hooks show samples.
+
+Samples never reach a device: `still build`, `still dev --output`, and
+`still preview` to a `.liquid` file use the key's data, or fail without one.
+
+## Without Still Cloud
+
+`CloudProvider` gives the hooks their data. Still Cloud and the preview put it
+around your desk for you. To render somewhere else, bring your own, with
+credentials the hooks fetch with or with data you already have:
+
+```tsx
+import { CloudProvider } from "@still-react/cloud";
+
+<CloudProvider value={{ calendars, github, linear, rss }}>
   <Dashboard />
-</CloudProvider>
+</CloudProvider>;
 ```
 
-Each hook below is shown on its own. In one async component, call every hook
-before the first `await`, for example with `Promise.all`; a hook that runs after
-an `await` throws a `LateHookError` naming it and the component.
+`CloudValue` is the type of `value`. A desk that brings its own provider keeps
+it. The package also has `useGmail`, `useOutlook`, `useStrava` and `useOura`,
+which Still Cloud does not offer today, so they need a provider of your own.
 
-```tsx
-const weather = await useWeather({
-  latitude: 40.42,
-  longitude: -3.7,
-  timezone: "Europe/Madrid",
-});
-const events = await useCalendar();
-const pullRequests = await usePullRequests();
-const notifications = await useGitHubNotifications();
-const issues = await useLinear();
-const teamIssues = await useLinear({ team: { key: { eq: "WEB" } } });
-const tasks = await useTodoist();
-const headlines = await useRss();
-const gmail = await useGmail();
-const transit = await useTransit();
-const meetings = await useOutlook();
-const stocks = await useStocks();
-const entities = await useHomeAssistant();
-const pages = await useNotion();
-const messages = await useSlack();
-const parcels = await useParcels();
-const tickets = await useJira();
-const entries = await useToggl();
-const activities = await useStrava();
-const highlights = await useReadwise();
-const nights = await useOura();
-const incidents = await usePagerDuty();
-const energy = await useEnphase();
-const budgets = await useLunchMoney();
-```
+`@still-react/cloud/preview` exports the `renderPreview` function behind the
+preview, for other tools that render desks.
 
-`useLinear()` uses `DEFAULT_LINEAR_ISSUE_FILTER`. Passing a
-`LinearIssueFilter` replaces that GraphQL filter in full; it is not deep-merged
-with the default.
-
-## Previewing without a provider
-
-Still Cloud puts `CloudProvider` around a desk when it renders it, so a desk
-does not need one of its own. `still dev` and `still preview` (from
-`@still-react/cli`) do the same:
-
-- **Samples by default.** Every hook returns made-up data, offline and with
-  nothing connected. `useWeather` is real when there is a network.
-- **Your own data with a key.** Create a preview key under Connections in Still
-  Cloud and put `STILL_PREVIEW_KEY=...` in the project's `.env` or the
-  environment. Data is fetched at most once a minute.
-
-The preview and the terminal say which hooks show samples. Samples never reach
-a device: `still build`, `still dev --output`, and `still preview` to a
-`.liquid` file use the key's data, or fail without one. A desk that brings its
-own `CloudProvider` keeps it.
-
-`@still-react/cloud/preview` exports the `renderPreview` function behind this,
-for other tools that render desks.
+See the [GitHub repository](https://github.com/erikras/still-react). Licensed under MIT.

@@ -9,11 +9,11 @@ const execFile = promisify(execFileCallback);
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const packages = ["core", "react", "trmnl", "cli", "cloud"];
 const packageVersions = {
-  core: "0.4.1",
-  react: "0.4.1",
-  trmnl: "0.4.1",
-  cli: "0.4.1",
-  cloud: "0.4.1",
+  core: "0.5.0",
+  react: "0.5.0",
+  trmnl: "0.5.0",
+  cli: "0.5.0",
+  cloud: "0.5.0",
 };
 const tempDirectory = await mkdtemp(join(tmpdir(), "still-pack-"));
 

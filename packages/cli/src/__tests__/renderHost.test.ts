@@ -1,10 +1,14 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { CliError } from "../errors.js";
 import { createRenderHost, type RenderHost } from "../renderHost.js";
 
+const reactPackageDirectory = fileURLToPath(
+  new URL("../../../react/", import.meta.url),
+);
 const temporaryDirectories: string[] = [];
 const hosts: RenderHost[] = [];
 
@@ -145,6 +149,37 @@ export default () => <screen><text>other {greeting}</text></screen>;`,
       good: "alive",
     });
   }, 30_000);
+
+  it("resolves @still-react packages from CommonJS projects", async () => {
+    const entry = `import { Screen } from "@still-react/react";
+export default function Dashboard() {
+  return <screen><text>{typeof Screen}</text></screen>;
+}`;
+    const rendered: Record<string, string> = {};
+
+    for (const [kind, packageJson] of [
+      ["module", `{ "type": "module" }`],
+      ["commonjs", `{ "type": "commonjs" }`],
+      ["missing", undefined],
+    ] as const) {
+      const directory = await project({
+        ...(packageJson === undefined ? {} : { "package.json": packageJson }),
+        "Dashboard.tsx": entry,
+      });
+      const scope = join(directory, "node_modules", "@still-react");
+      await mkdir(scope, { recursive: true });
+      await symlink(reactPackageDirectory, join(scope, "react"), "dir");
+      const host = track(createRenderHost({ cwd: directory, root: directory }));
+
+      rendered[kind] = text((await host.render(join(directory, "Dashboard.tsx"))).markup);
+    }
+
+    expect(rendered).toEqual({
+      module: "function",
+      commonjs: "function",
+      missing: "function",
+    });
+  }, 60_000);
 
   it("recycles the worker after the configured number of renders", async () => {
     const directory = await project({

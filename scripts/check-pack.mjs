@@ -151,6 +151,13 @@ function assertPackedMetadata(packageName, metadata) {
   for (const exportPath of exportPaths) {
     assertDistPath(expectedName, "exports", exportPath);
   }
+  // Without it, a project whose package.json lacks "type": "module" cannot
+  // load the package: tsx requires it, and "import" does not match a require.
+  for (const [subpath, target] of Object.entries(metadata.exports)) {
+    if (typeof target !== "object" || target?.default === undefined) {
+      throw new Error(`${expectedName} exports[${JSON.stringify(subpath)}] has no "default" condition.`);
+    }
+  }
 
   if (packageName === "cli") {
     if (

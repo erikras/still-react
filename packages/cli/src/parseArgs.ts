@@ -2,7 +2,7 @@ import { extname, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { CliError } from "./errors.js";
 
-export const CLI_VERSION = "0.4.1";
+export const CLI_VERSION = "0.5.0";
 
 export interface PreviewCommandOptions {
   command: "preview";

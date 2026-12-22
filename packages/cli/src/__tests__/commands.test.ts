@@ -261,6 +261,37 @@ describe("runCommand", () => {
     `);
   });
 
+  it("allows sample data in a preview, but not in a .liquid file, and says when it is used", async () => {
+    mocks.renderEntry.mockResolvedValue({
+      cloud: { live: [], sampled: ["useTodoist"] },
+      durationMs: 11,
+      markup: "<div></div>",
+    });
+    const output = captureOutput();
+
+    for (const outputPath of [undefined, "/repo/out.html", "/repo/full.liquid"]) {
+      await runCommand(
+        {
+          command: "preview",
+          entryPath: "/repo/Dashboard.tsx",
+          ...(outputPath === undefined ? {} : { outputPath }),
+        },
+        "/repo",
+        output.io,
+      );
+    }
+
+    expect({
+      options: mocks.renderEntry.mock.calls.map((call) => call[2] as unknown),
+      stderr: [...new Set(output.stderr.trim().split("\n"))],
+    }).toEqual({
+      options: [{ samples: true }, { samples: true }, { samples: false }],
+      stderr: [
+        "[still] Sample data: useTodoist. Set STILL_PREVIEW_KEY in .env to see your own.",
+      ],
+    });
+  });
+
   it("writes markup and dashboard logs when preview has no output path", async () => {
     mocks.renderEntry.mockResolvedValue({
       durationMs: 11,
@@ -288,13 +319,16 @@ describe("runCommand", () => {
           [
             "/repo/Dashboard.tsx",
             "/repo",
+            {
+              "samples": true,
+            },
           ],
         ],
         "stderr": "[still] Dashboard output:
       dashboard log
       second line
       ",
-        "stdout": "<div class=\"layout layout--col\"></div>
+        "stdout": "<div class="layout layout--col"></div>
       ",
         "writeCalls": [],
       }

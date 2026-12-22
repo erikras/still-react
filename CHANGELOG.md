@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+
+- `still dev`, `still preview`, and `still validate` render a desk that uses `@still-react/cloud` hooks without a `CloudProvider`, which failed with `Still Cloud provider is missing`. Hooks return sample data, or your own with a Still Cloud preview key in `STILL_PREVIEW_KEY`, and the preview says which. A component also gets the `now` prop Still Cloud passes. Samples are never written to files a device can get: `still build`, `still dev --output`, and `still preview` to a `.liquid` file need the key.
+- `@still-react/cloud/preview` with `renderPreview`, which does this for other tools.
+
+### Changed
+
+- Every copy of `@still-react/cloud` in a process shares one context, so a provider from one copy reaches the hooks of another.
+
 ### Fixed
 
 - Entries render in a project whose `package.json` has `"type": "commonjs"`, which `npm init` writes, or no `type`. They failed with `No "exports" main defined`.

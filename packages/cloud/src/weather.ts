@@ -1,7 +1,7 @@
 import { REQUEST_TIMEOUT_MS, cloudFetch } from "./request.js";
 import type { CloudValue, Weather, WeatherLocation } from "./types.js";
 
-const OPEN_METEO_ENDPOINT = "https://api.open-meteo.com/v1/forecast";
+export const OPEN_METEO_ENDPOINT = "https://api.open-meteo.com/v1/forecast";
 
 export const MISSING_WEATHER: Weather = {
   temperature: "--",

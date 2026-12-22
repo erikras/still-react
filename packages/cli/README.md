@@ -54,6 +54,12 @@ the entry's directory when there is no config.
 | `--rerender <seconds>` | Also re-render every `<seconds>` without a save, so data hooks fetch again. Only layouts whose markup changed are repainted, and nothing runs while no browser is open (unless `--output` is set). |
 | `--no-serve` | No preview server: watch and write `--output` only, as `still dev` did before the preview. |
 
+A project that uses the [`@still-react/cloud`](https://www.npmjs.com/package/@still-react/cloud)
+hooks previews without a provider or an account: the hooks return sample data,
+and the preview says so. With a Still Cloud preview key in `STILL_PREVIEW_KEY`
+(in the environment or `.env`) they return your own. Samples are never written
+to `--output` files, `.liquid` files, or build artifacts.
+
 Previewing never uploads. Liquid is only written, and the archive only
 uploaded, when you pass `--output`, under the same rules as before: the
 credentials come from the environment or the repository-root `.env`, the first

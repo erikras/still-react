@@ -36,7 +36,7 @@ export async function validateProject(
     if (layoutName !== "full" && !(await pathExists(entryPath))) {
       continue;
     }
-    const rendered = await renderEntry(entryPath, cwd);
+    const rendered = await renderEntry(entryPath, cwd, { samples: true });
     validatedLayouts.push(layoutName);
     for (const message of rendered.warnings ?? []) {
       warnings.push({ layout: layoutName, message });

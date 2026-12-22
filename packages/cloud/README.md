@@ -108,3 +108,23 @@ const budgets = await useLunchMoney();
 `useLinear()` uses `DEFAULT_LINEAR_ISSUE_FILTER`. Passing a
 `LinearIssueFilter` replaces that GraphQL filter in full; it is not deep-merged
 with the default.
+
+## Previewing without a provider
+
+Still Cloud puts `CloudProvider` around a desk when it renders it, so a desk
+does not need one of its own. `still dev` and `still preview` (from
+`@still-react/cli`) do the same:
+
+- **Samples by default.** Every hook returns made-up data, offline and with
+  nothing connected. `useWeather` is real when there is a network.
+- **Your own data with a key.** Create a preview key under Connections in Still
+  Cloud and put `STILL_PREVIEW_KEY=...` in the project's `.env` or the
+  environment. Data is fetched at most once a minute.
+
+The preview and the terminal say which hooks show samples. Samples never reach
+a device: `still build`, `still dev --output`, and `still preview` to a
+`.liquid` file use the key's data, or fail without one. A desk that brings its
+own `CloudProvider` keeps it.
+
+`@still-react/cloud/preview` exports the `renderPreview` function behind this,
+for other tools that render desks.

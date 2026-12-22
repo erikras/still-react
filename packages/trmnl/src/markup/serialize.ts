@@ -928,6 +928,7 @@ function screenStringProp(
   return value;
 }
 
+// TRMNL parses markup as Liquid, so braces in content are escaped too.
 function escapeHtml(value: string): string {
   return value
     .replaceAll("&", "&amp;")
@@ -935,6 +936,8 @@ function escapeHtml(value: string): string {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;")
+    .replaceAll("{", "&#123;")
+    .replaceAll("}", "&#125;")
     .replace(
       /[^\x00-\x7f]/gu,
       (character) => `&#${character.codePointAt(0)};`,

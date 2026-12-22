@@ -22,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 ### Fixed
 
 - Entries render in a project whose `package.json` has `"type": "commonjs"`, which `npm init` writes, or no `type`. They failed with `No "exports" main defined`.
+- Text, image addresses, titles, and subtitles containing `{{ }}` or `{% %}` are shown as written. TRMNL read them as Liquid, so a calendar event or headline with braces could vanish or break the screen. Chart labels were already safe.
 
 ## [0.4.1] - 2026-12-12
 

@@ -1,4 +1,16 @@
+/** Where the data of the Still Cloud hooks a render called came from. */
+export interface CloudData {
+  /** Hooks that showed real data. */
+  live: string[];
+  /** Hooks that showed made-up data. */
+  sampled: string[];
+  /** Why the account's data is not showing. */
+  problem?: string;
+}
+
 export interface RenderedMarkup {
+  /** Set when the entry called @still-react/cloud hooks. */
+  cloud?: CloudData;
   durationMs: number;
   logs?: string;
   markup: string;
@@ -10,11 +22,14 @@ export interface RenderedMarkup {
 
 export interface WorkerRequest {
   entryPath: string;
+  /** Whether Still Cloud hooks may show made-up data. */
+  samples: boolean;
 }
 
 export type WorkerResponse =
   | {
       type: "success";
+      cloud?: CloudData;
       durationMs: number;
       markup: string;
       screens?: string[];
@@ -31,6 +46,7 @@ export interface HostRequest {
   id: number;
   entryPath: string;
   generation: number;
+  samples: boolean;
 }
 
 export type HostResponse =
@@ -38,6 +54,7 @@ export type HostResponse =
   | {
       type: "success";
       id: number;
+      cloud?: CloudData;
       durationMs: number;
       importMs: number;
       markup: string;

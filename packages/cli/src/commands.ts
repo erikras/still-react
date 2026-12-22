@@ -1,7 +1,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, extname, join, relative, resolve } from "node:path";
 import { createTrmnlMarkupPush } from "@still-react/trmnl";
 import { buildArtifact } from "./build.js";
+import { describeCloudData } from "./cloudPreview.js";
 import {
   loadStillConfig,
   parseStillConfig,
@@ -77,12 +78,18 @@ async function runPreviewCommand(
   cwd: string,
   io: CliIo,
 ): Promise<void> {
-  const rendered = await renderEntry(options.entryPath, cwd);
+  // A .liquid file is what TRMNL shows, so it only ever gets real data.
+  const forDevice =
+    options.outputPath !== undefined && extname(options.outputPath) === ".liquid";
+  const rendered = await renderEntry(options.entryPath, cwd, { samples: !forDevice });
   if (rendered.logs !== undefined) {
     io.stderr.write(`[still] Dashboard output:\n${rendered.logs}\n`);
   }
   for (const warning of rendered.warnings ?? []) {
     io.stderr.write(`[still] Warning: ${warning}\n`);
+  }
+  for (const line of rendered.cloud === undefined ? [] : describeCloudData(rendered.cloud)) {
+    io.stderr.write(`[still] ${line}\n`);
   }
 
   if (options.outputPath === undefined) {

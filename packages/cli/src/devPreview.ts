@@ -4,6 +4,7 @@ import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { TrmnlMarkupPush } from "@still-react/trmnl";
+import { describeCloudData } from "./cloudPreview.js";
 import type { StillLayoutName } from "./config.js";
 import {
   startPreviewServer,
@@ -121,6 +122,8 @@ export async function startDevPreview(
     host = createRenderHost({
       cwd,
       root,
+      // --output files can be uploaded to a device.
+      samples: options.outputPath === undefined,
       ...(options.renderTimeoutMs === undefined ? {} : { timeoutMs: options.renderTimeoutMs }),
       onLog(text) {
         io.stderr.write(`[still] Dashboard output: ${text.trimEnd()}\n`);
@@ -312,6 +315,7 @@ export async function startDevPreview(
             : { html: previous.html, htmlGeneration: previous.htmlGeneration as number }),
           ...(previous?.screens === undefined ? {} : { screens: previous.screens }),
           ...(previous?.warnings === undefined ? {} : { warnings: previous.warnings }),
+          ...(previous?.dataNotes === undefined ? {} : { dataNotes: previous.dataNotes }),
           error,
         });
         changed.push(entry.label);
@@ -330,6 +334,8 @@ export async function startDevPreview(
         renderMs: result.durationMs,
       };
       const warnings = result.warnings ?? [];
+      const dataNotes = result.cloud === undefined ? [] : describeCloudData(result.cloud);
+      const sameDataNotes = dataNotes.join("\n") === (previous?.dataNotes ?? []).join("\n");
       const html = wrapLayoutMarkup(result.markup, entry.name);
       const screens = result.screens?.map((markup) => wrapLayoutMarkup(markup, entry.name));
       const sameWarnings = warnings.join("\n") === (previous?.warnings ?? []).join("\n");
@@ -338,13 +344,19 @@ export async function startDevPreview(
         previous?.error === undefined &&
         previous?.html === html &&
         sameScreens(previous.screens, screens) &&
-        sameWarnings
+        sameWarnings &&
+        sameDataNotes
       ) {
         continue;
       }
       // Say it when the set changes, not on every save.
       if (!sameWarnings) {
         io.stderr.write(`${formatIgnoredProps(entry.label, warnings)}\n`);
+      }
+      if (!sameDataNotes) {
+        for (const note of dataNotes) {
+          io.stdout.write(`[still] ${entry.label}: ${note}\n`);
+        }
       }
       publish({
         layout: entry.name,
@@ -354,6 +366,7 @@ export async function startDevPreview(
         htmlGeneration: generation,
         timing,
         ...(warnings.length === 0 ? {} : { warnings }),
+        ...(dataNotes.length === 0 ? {} : { dataNotes }),
       });
       changed.push(entry.label);
       if (change !== undefined) {

@@ -67,6 +67,8 @@ export interface LayoutPayload {
   timing?: RenderTiming;
   /** Props the TRMNL target ignored in the last good render. */
   warnings?: string[];
+  /** Where the last good render's Still Cloud data came from. */
+  dataNotes?: string[];
 }
 
 export interface PaintReport {

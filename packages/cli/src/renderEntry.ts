@@ -18,13 +18,22 @@ const ENTRY_EXTENSIONS = new Set([
 ]);
 const RENDER_TIMEOUT_MS = 30_000;
 
+export interface RenderEntryOptions {
+  /**
+   * Let Still Cloud hooks show made-up data when there is no real data. Off
+   * unless asked for: samples must not end up on a device.
+   */
+  samples?: boolean;
+}
+
 export async function renderEntry(
   entryPath: string,
   cwd = process.cwd(),
+  options: RenderEntryOptions = {},
 ): Promise<RenderedMarkup> {
   await assertEntryFile(entryPath);
   const entryLabel = relative(cwd, entryPath) || entryPath;
-  const request: WorkerRequest = { entryPath };
+  const request: WorkerRequest = { entryPath, samples: options.samples ?? false };
   const moduleExtension = extname(fileURLToPath(import.meta.url));
   const workerPath = fileURLToPath(
     new URL(`./render-worker${moduleExtension}`, import.meta.url),
@@ -80,6 +89,7 @@ export async function renderEntry(
     child.on("exit", (code, signal) => {
       if (response?.type === "success" && code === 0) {
         finish(undefined, {
+          ...(response.cloud === undefined ? {} : { cloud: response.cloud }),
           durationMs: response.durationMs,
           ...(joinLogs(stdout, stderr) === undefined
             ? {}
@@ -200,6 +210,9 @@ export function renderHint(message: string): string | undefined {
   }
   if (message.includes("Cannot find module") || message.includes("ERR_MODULE_NOT_FOUND")) {
     return "Check the failing import path and install the dashboard's dependencies.";
+  }
+  if (message.includes("Still Cloud provider is missing")) {
+    return "Still Cloud supplies this data when it renders the dashboard. To preview it here, use @still-react/cloud 0.5.0 or later. Files for a device never get sample data, so --output and still build also need STILL_PREVIEW_KEY.";
   }
   if (message.includes("exactly one top-level <Screen>")) {
     return "Return one <Screen> from the dashboard component.";

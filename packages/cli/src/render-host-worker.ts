@@ -31,6 +31,7 @@ async function render(request: HostRequest): Promise<HostResponse> {
   try {
     const rendered = await renderModule(
       generationUrl(request.entryPath, request.generation),
+      { entryPath: request.entryPath, samples: request.samples },
     );
     return { type: "success", id: request.id, ...rendered };
   } catch (error) {

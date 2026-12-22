@@ -169,6 +169,7 @@ describe("renderEntry", () => {
           ],
           "request": {
             "entryPath": "/repo/Dashboard.tsx",
+            "samples": false,
           },
           "stdio": [
             "ignore",
@@ -186,6 +187,7 @@ describe("renderEntry", () => {
           ],
           "request": {
             "entryPath": "/repo/src/Dashboard.mts",
+            "samples": false,
           },
           "stdio": [
             "ignore",
@@ -203,6 +205,7 @@ describe("renderEntry", () => {
           ],
           "request": {
             "entryPath": "/Dashboard.cts",
+            "samples": false,
           },
           "stdio": [
             "ignore",

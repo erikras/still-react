@@ -23,6 +23,8 @@ export interface RenderHostOptions {
   cwd: string;
   /** Modules under this directory are re-imported for every generation. */
   root: string;
+  /** Let Still Cloud hooks show made-up data. See RenderEntryOptions. */
+  samples?: boolean;
   timeoutMs?: number;
   /** Replace the worker after this many renders to bound module memory. */
   recycleAfter?: number;
@@ -72,6 +74,7 @@ export function createRenderHost(options: RenderHostOptions): RenderHost {
   // Node resolves modules to real paths, so compare against the real root.
   const rootUrl = rootDirectoryUrl(realPath(root));
   const timeoutMs = options.timeoutMs ?? RENDER_TIMEOUT_MS;
+  const samples = options.samples ?? false;
   const recycleAfter = options.recycleAfter ?? DEFAULT_RECYCLE_AFTER;
   const supported = moduleHooksSupported();
   let worker: WorkerProcess | undefined;
@@ -118,7 +121,7 @@ export function createRenderHost(options: RenderHostOptions): RenderHost {
   ): Promise<HostRenderedMarkup> {
     // Without module hooks a fresh process is the only way to see new code.
     const startedAt = performance.now();
-    const rendered = await renderEntry(entryPath, cwd);
+    const rendered = await renderEntry(entryPath, cwd, { samples });
     return {
       ...rendered,
       generation: renderGeneration,
@@ -162,6 +165,7 @@ export function createRenderHost(options: RenderHostOptions): RenderHost {
           id,
           entryPath,
           generation: renderGeneration,
+          samples,
         });
       } catch (error) {
         current.pending.settle(
@@ -217,6 +221,7 @@ export function createRenderHost(options: RenderHostOptions): RenderHost {
     }
     const logs = joinLogs(output);
     return {
+      ...(response.cloud === undefined ? {} : { cloud: response.cloud }),
       durationMs: response.durationMs,
       importMs: response.importMs,
       markup: response.markup,

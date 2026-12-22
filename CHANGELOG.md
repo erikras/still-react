@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Changed
 
+- The README opens with a screenshot, its code, and a quickstart for an empty folder. Working on this repository moved to `CONTRIBUTING.md`.
 - Every copy of `@still-react/cloud` in a process shares one context, so a provider from one copy reaches the hooks of another.
 
 ### Fixed

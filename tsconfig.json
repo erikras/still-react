@@ -8,6 +8,7 @@
     { "path": "packages/trmnl" },
     { "path": "packages/cli" },
     { "path": "examples/hello-world" },
+    { "path": "docs/quickstart" },
     { "path": "docs/starter-dashboard" },
     { "path": "docs/charts" }
   ]

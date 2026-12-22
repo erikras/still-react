@@ -113,6 +113,29 @@ describe("TRMNL Framework markup backend", () => {
     ).toThrow(`Screen ${name} must be a string.`);
   });
 
+  it("shows Liquid in content as written instead of handing it to TRMNL", async () => {
+    const html = await renderToMarkup(
+      createElement(
+        "screen",
+        {
+          title: "{{ title }}",
+          subtitle: "{% subtitle %}",
+          titleIcon: "https://still.test/{{icon}}.png",
+        },
+        createElement("text", null, "Standup {{ user.email }} {%- raw -%}"),
+        createElement("image", { src: "https://still.test/{{a}}.png" }),
+      ),
+    );
+
+    expect(html).not.toMatch(/\{[{%]/u);
+    expect(html).toContain(
+      "Standup &#123;&#123; user.email &#125;&#125; &#123;%- raw -%&#125;",
+    );
+    expect(html).toContain(
+      'src="https://still.test/&#123;&#123;a&#125;&#125;.png"',
+    );
+  });
+
   it("unwraps a top-level Row into the single layout", () => {
     const html = renderToMarkup(
       createElement(
